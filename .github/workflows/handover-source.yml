@@ -1,0 +1,28 @@
+name: Archive exact v0.3.6 source for handover
+on:
+  push:
+    branches: [handover/v0.3.6-alpha]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive pinned release tree
+        run: |
+          git archive --format=zip --prefix=UN-Peacekeepers-source/ -o UN-Peacekeepers-source-v0.3.6-alpha.zip 5eafc4f20b68ba65bd40966a70b4c93771aed0a3
+          git ls-tree -r 5eafc4f20b68ba65bd40966a70b4c93771aed0a3 > SOURCE_TREE.txt
+          sha256sum UN-Peacekeepers-source-v0.3.6-alpha.zip SOURCE_TREE.txt > SOURCE_SHA256SUMS.txt
+          unzip -tq UN-Peacekeepers-source-v0.3.6-alpha.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UN-Peacekeepers-source-v0.3.6-alpha
+          path: |
+            UN-Peacekeepers-source-v0.3.6-alpha.zip
+            SOURCE_TREE.txt
+            SOURCE_SHA256SUMS.txt
+          if-no-files-found: error
