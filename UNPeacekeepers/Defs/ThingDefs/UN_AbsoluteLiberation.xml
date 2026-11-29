@@ -14,7 +14,7 @@
       <RangedWeapon_Cooldown>2.25</RangedWeapon_Cooldown>
     </statBases>
     <weaponTags Inherit="False"><li>UN_Liberation</li></weaponTags>
-    <costList><Plasteel>320</Plasteel><Uranium>120</Uranium><ComponentSpacer>16</ComponentSpacer></costList>
+    <costList><Plasteel>320</Plasteel><Uranium>120</Uranium><ComponentSpacer>16</ComponentSpacer><ComponentIndustrial>48</ComponentIndustrial></costList>
     <recipeMaker>
       <recipeUsers><li>FabricationBench</li></recipeUsers>
       <workSpeedStat>SmithingSpeed</workSpeedStat><workSkill>Crafting</workSkill>

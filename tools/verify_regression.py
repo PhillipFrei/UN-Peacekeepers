@@ -33,14 +33,14 @@ def check_recipe_rebalance(name, prior, expected):
 for name in defs:
     if name==equipment:
         check_recipe_rebalance(name,old(name),{
-            'UN_PeacekeeperArmor':({'Plasteel':450,'Uranium':150,'ComponentSpacer':18},15,150000,13000),
-            'UN_PeacekeeperHelmet':({'Plasteel':150,'Uranium':150,'ComponentSpacer':3},15,52500,3000),
-            'UN_ChargeRifle':({'Plasteel':160,'ComponentSpacer':8},16,90000,6000),
+            'UN_PeacekeeperArmor':({'Plasteel':450,'Uranium':150,'ComponentSpacer':18,'TechprofSubpersonaCore':1},15,150000,13000),
+            'UN_PeacekeeperHelmet':({'Plasteel':150,'Uranium':150,'ComponentSpacer':3,'AIPersonaCore':1},15,52500,3000),
+            'UN_ChargeRifle':({'Plasteel':160,'ComponentSpacer':8,'ComponentIndustrial':24},16,90000,6000),
         })
     else:assert current(name)==old(name),name
 launcher_prior=subprocess.check_output(['git','show','152bddd7223edd12c853de253f3831a523c67f58:'+launcher],cwd=root)
 check_recipe_rebalance(launcher,launcher_prior,{
-    'UN_AbsoluteLiberation':({'Plasteel':320,'Uranium':120,'ComponentSpacer':16},20,150000,13000),
+    'UN_AbsoluteLiberation':({'Plasteel':320,'Uranium':120,'ComponentSpacer':16,'ComponentIndustrial':48},20,150000,13000),
 })
 for tag in ['packageId','supportedVersions','modDependencies','loadAfter']:
     p='UNPeacekeepers/About/About.xml'
