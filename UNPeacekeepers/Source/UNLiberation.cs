@@ -18,7 +18,8 @@ namespace UNPeacekeepers
         }
         bool FullPattern(LocalTargetInfo target)
         {
-            return target.IsValid&&Caster?.Map!=null&&!target.HasThing&&
+            bool npc=UNContact.IsUN(CasterPawn?.Faction);
+            return target.IsValid&&Caster?.Map!=null&&(!target.HasThing||npc)&&
                 ImpactCells(target.Cell).All(c=>c.InBounds(Caster.Map));
         }
         public override bool CanHitTarget(LocalTargetInfo target)

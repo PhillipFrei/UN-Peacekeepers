@@ -30,6 +30,7 @@
         <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>2.25</warmupTime><range>35.9</range>
         <burstShotCount>1</burstShotCount><forcedMissRadius>0</forcedMissRadius>
         <onlyManualCast>true</onlyManualCast>
+        <ai_RangedAlawaysShootGroundBelowTarget>true</ai_RangedAlawaysShootGroundBelowTarget>
         <targetParams><canTargetLocations>true</canTargetLocations><canTargetPawns>false</canTargetPawns><canTargetBuildings>false</canTargetBuildings><canTargetItems>false</canTargetItems><canTargetSelf>false</canTargetSelf></targetParams>
         <soundCast>InfernoCannon_Fire</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>14</muzzleFlashScale>
       </li>

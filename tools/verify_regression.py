@@ -29,6 +29,12 @@ def check_recipe_rebalance(name, prior, expected):
         index=list(after).index(after.find('costList'))
         after.remove(after.find('costList'))
         after.insert(index,before.find('costList'))
+    if name==launcher:
+        # Approved NPC launcher use: retain manual casting for player-controlled pawns.
+        verb=next(x for x in updated if x.findtext('defName')=='UN_AbsoluteLiberation').find('verbs/li')
+        ai=verb.find('ai_RangedAlawaysShootGroundBelowTarget')
+        assert ai is not None and ai.text=='true'
+        verb.remove(ai)
     assert ET.tostring(updated)==ET.tostring(original),name+' unexpected non-recipe change'
 for name in defs:
     if name==equipment:

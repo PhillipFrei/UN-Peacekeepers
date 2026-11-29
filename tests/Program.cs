@@ -191,6 +191,21 @@ class Program
         Check(UNCrimePolicy.WastePenalty(ref wasteRemainder,4)==1&&wasteRemainder==3,"4 plus 4 waste packs");
         Check(UNCrimePolicy.InWindow(600000,1)&&!UNCrimePolicy.InWindow(600000,0),"Rolling ten-day crime boundary");
         Check(UNCrimePolicy.Aggression(true,true,false)==75,"Aggression uses highest tier once");
-        Console.WriteLine("All prison, intervention, supply, mission pool, silver, pollution and crime-window assertions passed.");
+        Check(!UNMissionPolicy.CoreEligible(0)&&UNMissionPolicy.CoreEligible(1)&&UNMissionPolicy.CoreEligible(2),"Core reward ranks");
+        foreach(int tier in new[]{0,1,2})
+        {
+            int persona=0,tech=0,both=0;
+            for(int p=0;p<100;p++)for(int t=0;t<100;t++)
+            {
+                int mask=UNMissionPolicy.CoreMask(tier,(p+0.5f)/100f,(t+0.5f)/100f);
+                if((mask&1)!=0)persona++;
+                if((mask&2)!=0)tech++;
+                if(mask==3)both++;
+            }
+            Check(persona==(tier==0?0:500)&&tech==(tier==0?0:1000)&&both==(tier==0?0:50),"Independent core reward probabilities "+tier);
+        }
+        Check(UNMissionPolicy.CoreMask(1,.05f,.10f)==0,"Exact probability boundaries");
+        Check(UNMissionPolicy.LauncherChance==.10f,"UN launcher generation probability");
+        Console.WriteLine("All prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }

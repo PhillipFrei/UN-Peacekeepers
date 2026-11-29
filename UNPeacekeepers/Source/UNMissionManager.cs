@@ -16,7 +16,7 @@ namespace UNPeacekeepers
     }
     public sealed class UNSilverParcel : IExposable
     {
-        public int amount,questId=-1,total,retryAt,blockReason;
+        public int amount,questId=-1,total,retryAt,blockReason,coreMask;
         public bool uncertain;
         public int notifiedBlockMask;
         public Map home;
@@ -39,6 +39,7 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref retryAt,"unRetryAt",0);Scribe_Values.Look(ref blockReason,"unBlockReason",0);
             Scribe_Values.Look(ref uncertain,"unDispatchUncertain",false);
             Scribe_Values.Look(ref notifiedBlockMask,"unPaymentNoticeMask",0);
+            Scribe_Values.Look(ref coreMask,"unCoreMask",0);
         }
     }
     public sealed class UNMissionReward : QuestPart
@@ -51,13 +52,31 @@ namespace UNPeacekeepers
         public bool silverQueued, unGoodwillAttempted, supportedGoodwillAttempted, legacyRepairReported, technicalRepair;
         public bool deadlineNoticeSent;
         public int parentId=-1;
-        public int paymentTotal,paymentDispatched,offerClosedReason;
+        public int paymentTotal,paymentDispatched,offerClosedReason,coreMask;
+        public bool coreRollDone;
         public override bool RequiresAccepter=>true;
         public override string DescriptionPart=>"UNM_Reward".Translate(silver,UNMissionPolicy.Goodwill(tier),supported?.Name??"—",(difficulty*100).ToString("0")).ToString()+
             (legacyRepairReported?"\n"+"UNM_RepairPaymentUnknown".Translate(quest?.name??"—").ToString():"")+
             (technicalRepair?"\n"+"UNM_RepairTechnical".Translate(quest?.name??"—").ToString():"")+
-            "\n"+PaymentStatus+
+            "\n"+PaymentStatus+CoreStatus+
             (offerClosedReason==1?"\n"+"UNPAY_Declined".Translate().ToString():offerClosedReason==2?"\n"+"UNPAY_Expired".Translate().ToString():"");
+        public static string CoreNames(int mask)
+        {
+            var names=new List<string>();
+            if((mask&UNMissionPolicy.PersonaCoreBit)!=0)names.Add(DefDatabase<ThingDef>.GetNamed("AIPersonaCore").LabelCap.ToString());
+            if((mask&UNMissionPolicy.TechprofCoreBit)!=0)names.Add(DefDatabase<ThingDef>.GetNamed("TechprofSubpersonaCore").LabelCap.ToString());
+            return string.Join(", ",names.Select(n=>"1 × "+n));
+        }
+        public string CoreStatus
+        {
+            get
+            {
+                if(!UNMissionPolicy.CoreEligible(tier)||quest==null||quest.State==QuestState.EndedFailed)return "";
+                if(!coreRollDone)
+                    return quest.State==QuestState.Ongoing||quest.State==QuestState.NotYetAccepted?"\n"+"UNR_CoreChance".Translate():"";
+                return "\n"+(coreMask==0?"UNR_NoCore".Translate().ToString():"UNR_CoreAward".Translate(CoreNames(coreMask)).ToString());
+            }
+        }
         public string PaymentStatus
         {
             get
@@ -86,6 +105,8 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref paymentTotal,"unPaymentTotal",0);Scribe_Values.Look(ref paymentDispatched,"unPaymentDispatched",0);
             Scribe_Values.Look(ref offerClosedReason,"unOfferClosedReason",0);
             Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);
+            Scribe_Values.Look(ref coreRollDone,"unCoreRollDone",false);
+            Scribe_Values.Look(ref coreMask,"unCoreMask",0);
         }
     }
     public sealed class UNMissionManager : GameComponent
@@ -104,7 +125,7 @@ namespace UNPeacekeepers
         public IEnumerable<Quest> Offers=>slots.Select(s=>s.offer).Concat(supplementOffers).Where(OfferOpen).Distinct();
         public UNSilverParcel ParcelFor(int id)=>id<0?null:parcels.FirstOrDefault(p=>p.questId==id&&p.amount>0);
         public IEnumerable<string> PendingPaymentLines=>parcels.Where(p=>p.amount>0).Select(p=>
-            (p.questId>=0?"UNPAY_QuestId".Translate(p.questId,p.reason??"—").ToString():"UNPAY_OldParcel".Translate(p.reason??"—").ToString())+"\n"+p.Status);
+            (p.questId>=0?"UNPAY_QuestId".Translate(p.questId,p.reason??"—").ToString():"UNPAY_OldParcel".Translate(p.reason??"—").ToString())+"\n"+p.Status+(p.coreMask==0?"":"\n"+"UNR_CoreAward".Translate(UNMissionReward.CoreNames(p.coreMask))));
         public int OptionalActiveCount=>Find.QuestManager.QuestsListForReading.Count(q=>q.State==QuestState.Ongoing&&q.GetFirstPartOfType<UNMissionReward>()?.optional==true);
         public static Pawn OptionalAccepter(Quest q)
         {
@@ -439,7 +460,12 @@ namespace UNPeacekeepers
                 {
                     int overflow=unAvailable?UNMissionPolicy.ExcessSilver(un.PlayerGoodwill,g):0;
                     int total=r.silver+overflow;
-                    parcels.Add(new UNSilverParcel{questId=q.id,total=total,amount=total,home=r.home,reason=q.name});
+                    if(UNMissionPolicy.CoreEligible(r.tier)&&!r.coreRollDone)
+                    {
+                        r.coreMask=UNMissionPolicy.CoreMask(r.tier,Rand.Value,Rand.Value);
+                        r.coreRollDone=true;
+                    }
+                    parcels.Add(new UNSilverParcel{questId=q.id,total=total,amount=total,home=r.home,reason=q.name,coreMask=r.coreMask});
                     r.paymentTotal=total;
                     r.silverQueued=true;
                     TryRewardStep(q,"payment journal",()=>UNContact.Instance?.LogEvent("UNM_Payment".Translate(q.name,r.silver,overflow)));
@@ -479,7 +505,7 @@ namespace UNPeacekeepers
                 UNNotice.QuestLetter(q,"UNN_MissionSuccessTitle","UNN_MissionSuccessBody".Translate(q.name,
                     UNNotice.ObservedChange(unBefore,unAvailable?(int?)un.PlayerGoodwill:null),
                     r.supported?.Name??"—",UNNotice.ObservedChange(supportedBefore,ValidSupported(r.supported)?(int?)r.supported.PlayerGoodwill:null),
-                    award,r.PaymentStatus).ToString(),LetterDefOf.PositiveEvent);
+                    award,r.PaymentStatus).ToString()+r.CoreStatus,LetterDefOf.PositiveEvent);
             });
             TryRewardStep(q,"supplemental offer",()=>OfferSupplement(q,r,objective));
         }
@@ -592,6 +618,14 @@ namespace UNPeacekeepers
                     remaining-=silver.stackCount;contents.Add(silver);
                     if(!info.innerContainer.TryAdd(silver,false))throw new InvalidOperationException("Could not fill silver drop pod.");
                 }
+                // Core bonuses share the existing physical silver delivery and uncertainty guard.
+                foreach(var core in new[]{(UNMissionPolicy.PersonaCoreBit,"AIPersonaCore"),(UNMissionPolicy.TechprofCoreBit,"TechprofSubpersonaCore")})
+                {
+                    if((parcel.coreMask&core.Item1)==0)continue;
+                    var item=ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(core.Item2));
+                    item.stackCount=1;contents.Add(item);
+                    if(!info.innerContainer.TryAdd(item,false))throw new InvalidOperationException("Could not fill core reward drop pod.");
+                }
                 var pod=(ActiveTransporter)ThingMaker.MakeThing(ThingDefOf.ActiveDropPod);
                 pod.Contents=info;
                 incoming=SkyfallerMaker.MakeSkyfaller(ThingDefOf.DropPodIncoming,pod);
@@ -634,7 +668,9 @@ namespace UNPeacekeepers
             try
             {
                 UNContact.Instance?.LogEvent("UNM_PaymentPodJournal".Translate(parcel.reason,amount));
-                UNNotice.Send("UNM_PaymentPodTitle".Translate(),"UNM_PaymentPodText".Translate(parcel.reason,amount),
+                string bonus=parcel.coreMask==0?"":"\n"+"UNR_CoreDispatched".Translate(UNMissionReward.CoreNames(parcel.coreMask));
+                if(parcel.coreMask!=0)UNContact.Instance?.LogEvent(parcel.reason+" — "+"UNR_CoreDispatched".Translate(UNMissionReward.CoreNames(parcel.coreMask)));
+                UNNotice.Send("UNM_PaymentPodTitle".Translate(),"UNM_PaymentPodText".Translate(parcel.reason,amount).ToString()+bonus,
                     LetterDefOf.PositiveEvent,new LookTargets(spot,map));
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Silver pod notification failed: "+ex);}
@@ -732,6 +768,7 @@ namespace UNPeacekeepers
             lines.Add(UNWidgets.ColorText("UNN_SupplementRewardHeading".Translate(),UNTheme.Success));
             lines.Add("UNM_SupplementSilver".Translate(r.silver));
             lines.Add("UNM_SupplementGoodwill".Translate(UNMissionPolicy.Goodwill(r.tier),r.supported?.Name??"—"));
+            if(UNMissionPolicy.CoreEligible(r.tier))lines.Add("UNR_CoreChance".Translate());
             lines.Add("");
             lines.Add(UNWidgets.ColorText("UNUI_LetterDeadlines".Translate(),UNTheme.Warning));
             lines.Add(UNQuestDisplay.OfferTime(q));

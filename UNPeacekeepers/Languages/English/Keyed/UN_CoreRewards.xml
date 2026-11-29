@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNR_CoreChance>Bonus on success: 5% chance of an AI persona core and an independent 10% chance of a techprof subpersona core.</UNR_CoreChance>
+  <UNR_NoCore>Bonus reward: No core rolled.</UNR_NoCore>
+  <UNR_CoreAward>Bonus reward (delivered with silver): {0}</UNR_CoreAward>
+  <UNR_CoreDispatched>Also dispatched with the silver pod: {0}</UNR_CoreDispatched>
+</LanguageData>

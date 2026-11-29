@@ -89,6 +89,11 @@ namespace UNPeacekeepers
             =>settled&&!silverQueued&&!unAttempted&&!supportedAttempted;
         public static int RestoredRefillAt(int existing,int acceptedAt)
             =>Math.Max(existing,acceptedAt+RefillTicks);
+        public const int PersonaCoreBit=1,TechprofCoreBit=2;
+        public const float PersonaCoreChance=0.05f,TechprofCoreChance=0.10f,LauncherChance=0.10f;
+        public static bool CoreEligible(int tier)=>tier==1||tier==2;
+        public static int CoreMask(int tier,float personaRoll,float techprofRoll)
+            =>!CoreEligible(tier)?0:(personaRoll<PersonaCoreChance?PersonaCoreBit:0)|(techprofRoll<TechprofCoreChance?TechprofCoreBit:0);
         public static int Threshold(int tier)=>tier==2?80:tier==1?50:0;
         public static int Goodwill(int tier)=>tier==2?30:tier==1?20:10;
         public static int BaseSilver(int tier)=>tier==2?10000:tier==1?5000:1500;

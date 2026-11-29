@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNR_CoreChance>Zusatzbelohnung bei Erfolg: 5 % Chance auf einen Personakern und unabhängig davon 10 % auf einen TechProf-Subpersona-Kern.</UNR_CoreChance>
+  <UNR_NoCore>Zusatzbelohnung: Kein Kern ausgelost.</UNR_NoCore>
+  <UNR_CoreAward>Ausgeloste Zusatzbelohnung (Zustellung zusammen mit Silber): {0}</UNR_CoreAward>
+  <UNR_CoreDispatched>Zusätzlich mit der Silberkapsel versandt: {0}</UNR_CoreDispatched>
+</LanguageData>
