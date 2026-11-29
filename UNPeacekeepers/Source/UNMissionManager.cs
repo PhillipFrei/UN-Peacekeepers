@@ -634,7 +634,7 @@ namespace UNPeacekeepers
             try
             {
                 UNContact.Instance?.LogEvent("UNM_PaymentPodJournal".Translate(parcel.reason,amount));
-                Find.LetterStack.ReceiveLetter("UNM_PaymentPodTitle".Translate(),"UNM_PaymentPodText".Translate(parcel.reason,amount),
+                UNNotice.Send("UNM_PaymentPodTitle".Translate(),"UNM_PaymentPodText".Translate(parcel.reason,amount),
                     LetterDefOf.PositiveEvent,new LookTargets(spot,map));
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Silver pod notification failed: "+ex);}
@@ -724,19 +724,22 @@ namespace UNPeacekeepers
                 "UNM_SupplementRecipient".Translate(r.supported?.Name??"—"),
                 "UNM_SupplementSite".Translate(o.tile.ToString()),
                 "",
-                "UNN_SupplementRequirements".Translate()
+                UNWidgets.AccentText("UNN_SupplementRequirements".Translate())
             };
             for(int i=0;i<o.goods.Count&&i<o.required.Count;i++)
                 lines.Add("UNM_SupplementGoods".Translate(o.goods[i]?.LabelCap.ToString()??"—",o.required[i]));
             lines.Add("");
-            lines.Add("UNN_SupplementRewardHeading".Translate());
+            lines.Add(UNWidgets.ColorText("UNN_SupplementRewardHeading".Translate(),UNTheme.Success));
             lines.Add("UNM_SupplementSilver".Translate(r.silver));
             lines.Add("UNM_SupplementGoodwill".Translate(UNMissionPolicy.Goodwill(r.tier),r.supported?.Name??"—"));
+            lines.Add("");
+            lines.Add(UNWidgets.ColorText("UNUI_LetterDeadlines".Translate(),UNTheme.Warning));
             lines.Add(UNQuestDisplay.OfferTime(q));
             lines.Add("UNQ_TotalDuration".Translate(UNQuestDisplay.Time(o.DurationTicks)));
             lines.Add("");
+            lines.Add(UNWidgets.AccentText("UNUI_LetterConditions".Translate()));
             lines.Add("UNM_SupplementRules".Translate());
-            return string.Join("\n",lines);
+            return UNNotice.DecisionBody(string.Join("\n",lines));
         }
         public override void OpenLetter()
         {

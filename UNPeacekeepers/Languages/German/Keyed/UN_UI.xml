@@ -13,4 +13,12 @@
   <UNUI_MissionsTitle>UN-Einsatzübersicht</UNUI_MissionsTitle>
   <UNUI_MissionsActive>Laufende Einsätze ({0})</UNUI_MissionsActive>
   <UNUI_MissionsOffers>Verfügbare Aufträge ({0})</UNUI_MissionsOffers>
+  <UNUI_LetterHeader>UN // EINGEHENDE ÜBERTRAGUNG</UNUI_LetterHeader>
+  <UNUI_LetterCritical>KRITISCH · SOFORT BEACHTEN</UNUI_LetterCritical>
+  <UNUI_LetterWarning>WARNUNG · HANDLUNGSBEDARF PRÜFEN</UNUI_LetterWarning>
+  <UNUI_LetterSuccess>ERFOLG · BESTÄTIGUNG</UNUI_LetterSuccess>
+  <UNUI_LetterInfo>INFORMATION · LAGEBERICHT</UNUI_LetterInfo>
+  <UNUI_LetterDecision>ENTSCHEIDUNG · FREIWILLIGES ANGEBOT</UNUI_LetterDecision>
+  <UNUI_LetterDeadlines>Fristen</UNUI_LetterDeadlines>
+  <UNUI_LetterConditions>Bedingungen</UNUI_LetterConditions>
 </LanguageData>

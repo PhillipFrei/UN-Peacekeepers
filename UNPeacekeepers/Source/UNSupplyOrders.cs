@@ -50,7 +50,7 @@ namespace UNPeacekeepers
             Populate(quest,advanced);
             Find.QuestManager.Add(quest);
             quest.Accept(pawn);
-            Find.LetterStack.ReceiveLetter(quest.name,quest.description,LetterDefOf.NeutralEvent);
+            UNNotice.Send(quest.name,quest.description,LetterDefOf.NeutralEvent);
         }
         internal static void Populate(Quest quest,bool advanced)
         {

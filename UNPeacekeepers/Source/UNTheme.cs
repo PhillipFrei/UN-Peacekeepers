@@ -107,7 +107,8 @@ namespace UNPeacekeepers
             Label(new Rect(left,rect.y+7,w,28),title,UNTheme.Foreground,GameFont.Medium);
             Label(new Rect(left,rect.y+34,w,26),subtitle,UNTheme.Muted,GameFont.Small);
         }
-        public static string AccentText(string text)=>"<color=#59A6F2>"+text+"</color>";
+        public static string ColorText(string text,Color color)=>"<color=#"+ColorUtility.ToHtmlStringRGB(color)+">"+text+"</color>";
+        public static string AccentText(string text)=>ColorText(text,UNTheme.Info);
         public static float Slider(Rect rect,float value,float minimum,float maximum)
         {
             using(new UNTheme.Scope())

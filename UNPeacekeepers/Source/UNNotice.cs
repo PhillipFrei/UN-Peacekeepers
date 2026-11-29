@@ -35,15 +35,37 @@ namespace UNPeacekeepers
             if(un==null)return;
             string detail=string.Join("\n",pending.GroupBy(x=>x).Select(g=>g.Count()==1?g.Key:"UNN_Repeated".Translate(g.Key,g.Count()).ToString()));
             string body="UNN_CrimeBody".Translate(detail,deltaTotal.ToString("+0;-0;0"),rawTotal,un.PlayerGoodwill,UNCrimeMonitor.Instance?.UnconsumedPoints??0).ToString();
-            Find.LetterStack.ReceiveLetter("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent);
+            Send("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent,critical:true);
             pending.Clear();due=-1;rawTotal=0;deltaTotal=0;
         }
+        // Keep native LetterDef, title, stack, sound, quest and look targets unchanged.
+        // Rich text is local to newly issued UN letters; no global dialog/letter patches.
+        internal static string Body(string body,LetterDef def,bool critical=false)
+        {
+            string category;UnityEngine.Color accent;
+            if(critical||def==LetterDefOf.ThreatBig){category="UNUI_LetterCritical".Translate();accent=UNTheme.Critical;}
+            else if(def==LetterDefOf.NegativeEvent){category="UNUI_LetterWarning".Translate();accent=UNTheme.Warning;}
+            else if(def==LetterDefOf.PositiveEvent){category="UNUI_LetterSuccess".Translate();accent=UNTheme.Success;}
+            else {category="UNUI_LetterInfo".Translate();accent=UNTheme.Info;}
+            return Header(body,category,accent);
+        }
+        static string Header(string body,string category,UnityEngine.Color accent)
+        {
+            return UNWidgets.ColorText("UNUI_LetterHeader".Translate(),UNTheme.Info)+"\n"+
+                UNWidgets.ColorText(category,accent)+"\n\n"+body;
+        }
+        internal static string DecisionBody(string body)
+            =>Header(body,"UNUI_LetterDecision".Translate(),UNTheme.Info);
+        internal static void Send(string title,string body,LetterDef def,bool critical=false)
+            =>Find.LetterStack.ReceiveLetter(title,Body(body,def,critical),def);
+        internal static void Send(string title,string body,LetterDef def,LookTargets targets)
+            =>Find.LetterStack.ReceiveLetter(title,Body(body,def),def,targets);
         // The native letter retains the quest reference; notification errors must not affect quest outcomes.
         public static void QuestLetter(Quest quest,string title,string body,LetterDef def)
         {
             try
             {
-                var letter=LetterMaker.MakeLetter(title.Translate(),body,def,quest:quest);
+                var letter=LetterMaker.MakeLetter(title.Translate(),Body(body,def),def,quest:quest);
                 Find.LetterStack.ReceiveLetter(letter);
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Quest notification failed for "+quest?.id+": "+ex);}
@@ -52,7 +74,7 @@ namespace UNPeacekeepers
             =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
         public static void EventLetter(string title,string body,LetterDef def)
         {
-            try{Find.LetterStack.ReceiveLetter(title.Translate(),body,def);}
+            try{Send(title.Translate(),body,def);}
             catch(Exception ex){Log.Error("[UN Peacekeepers] Notification failed for "+title+": "+ex);}
         }
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)

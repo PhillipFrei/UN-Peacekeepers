@@ -74,8 +74,8 @@ namespace UNPeacekeepers
             string ultimatumBody="UNN_UltimatumBody".Translate(triggeringPoints,
                 part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),
                 UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(part.deadline,Find.TickManager.TicksGame))).ToString();
-            if(part.target!=null)Find.LetterStack.ReceiveLetter(quest.name,ultimatumBody,LetterDefOf.ThreatBig,part.target);
-            else Find.LetterStack.ReceiveLetter(quest.name,ultimatumBody,LetterDefOf.ThreatBig);
+            if(part.target!=null)UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig,part.target);
+            else UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig);
             if(part.target==null)SelectLeaderMenu();
         }
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
@@ -87,7 +87,7 @@ namespace UNPeacekeepers
             string failureBody="UNN_UltimatumFailedBody".Translate(
                 UNQuestDisplay.Failure(reason),
                 part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString()).ToString();
-            Find.LetterStack.ReceiveLetter("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig);
+            UNNotice.Send("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig);
         }
         internal void Surrender(QuestPart_UNUltimatum part)
         {
@@ -113,7 +113,7 @@ namespace UNPeacekeepers
             }
             LordMaker.MakeNewLord(un,new LordJob_UNCapture(target),map,pawns);
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_ArrestDeployed".Translate(target.LabelShortCap));
-            Find.LetterStack.ReceiveLetter("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,target);
+            UNNotice.Send("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,target);
             return true;
         }
     }
@@ -169,7 +169,7 @@ namespace UNPeacekeepers
             {
                 nextShuttle=now+UNMissionPolicy.GuestPickupRetryTicks;satisfied=false;
                 if(UNMissionSites.TryPickup(target.Map,new List<Pawn>{target},Tag,out shuttle))
-                    Find.LetterStack.ReceiveLetter("UNN_UltimatumPickupTitle".Translate(),
+                    UNNotice.Send("UNN_UltimatumPickupTitle".Translate(),
                         "UNN_UltimatumPickupBody".Translate(quest.name,target.LabelShortCap,
                             UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(deadline,now))),LetterDefOf.NeutralEvent,target);
             }

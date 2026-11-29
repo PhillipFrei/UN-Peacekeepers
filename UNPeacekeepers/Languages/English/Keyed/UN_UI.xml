@@ -13,4 +13,12 @@
   <UNUI_MissionsTitle>UN operations overview</UNUI_MissionsTitle>
   <UNUI_MissionsActive>Active operations ({0})</UNUI_MissionsActive>
   <UNUI_MissionsOffers>Available assignments ({0})</UNUI_MissionsOffers>
+  <UNUI_LetterHeader>UN // INCOMING TRANSMISSION</UNUI_LetterHeader>
+  <UNUI_LetterCritical>CRITICAL · IMMEDIATE ATTENTION</UNUI_LetterCritical>
+  <UNUI_LetterWarning>WARNING · REVIEW REQUIRED ACTION</UNUI_LetterWarning>
+  <UNUI_LetterSuccess>SUCCESS · CONFIRMATION</UNUI_LetterSuccess>
+  <UNUI_LetterInfo>INFORMATION · STATUS REPORT</UNUI_LetterInfo>
+  <UNUI_LetterDecision>DECISION · OPTIONAL OFFER</UNUI_LetterDecision>
+  <UNUI_LetterDeadlines>Deadlines</UNUI_LetterDeadlines>
+  <UNUI_LetterConditions>Conditions</UNUI_LetterConditions>
 </LanguageData>

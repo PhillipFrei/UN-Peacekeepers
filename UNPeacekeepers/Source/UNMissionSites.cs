@@ -699,7 +699,7 @@ namespace UNPeacekeepers
                 nextElitePickupAttempt=Find.TickManager.TicksGame+UNMissionPolicy.GuestPickupRetryTicks;
                 shuttleSatisfied=false;
                 if(UNMissionSites.TryPickup(homeMap,targets,SignalTag,out shuttle))
-                    Find.LetterStack.ReceiveLetter("UNMIL_PickupTitle".Translate(),
+                    UNNotice.Send("UNMIL_PickupTitle".Translate(),
                         "UNN_ElitePickupBody".Translate(quest.name,
                             string.Join(", ",targets.Select(p=>p.LabelShortCap.ToString())),
                             UNQuestDisplay.Time(RemainingTicks)),LetterDefOf.NeutralEvent,targets[0]);
@@ -825,7 +825,7 @@ namespace UNPeacekeepers
                 {
                     guestPickup=pickupCandidates;guestPickupActive=true;guestPickupAborting=false;
                     guestUnloadOrdered=false;shuttleSatisfied=false;
-                    Find.LetterStack.ReceiveLetter("UNG_PickupLetterTitle".Translate(),
+                    UNNotice.Send("UNG_PickupLetterTitle".Translate(),
                         "UNN_GuestPickupBody".Translate(quest.name,guestPickup.Count,
                             string.Join(", ",guestPickup.Select(p=>p.LabelShortCap.ToString())),
                             UNQuestDisplay.Time(RemainingTicks)),
