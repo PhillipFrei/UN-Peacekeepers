@@ -810,7 +810,7 @@ namespace UNPeacekeepers
             {
                 Quest=q,Accepter=accepter,Optional=optional,Offered=offered,CanCancel=!offered&&UNMissionManager.IsManaged(q),
                 Title=q.name,Status=UNQuestDisplay.State(q)+(optional?" · "+"UNPAY_Optional".Translate().ToString():""),
-                Description=q.description??"",Details=string.Join("\n\n",q.PartsListForReading.Select(p=>p.DescriptionPart).Where(d=>!d.NullOrEmpty())),
+                Description=q.description.ToString(),Details=string.Join("\n\n",q.PartsListForReading.Select(p=>p.DescriptionPart).Where(d=>!d.NullOrEmpty())),
                 Block=block,Accent=offered?(block==null?UNTheme.Info:UNTheme.Warning):UNTheme.Active
             };
             float inner=Math.Max(1f,width-24);
