@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNN_CrimeTitle>UN – Convention and environmental violations</UNN_CrimeTitle>
+  <UNN_CrimeLine>{0} (crime points: +{1}; UN goodwill: {2})</UNN_CrimeLine>
+  <UNN_Repeated>{0} × {1}</UNN_Repeated>
+  <UNN_CrimeBody>The UN has identified the following violations:\n\n{0}\n\nActual goodwill change from these violations: {1}\nNew crime points: {2}\nCurrent UN goodwill: {3}\nUnconsumed crime points: {4} / 100\n\nAt 100 points within 10 in-game days, the UN issues an ultimatum. Consumed points do not count again. See the UN headquarters (history and rules) for details.</UNN_CrimeBody>
+  <UNN_InactivityTitle>UN – Goodwill lost due to inactivity</UNN_InactivityTitle>
+  <UNN_InactivityBody>You have not accepted a new UN assignment for ten in-game days.\n\nUN goodwill: {0} ({1} → {2})\n\nFind new assignments through UN contact at the comms console.</UNN_InactivityBody>
+  <UNN_RecoveryTitle>UN – Goodwill restored through good prisoner care</UNN_RecoveryTitle>
+  <UNN_RecoveryBody>The UN identified no violations in the last assessment period and has restored some of your lost goodwill.\n\nUN goodwill: {0} ({1} → {2})\n\nThe next prisoner assessment is in three in-game days.</UNN_RecoveryBody>
+</LanguageData>

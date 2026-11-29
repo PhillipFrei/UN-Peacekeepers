@@ -61,7 +61,12 @@ namespace UNPeacekeepers
             int mixedPenalty=UNRules.MixedHousingPenalty(eligibleMixed);
             if(mixedPenalty<0)Record(prisoners.First(p=>IsMixed(p,prisoners)),mixedPenalty,"UN_MixedSummary".Translate().ToString());
             int recovery=UNRules.Recovery(un.PlayerGoodwill,negativeSinceAssessment);
-            if(recovery>0)UNContact.ApplyPrisonGoodwill(un,recovery,"UN_Recovery".Translate().ToString());
+            if(recovery>0)
+            {
+                int before=un.PlayerGoodwill;
+                UNContact.ApplyPrisonGoodwill(un,recovery,"UN_Recovery".Translate().ToString());
+                UNNotice.GoodwillLetter("UNN_RecoveryTitle","UNN_RecoveryBody",before,un.PlayerGoodwill,LetterDefOf.PositiveEvent);
+            }
             negativeSinceAssessment=false;
         }
         public void BlockRecovery(){negativeSinceAssessment=true;}

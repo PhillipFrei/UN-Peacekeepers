@@ -38,7 +38,9 @@ namespace UNPeacekeepers
             if(Current.ProgramState!=ProgramState.Playing||un==null||un.defeated||un.deactivated||m==null||rawPoints<=0)return;
             if(uniqueEventKey!=null && !m.Once(uniqueEventKey,600000))return;
             ObserveExistingPenalty(rawPoints,reason);
+            int before=un.PlayerGoodwill;
             UNContact.ApplyPrisonGoodwill(un,-rawPoints,reason);
+            UNNotice.Instance?.QueueCrime(reason,rawPoints,un.PlayerGoodwill-before);
         }
         bool Once(string key,int duration)
         {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNN_CrimeTitle>UN – Konventions- und Umweltverstöße</UNN_CrimeTitle>
+  <UNN_CrimeLine>{0} (Verbrechenspunkte: +{1}; UN-Gunst: {2})</UNN_CrimeLine>
+  <UNN_Repeated>{0} × {1}</UNN_Repeated>
+  <UNN_CrimeBody>Die UN hat folgende Verstöße festgestellt:\n\n{0}\n\nTatsächliche Gunständerung durch diese Verstöße: {1}\nNeue Verbrechenspunkte: {2}\nAktuelle UN-Gunst: {3}\nNoch nicht verbrauchte Verbrechenspunkte: {4} / 100\n\nBei 100 Punkten innerhalb von 10 Spieltagen stellt die UN ein Ultimatum. Bereits verbrauchte Punkte zählen nicht erneut. Weitere Einzelheiten findest du in der UN-Zentrale (Verlauf und Regelwerk).</UNN_CrimeBody>
+  <UNN_InactivityTitle>UN – Gunstverlust durch Inaktivität</UNN_InactivityTitle>
+  <UNN_InactivityBody>Du hast zehn Spieltage lang keinen neuen UN-Auftrag angenommen.\n\nUN-Gunst: {0} ({1} → {2})\n\nNeue Aufträge findest du über den UN-Kontakt an der Kommunikationskonsole.</UNN_InactivityBody>
+  <UNN_RecoveryTitle>UN – Gunst durch gute Gefangenenversorgung wiederhergestellt</UNN_RecoveryTitle>
+  <UNN_RecoveryBody>Die UN hat im letzten Bewertungszeitraum keine Verstöße festgestellt und stellt einen Teil deiner verlorenen Gunst wieder her.\n\nUN-Gunst: {0} ({1} → {2})\n\nDie nächste Gefangenenbewertung erfolgt in drei Spieltagen.</UNN_RecoveryBody>
+</LanguageData>

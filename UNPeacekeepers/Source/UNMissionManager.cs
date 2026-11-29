@@ -179,7 +179,12 @@ namespace UNPeacekeepers
                 if(now>=nextInactivity)
                 {
                     int delta=UNMissionPolicy.InactivityPenalty(un.PlayerGoodwill);
-                    if(delta!=0)UNContact.ApplyPrisonGoodwill(un,delta,"UNM_Inactive".Translate());
+                    if(delta!=0)
+                    {
+                        int before=un.PlayerGoodwill;
+                        UNContact.ApplyPrisonGoodwill(un,delta,"UNM_Inactive".Translate());
+                        UNNotice.GoodwillLetter("UNN_InactivityTitle","UNN_InactivityBody",before,un.PlayerGoodwill,LetterDefOf.NegativeEvent);
+                    }
                     nextInactivity=now+UNMissionPolicy.InactivityTicks;
                 }
                 MaintainPool(un.PlayerGoodwill,now);
