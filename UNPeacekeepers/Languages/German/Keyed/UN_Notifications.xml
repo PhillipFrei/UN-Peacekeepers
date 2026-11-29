@@ -38,4 +38,13 @@
   <UNN_ProbationGrantedTitle>UN – Dauerhafte Herstellungsfreigabe erteilt</UNN_ProbationGrantedTitle>
   <UNN_ProbationGrantedBody>Du hast +100 UN-Gunst 15 Spieltage ununterbrochen gehalten. Die UN hat die dauerhafte Herstellungsfreigabe für ihre Ausrüstung erteilt.\n\nFreigegeben sind die Rezepte für UN-Peacekeeper-Rüstung, Helm und Ladungsgewehr, sobald die jeweils erforderliche normale Forschung abgeschlossen ist. Ein späterer Gunstverlust widerruft diese Freigabe nicht.</UNN_ProbationGrantedBody>
   <UNN_ProbationMilestone>UN: Herstellungsfreigabe – {0} von 15 Spieltagen geschafft. Noch {1}.</UNN_ProbationMilestone>
+  <UNN_SettingsTitle>Benachrichtigungen und Zusatzaufträge</UNN_SettingsTitle>
+  <UNN_SettingsOffers>Neue freiwillige Zusatzaufträge anbieten</UNN_SettingsOffers>
+  <UNN_SettingsLetters>Neue Zusatzaufträge per Entscheidungsbrief melden</UNN_SettingsLetters>
+  <UNN_SettingsProgress>Unwichtige Fortschrittsmeldungen anzeigen</UNN_SettingsProgress>
+  <UNN_SettingsNoticeInfo>Bereits angebotene und angenommene Zusatzaufträge bleiben bestehen. Ohne neue Entscheidungsbriefe stehen verfügbare Zusatzaufträge weiterhin im Questbuch und in der UN-Zentrale. Warnungen, Sanktionen und Abschlussbriefe bleiben aktiv.</UNN_SettingsNoticeInfo>
+  <UNN_SupplementSpecificTitle>UN – Freiwilliger Zusatzauftrag: {0}</UNN_SupplementSpecificTitle>
+  <UNN_SupplementRequirements>Benötigte Hilfsgüter</UNN_SupplementRequirements>
+  <UNN_SupplementRewardHeading>Belohnung bei Erfolg</UNN_SupplementRewardHeading>
+  <UNN_SupplementQuestLog>Questbuch öffnen</UNN_SupplementQuestLog>
 </LanguageData>

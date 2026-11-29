@@ -38,4 +38,13 @@
   <UNN_ProbationGrantedTitle>UN – Permanent manufacturing authorization granted</UNN_ProbationGrantedTitle>
   <UNN_ProbationGrantedBody>You maintained +100 UN goodwill for 15 consecutive in-game days. The UN has granted permanent authorization to manufacture its equipment.\n\nRecipes for the UN Peacekeeper armour, helmet and charge rifle become available once the respective normal research is complete. A subsequent loss of goodwill does not revoke this authorization.</UNN_ProbationGrantedBody>
   <UNN_ProbationMilestone>UN: Manufacturing authorization – {0} of 15 in-game days completed. Remaining: {1}.</UNN_ProbationMilestone>
+  <UNN_SettingsTitle>Notifications and optional assignments</UNN_SettingsTitle>
+  <UNN_SettingsOffers>Offer new optional assignments</UNN_SettingsOffers>
+  <UNN_SettingsLetters>Announce new optional assignments with a choice letter</UNN_SettingsLetters>
+  <UNN_SettingsProgress>Show minor progress messages</UNN_SettingsProgress>
+  <UNN_SettingsNoticeInfo>Existing offers and accepted assignments remain unchanged. Without new choice letters, available optional assignments can still be found in the quest log and UN Central. Warnings, sanctions and completion letters remain active.</UNN_SettingsNoticeInfo>
+  <UNN_SupplementSpecificTitle>UN – Optional assignment: {0}</UNN_SupplementSpecificTitle>
+  <UNN_SupplementRequirements>Required aid supplies</UNN_SupplementRequirements>
+  <UNN_SupplementRewardHeading>Reward upon success</UNN_SupplementRewardHeading>
+  <UNN_SupplementQuestLog>Open quest log</UNN_SupplementQuestLog>
 </LanguageData>

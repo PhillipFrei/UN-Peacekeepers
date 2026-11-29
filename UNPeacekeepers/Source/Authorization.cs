@@ -128,7 +128,7 @@ namespace UNPeacekeepers
             {
                 bool milestone=(reportedDay<5&&day>=5)||(reportedDay<10&&day>=10);
                 reportedDay = day;
-                if(milestone)Messages.Message("UNN_ProbationMilestone".Translate(day,UNQuestDisplay.Time(RequiredTicks-elapsed)),MessageTypeDefOf.NeutralEvent,false);
+                if(milestone&&UNMod.ProgressNotices)Messages.Message("UNN_ProbationMilestone".Translate(day,UNQuestDisplay.Time(RequiredTicks-elapsed)),MessageTypeDefOf.NeutralEvent,false);
             }
         }
         public static bool IsRestricted(RecipeDef recipe)

@@ -491,6 +491,7 @@ namespace UNPeacekeepers
             if(!r.optional&&!r.supplementOffered)
             {
                 r.supplementOffered=true;
+                if(!UNMod.SupplementalOffers)return;
                 UNMissionObjective extra;
                 if(UNMissionSites.TryPrepareSupplement(objective,Math.Min(1,r.tier),out extra))
                 {
@@ -509,13 +510,13 @@ namespace UNPeacekeepers
         void EnsureSupplementLetter(Quest q)
         {
             var r=q?.GetFirstPartOfType<UNMissionReward>();
-            if(r==null||!r.optional||r.supplementLetterSent||!OfferOpen(q))return;
+            if(!UNMod.SupplementalLetters||r==null||!r.optional||r.supplementLetterSent||!OfferOpen(q))return;
             var stack=Find.LetterStack;
             if(stack.LettersListForReading.OfType<UNSupplementLetter>().Any(l=>l.quest==q))
             {r.supplementLetterSent=true;return;}
-            var letter=(UNSupplementLetter)LetterMaker.MakeLetter("UNM_SupplementLetterTitle".Translate(),
+            var letter=(UNSupplementLetter)LetterMaker.MakeLetter("UNN_SupplementSpecificTitle".Translate(q.name),
                 UNSupplementLetter.Brief(q),DefDatabase<LetterDef>.GetNamed("UN_SupplementOfferLetter"),quest:q);
-            letter.title="UNM_SupplementLetterTitle".Translate();
+            letter.title="UNN_SupplementSpecificTitle".Translate(q.name);
             stack.ReceiveLetter(letter);
             if(!stack.LettersListForReading.Contains(letter))return;
             r.supplementLetterSent=true;
@@ -707,11 +708,14 @@ namespace UNPeacekeepers
                 q.name,
                 "",
                 "UNM_SupplementRecipient".Translate(r.supported?.Name??"—"),
-                "UNM_SupplementSite".Translate(o.tile.ToString())
+                "UNM_SupplementSite".Translate(o.tile.ToString()),
+                "",
+                "UNN_SupplementRequirements".Translate()
             };
             for(int i=0;i<o.goods.Count&&i<o.required.Count;i++)
                 lines.Add("UNM_SupplementGoods".Translate(o.goods[i]?.LabelCap.ToString()??"—",o.required[i]));
             lines.Add("");
+            lines.Add("UNN_SupplementRewardHeading".Translate());
             lines.Add("UNM_SupplementSilver".Translate(r.silver));
             lines.Add("UNM_SupplementGoodwill".Translate(UNMissionPolicy.Goodwill(r.tier),r.supported?.Name??"—"));
             lines.Add(UNQuestDisplay.OfferTime(q));
@@ -756,6 +760,7 @@ namespace UNPeacekeepers
                     if(Available)UNMissionManager.Instance?.CloseSupplement(quest,false);
                     if(!Available)Find.LetterStack.RemoveLetter(this);
                 }};
+                yield return new DiaOption("UNN_SupplementQuestLog".Translate()){resolveTree=true,action=()=>{if(Available)Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Quests);}};
                 yield return Option_Postpone;
             }
         }
