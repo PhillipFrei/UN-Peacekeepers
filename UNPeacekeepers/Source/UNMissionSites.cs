@@ -13,6 +13,9 @@ namespace UNPeacekeepers
 {
     public static class UNMissionSites
     {
+        internal static bool ValidRescueEnemy(Faction f,Faction supported)=>f!=null&&!f.IsPlayer&&!UNContact.IsUN(f)&&!f.Hidden&&!f.defeated&&!f.deactivated&&f!=supported&&f.HostileTo(supported)&&f.HostileTo(Faction.OfPlayer)&&
+            f.def.pawnGroupMakers!=null&&f.def.pawnGroupMakers.Any(g=>g.kindDef==PawnGroupKindDefOf.Combat&&g.options.Any(o=>o.kind.isFighter&&o.kind.RaceProps.Humanlike));
+        internal static Faction RescueEnemy(Faction supported)=>Find.FactionManager.AllFactionsListForReading.Where(f=>ValidRescueEnemy(f,supported)).RandomElementWithFallback();
         public static bool Supports(int kind)=>kind>=0 && kind<=6 && (kind==0 || ModsConfig.RoyaltyActive);
         public static IEnumerable<UNMissionObjective> Pending => Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing||q.State==QuestState.NotYetAccepted).SelectMany(q=>q.PartsListForReading).OfType<UNMissionObjective>();
         public static IEnumerable<UNMissionObjective> Active => Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing).SelectMany(q=>q.PartsListForReading).OfType<UNMissionObjective>();
@@ -41,6 +44,12 @@ namespace UNPeacekeepers
             PlanetTile tile;
             if(!TileFinder.TryFindNewSiteTile(out tile,home.Tile,tier==0?5:10,tier==0?15:30,allowCaravans:false,validator:t=>!Find.WorldObjects.AnyWorldObjectAt(t)&&!Pending.Any(o=>o.tile==t)))return false;
             var o=new UNMissionObjective{kind=kind,tier=tier,homeMap=home,supportedFaction=supported,tile=tile,difficulty=difficulty,seed=Rand.Int};
+            if(UNMissionPolicy.NeedsRescueGuards(kind))
+            {
+                o.enemyFaction=RescueEnemy(supported);
+                if(o.enemyFaction==null){reason="UNMS_NoEnemy".Translate();return false;}
+                o.enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(home),difficulty);
+            }
             if(kind>=3)
             {
                 // Actual existing hostility is required. Never rewrite faction relations for a mission.
@@ -492,6 +501,7 @@ namespace UNPeacekeepers
         public string OfferDescription=>"UNMS_Kind".Translate()+": "+("UNMS_Kind"+kind).Translate()+"\n"+"UNMS_Destination".Translate(destination?.Label??"UNMS_Camp".Translate().ToString(),tile.ToString())+"\n"+"UNMS_Faction".Translate(supportedFaction?.Name??"—")+"\n"+
             (kind==0?string.Join("\n",goods.Select((g,i)=>(g?.LabelCap.ToString()??"—")+": "+(i<required.Count?required[i]:0))):"UNMS_People".Translate(patientCount).ToString())+"\n"+("UNMS_Goal"+kind).Translate()+(kind==1&&bionicCase?"\n"+"UNMS_BionicGoal".Translate().ToString():"")+"\n"+"UNQ_TotalDuration".Translate(UNQuestDisplay.Time(durationTicks))+
             (DefenseMission?"\n"+"UNMIL_DefenseDuration".Translate(UNQuestDisplay.Time(defenceTicks)).ToString():"")+
+            (UNMissionPolicy.NeedsRescueGuards(kind)?"\n"+"UNGC_MissionThreat".Translate().ToString():"")+
             (enemyFaction!=null?"\n"+"UNMS_Enemy".Translate(enemyFaction.Name,enemyBudget.ToString("0")):"\n"+"UNMS_Peaceful".Translate());
         public int RemainingTicks=>UNMissionPolicy.RemainingTicks(durationTicks,quest?.TicksSinceAccepted??0);
         // Read-only progress display. The rules remain in PollMission/ProcessGuests.
@@ -596,6 +606,12 @@ namespace UNPeacekeepers
             if(destination!=null && (!destination.Spawned||destination.Faction!=supportedFaction))return false;
             if(destination==null && (Find.WorldObjects.AnyWorldObjectAt(tile)||UNMissionSites.Pending.Any(o=>o!=this&&o.tile==tile)))return false;
             if(kind==6&&(targets.Count!=1||targets[0]==null||targets[0].Dead||targets[0].Spawned||targets[0].ParentHolder!=null||!Find.WorldPawns.Contains(targets[0])||UNMissionSites.Pending.Any(o=>o!=this&&o.targets.Contains(targets[0]))))return false;
+            if(UNMissionPolicy.NeedsRescueGuards(kind))
+            {
+                if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
+                if(enemyFaction==null){reason="UNMS_NoEnemy".Translate();return false;}
+                enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(homeMap),difficulty);
+            }
             reason=null;return true;
         }
         public void Start(Quest owningQuest)
@@ -1208,7 +1224,11 @@ namespace UNPeacekeepers
                     if(leader.Dead||leader.Spawned||leader.ParentHolder!=null){Finish(false,UNMissionFailure.TargetLost);return;}
                     Find.WorldPawns.RemovePawn(leader);GenSpawn.Spawn(leader,CellFinder.RandomClosewalkCellNear(center,map,8),map);enemies.Add(leader);
                 }
-                if(enemyFaction!=null)
+                if(UNMissionPolicy.NeedsRescueGuards(kind))
+                {
+                    GenerateRescueGuards(map,center);
+                }
+                else if(enemyFaction!=null)
                 {
                     float existing=enemies.Where(p=>p!=null).Sum(p=>p.kindDef.combatPower);
                     var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0));enemies.AddRange(attackers);
@@ -1222,6 +1242,32 @@ namespace UNPeacekeepers
                 }
             }
             finally{Rand.PopState();}
+        }
+        void GenerateRescueGuards(Map map,IntVec3 center)
+        {
+            // Generate()'s persisted guard also protects reloads and repeat visits. Never
+            // top up an existing hostile group, including one supplied by another mod.
+            if(enemies.Count>0||map.mapPawns.AllPawnsSpawned.Any(p=>!p.Dead&&p.Faction!=null&&p.Faction.HostileTo(Faction.OfPlayer)))return;
+            if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
+            if(enemyFaction==null){Finish(false,UNMissionFailure.Technical);return;}
+            // Old, unvisited saves did not store an enemy budget. Use their saved slider.
+            if(enemyBudget<=0)enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(homeMap??map),difficulty);
+            int count=UNMissionPolicy.RescueGuardCount(enemyBudget);
+            var options=enemyFaction.def.pawnGroupMakers.Where(g=>g.kindDef==PawnGroupKindDefOf.Combat)
+                .SelectMany(g=>g.options).Where(o=>o.kind.isFighter&&o.kind.RaceProps.Humanlike).ToList();
+            float perPawn=enemyBudget/count;
+            var affordable=options.Where(o=>o.kind.combatPower<=perPawn).ToList();
+            if(affordable.Count==0)affordable=options.Where(o=>o.kind.combatPower==options.Min(x=>x.kind.combatPower)).ToList();
+            // Hold a position away from the patients; the rescue remains possible on arrival.
+            IntVec3 guardPoint=CellFinder.RandomClosewalkCellNear(center+new IntVec3(35,0,0),map,8);
+            for(int i=0;i<count;i++)
+            {
+                var pawn=PawnGenerator.GeneratePawn(affordable.RandomElementByWeight(o=>Math.Max(.01f,o.selectionWeight)).kind,enemyFaction);
+                enemies.Add(pawn);
+                GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(guardPoint,map,7),map);
+            }
+            LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
+            foreach(var pawn in enemies)map.attackTargetsCache.UpdateTarget(pawn);
         }
         public override void Cleanup()
         {

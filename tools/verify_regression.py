@@ -43,6 +43,10 @@ def check_recipe_rebalance(name, prior, expected):
             else: after.find(path).text=before.findtext(path)
         assert 'five cells' in after.findtext('description')
         after.find('description').text=before.findtext('description')
+    for tree in (updated,original):
+        for node in tree.iter():
+            if node.text is not None and not node.text.strip(): node.text=None
+            if node.tail is not None and not node.tail.strip(): node.tail=None
     assert ET.tostring(updated)==ET.tostring(original),name+' unexpected non-recipe change'
 for name in defs:
     if name==equipment:
@@ -77,3 +81,10 @@ for marker in [b'const int RefillTicks=',b'int Goodwill(int tier)',b'int BaseSil
     line=next(l for l in old(policy).splitlines() if marker in l)
     assert line in current(policy).splitlines(),line
 print(f'Regression verified: unchanged cleanup, {len(defs)} original definition files (approved crafting rebalance checked separately), {count} saved field keys, timing/reward formulas and package identity.')
+
+# The existing military enemy generation stays byte-for-byte unchanged.
+start=b'                    float existing=enemies.Where'
+end=b'                    UpdateEnemyRoster();'
+requested_head=subprocess.check_output(['git','show','12599e4a59b47352fc34f9678b04c3615c4c5907:'+site],cwd=root)
+assert segment(requested_head,start,end)==segment(current(site),start,end), 'Existing military groups changed'
+print('Existing prisoner rescue, protection, intervention and arrest enemy groups retained.')

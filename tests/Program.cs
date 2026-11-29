@@ -5,6 +5,27 @@ class Program
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Main()
     {
+        // The persisted convention state survives a reload; duplicate or stale callbacks do nothing.
+        foreach(bool accept in new[]{false,true})
+        {
+            int state=0;
+            Check(!UNMissionPolicy.ResolveConvention(ref state,accept),"No answer before arrival");
+            state=1; int restored=state;
+            Check(UNMissionPolicy.ResolveConvention(ref restored,accept),"Pending answer survives reload");
+            Check(restored==(accept?2:3),"Durable answer");
+            int reloaded=restored;
+            Check(!UNMissionPolicy.ResolveConvention(ref reloaded,accept)&&!UNMissionPolicy.ResolveConvention(ref reloaded,!accept),"No repeated or reversed answer after reload");
+        }
+        for(int kind=0;kind<7;kind++)Check(UNMissionPolicy.NeedsRescueGuards(kind)==(kind==1||kind==2),"Only missions missing guards receive new groups");
+        foreach(float threat in new[]{0f,50f,100f,150f,200f,250f})
+        {
+            int count=UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(threat,1f));
+            Check(count>=3&&count<=5,"Early-game target of 3-5 guards");
+        }
+        Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,0.25f))==1,"Easy mission slider");
+        Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,5f))==20,"Hard mission slider");
+        Check(UNMissionPolicy.RescueGuardBudget(1000,1)==1500,"Storyteller scaling");
+        Check(UNMissionPolicy.RescueGuardBudget(1000,2)==3000,"Slider applies once");
         // Exhaustive goodwill boundaries: empty and compliant prisons share recovery policy.
         for(int g=-100;g<=100;g++)
         {
@@ -206,6 +227,6 @@ class Program
         }
         Check(UNMissionPolicy.CoreMask(1,.05f,.10f)==0,"Exact probability boundaries");
         Check(UNMissionPolicy.LauncherChance==.10f,"UN launcher generation probability");
-        Console.WriteLine("All prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
+        Console.WriteLine("All convention state, rescue scaling, prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }

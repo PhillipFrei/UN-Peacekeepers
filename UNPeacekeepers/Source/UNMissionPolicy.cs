@@ -4,6 +4,14 @@ namespace UNPeacekeepers
 {
     public static class UNMissionPolicy
     {
+        public static bool NeedsRescueGuards(int kind)=>kind==1||kind==2;
+        // 300 points / 75 = four early-game guards before the existing mission slider.
+        public static float RescueGuardBudget(float threat,float difficulty)
+            =>Math.Max(300f,Math.Max(0f,threat)*1.5f)*Math.Max(.25f,Math.Min(5f,difficulty));
+        public static int RescueGuardCount(float budget)=>(int)Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero));
+        // Persisted state: 0 waiting, 1 offered, 2 signed, 3 declined.
+        public static bool ResolveConvention(ref int state,bool accept)
+        {if(state!=1)return false;state=accept?2:3;return true;}
         public const int RefillTicks=180000, InactivityTicks=600000, MaxActive=5;
         // 60,000 ticks = 24 game hours. Round UP so a live deadline never displays zero early.
         public static int RemainingTicks(int limit,int elapsed)

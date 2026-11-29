@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNGC_Title>Genfer Konvention</UNGC_Title>
+  <UNGC_Subtitle>UN-Delegation · Einmaliger Besuch</UNGC_Subtitle>
+  <UNGC_Body>Zehn UN-Friedenssoldaten sind bei deiner Kolonie eingetroffen. Ihr Vertreter bietet dir an, die Genfer Konvention zu unterzeichnen und dich zur menschenwürdigen Behandlung von Gefangenen und Zivilisten zu verpflichten.
+
+Ja: unterzeichnen und 20 UN-Gunst erhalten.
+Nein: ablehnen und 20 UN-Gunst verlieren.
+
+Diese Entscheidung wird pro Spielstand einmal angeboten. Nach deiner Antwort reist die Delegation ab. Die bestehenden UN-Regeln gelten unabhängig von deiner Entscheidung weiter. Die Gunst bleibt innerhalb der normalen Grenzen von −100 bis +100.</UNGC_Body>
+  <UNGC_Yes>Ja, unterzeichnen (+20)</UNGC_Yes>
+  <UNGC_No>Nein, ablehnen (−20)</UNGC_No>
+  <UNGC_Signed>Genfer Konvention unterzeichnet</UNGC_Signed>
+  <UNGC_Declined>Genfer Konvention abgelehnt</UNGC_Declined>
+  <UNGC_Result>Die UN-Gunst beträgt jetzt {0}.</UNGC_Result>
+  <UNGC_MissionThreat>Beim ersten Betreten der Einsatzkarte sind bewaffnete Gegner vor Ort. Ihre Stärke richtet sich nach den Storyteller-Bedrohungspunkten und dem UN-Missionsschwierigkeitsregler.</UNGC_MissionThreat>
+</LanguageData>

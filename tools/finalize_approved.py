@@ -1,13 +1,13 @@
 """Finalize the CI build with exact approved assets from the original user ZIP.
-Usage: python tools/finalize_approved.py CI-base.zip approved-v0.3.2.zip output.zip
+Usage: python tools/finalize_approved.py CI-base.zip approved-assets.zip output.zip
 The approved source is supplied by the user; no graphics are regenerated.
 """
 from pathlib import Path
 import hashlib, json, zipfile, sys, xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
-manifest=json.loads((root/'tools/assets-approved-v033.json').read_text())
+manifest=json.loads((root/'UNPeacekeepers/Documentation/APPROVED_ASSETS_SHA256.json').read_text())
 base_manifest=json.loads((root/'tools/assets-sha256.json').read_text())
-assert len(manifest)==24 and set(manifest)==set(base_manifest)
+assert len(manifest)==26 and set(manifest)==set(base_manifest)
 changed={name for name in manifest if manifest[name]!=base_manifest[name]}
 assert len(changed)==20 and all(n.endswith('.png') for n in changed)
 base,approved,out=map(Path,sys.argv[1:])

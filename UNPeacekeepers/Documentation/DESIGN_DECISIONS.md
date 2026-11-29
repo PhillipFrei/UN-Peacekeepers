@@ -35,3 +35,14 @@ Original `UI_DESIGNSPEZIFIKATION.md`, `UI_THEME_VORSCHLAG.json`, `IMPLEMENTIERUN
 ## Neue freigegebene Entscheidungen
 - Absolute Liberation: Zielreichweite 30–120 Felder, mindestens fünf Felder Abstand zwischen Waffenbenutzer und jeder geplanten Explosionsfläche beim Abschuss, auch für NPCs; Ziel- und Nachladezeit jeweils 4,5 Sekunden vor Modifikatoren. Neun Raketen, Einschlagraster und Sichtlinienregeln bleiben unverändert. Keine Immunität nach dem Abschuss.
 - Lesbarkeit: helleres zentrales Theme, weißer Text auf aktiven Schaltflächen, hellgraue Zusatztexte, größere Standardbuttons und Kopfzeile, gut unterscheidbare Statusfarben. Native Eingabe bleibt erhalten. Ingame-Abnahme ausstehend.
+
+
+## 2026-11-29: Einmalige Genfer-Konvention-Begegnung und Missionsgegner
+
+- Zehn UN-Friedenssoldaten besuchen einmal pro Spielstand die erste verfügbare Heimatkarte. Der Besuch beginnt nach einer Spielstunde, sobald eine Kolonie mit Kolonisten und eine nicht feindliche UN existiert. Alte Spielstände ohne Begegnungsstatus erhalten denselben einmaligen Besuch; feindliche Beziehungen werden nicht zurückgesetzt.
+- Ja: +20 UN-Gunst; Nein: −20, mit den bestehenden Grenzen −100/+100. Keine zusätzlichen Vertragsregeln, Fristen, Freigaben oder Strafen. Die normale UN-Überwachung bleibt unverändert.
+- Die Delegation geht nach der Entscheidung. Zustand, ausstehende Entscheidung und Besucher werden gespeichert. Laden erzeugt weder neue Besucher noch eine zweite Gunstbuchung.
+- Medizinische Missionen (inklusive Einzelpatient/Bionik) und Evakuierung/Eskorte erhalten Gegner beim ersten Erzeugen ihrer Einsatzkarte. Gefangenenbefreiung, Schutzmission, Intervention und Festnahme besitzen bereits Gegner und behalten ihre bisherigen Gruppen. Lieferung/Zusatzlieferung bleibt unverändert. Keine Vanilla- oder Fremdmod-Quests werden gepatcht.
+- Budget für die ergänzten Gruppen: max(300, Storyteller-Punkte × 1,5) × bestehender Missionsregler; Zahl = Budget / 75, auf ganze Personen gerundet. Bei 0–250 Storyteller-Punkten und 100 % sind es vier bis fünf Gegner; 25 % ergibt am unteren Rand einen, 500 % zwanzig. Bewaffnung stammt aus den regulären menschlichen Kämpfern der gegnerischen Fraktion.
+- Bedrohung wird bei Annahme gespeichert (wie die Auftragsbedingungen), der Regler genau einmal angewandt. Vorhandene feindliche Gruppen werden nicht aufgefüllt. Bereits erzeugte Karten bleiben auch nach Laden unverändert. Es werden keine diplomatischen Beziehungen erfunden; ohne geeignete feindliche Fraktion wird kein neuer entsprechender Auftrag angeboten.
+- Neues Ja/Nein-Fenster verwendet UNTheme/UNWidgets, weiße Schaltflächentexte und scrollbaren DE/EN-Text. Keine neuen Grafiken.
