@@ -50,10 +50,15 @@ namespace UNPeacekeepers
         }
         public static string ObservedChange(int? before,int? after)
             =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
+        public static void EventLetter(string title,string body,LetterDef def)
+        {
+            try{Find.LetterStack.ReceiveLetter(title.Translate(),body,def);}
+            catch(Exception ex){Log.Error("[UN Peacekeepers] Notification failed for "+title+": "+ex);}
+        }
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)
         {
             if(before==after)return;
-            Find.LetterStack.ReceiveLetter(title.Translate(),body.Translate((after-before).ToString("+0;-0;0"),before,after),def);
+            EventLetter(title,body.Translate((after-before).ToString("+0;-0;0"),before,after).ToString(),def);
         }
     }
 }

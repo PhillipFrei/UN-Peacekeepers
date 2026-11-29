@@ -28,4 +28,14 @@
   <UNN_TechnicalBody>Auftrag: {0}\n\nDer Auftrag konnte aufgrund eines technischen Problems nicht ordnungsgemäß eingerichtet oder wiederhergestellt werden. Es wird keine Gunststrafe für dieses technische Scheitern erhoben. Es gibt keine Erfolgsbelohnung. Einzelheiten stehen im Spielprotokoll.</UNN_TechnicalBody>
   <UNN_LegacySupplyFailed>Älterer Lieferauftrag: {0}\n\nGrund: {1}\nGeliefert: {2} von {3} × {4}.\n\nEs gibt keine Erfolgsbelohnung.</UNN_LegacySupplyFailed>
   <UNN_LegacySupplySuccess>Älterer Lieferauftrag: {0}\n\nGeliefert: {1} von {2} × {3}.\nTatsächlich verbuchte UN-Gunständerung: {4}.</UNN_LegacySupplySuccess>
+  <UNN_PrisonAssessmentTitle>UN – Gefängnisbewertung</UNN_PrisonAssessmentTitle>
+  <UNN_PrisonAssessmentBody>Die UN hat die Gefangenenversorgung bewertet.\n\nBewertete Personen nach Ablauf der Schonfrist: {0} von {1}\n\nFestgestellte Mängel und Gunstabzüge:\n{2}\n\nTatsächliche Gunständerung: {3}\nAktuelle UN-Gunst: {4}\n\nBehebe die aufgeführten Mängel bis zur nächsten Bewertung in drei Spieltagen. Neue Gefangene können noch unter ihre persönliche Schonfrist fallen. Die UN-Zentrale zeigt die aktuellen Zustände.</UNN_PrisonAssessmentBody>
+  <UNN_PrisonMixedLine>Gemischte Unterbringung (einmaliger Abzug für die gesamte Bewertung): {0}. Regelwert: {1}; tatsächlich: {2}.</UNN_PrisonMixedLine>
+  <UNN_ProbationStartTitle>UN – Weg zur Herstellungsfreigabe begonnen</UNN_ProbationStartTitle>
+  <UNN_ProbationStartBody>Du hast +100 UN-Gunst erreicht.\n\nHalte diesen Wert ununterbrochen für {0}, um die dauerhafte Herstellungsfreigabe zu erhalten. Sinkt die Gunst vorher unter +100, beginnt die Frist beim nächsten Erreichen von +100 von vorn.\n\nDen aktuellen Fortschritt findest du in der UN-Zentrale.</UNN_ProbationStartBody>
+  <UNN_ProbationResetTitle>UN – Frist zur Herstellungsfreigabe zurückgesetzt</UNN_ProbationResetTitle>
+  <UNN_ProbationResetBody>Die Voraussetzung für die Herstellungsfreigabe ist nicht mehr erfüllt.\n\nVerlorener Fortschritt: {0}\nAktuelle UN-Gunst: {1}\n\nErreiche erneut +100 UN-Gunst. Danach musst du diesen Wert erneut 15 Spieltage ununterbrochen halten.</UNN_ProbationResetBody>
+  <UNN_ProbationGrantedTitle>UN – Dauerhafte Herstellungsfreigabe erteilt</UNN_ProbationGrantedTitle>
+  <UNN_ProbationGrantedBody>Du hast +100 UN-Gunst 15 Spieltage ununterbrochen gehalten. Die UN hat die dauerhafte Herstellungsfreigabe für ihre Ausrüstung erteilt.\n\nFreigegeben sind die Rezepte für UN-Peacekeeper-Rüstung, Helm und Ladungsgewehr, sobald die jeweils erforderliche normale Forschung abgeschlossen ist. Ein späterer Gunstverlust widerruft diese Freigabe nicht.</UNN_ProbationGrantedBody>
+  <UNN_ProbationMilestone>UN: Herstellungsfreigabe – {0} von 15 Spieltagen geschafft. Noch {1}.</UNN_ProbationMilestone>
 </LanguageData>

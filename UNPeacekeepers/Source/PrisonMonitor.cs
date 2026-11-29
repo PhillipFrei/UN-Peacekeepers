@@ -51,15 +51,17 @@ namespace UNPeacekeepers
             if(now<nextAssessment) return;
             nextAssessment=now+Interval;
             int eligibleMixed=0;
+            int assessmentBefore=un.PlayerGoodwill;
+            var assessmentReport=new List<string>();
             foreach(var p in prisoners.Where(p=>now>=due[p.ThingID]))
             {
                 var result=inspections[p];
                 int score=result.Sum(x=>x.Value);
-                if(score<0) Record(p,score,string.Join("; ",result.Select(x=>x.Key)));
+                if(score<0) Record(p,score,string.Join("; ",result.Select(x=>x.Key)),assessmentReport);
                 if(IsMixed(p,prisoners))eligibleMixed++;
             }
             int mixedPenalty=UNRules.MixedHousingPenalty(eligibleMixed);
-            if(mixedPenalty<0)Record(prisoners.First(p=>IsMixed(p,prisoners)),mixedPenalty,"UN_MixedSummary".Translate().ToString());
+            if(mixedPenalty<0)Record(prisoners.First(p=>IsMixed(p,prisoners)),mixedPenalty,"UN_MixedSummary".Translate().ToString(),assessmentReport,true);
             int recovery=UNRules.Recovery(un.PlayerGoodwill,negativeSinceAssessment);
             if(recovery>0)
             {
@@ -67,6 +69,11 @@ namespace UNPeacekeepers
                 UNContact.ApplyPrisonGoodwill(un,recovery,"UN_Recovery".Translate().ToString());
                 UNNotice.GoodwillLetter("UNN_RecoveryTitle","UNN_RecoveryBody",before,un.PlayerGoodwill,LetterDefOf.PositiveEvent);
             }
+            if(assessmentReport.Count>0)
+                UNNotice.EventLetter("UNN_PrisonAssessmentTitle","UNN_PrisonAssessmentBody".Translate(
+                    prisoners.Count(p=>now>=due[p.ThingID]),prisoners.Count,
+                    string.Join("\n",assessmentReport),UNNotice.ObservedChange(assessmentBefore,un.PlayerGoodwill),
+                    un.PlayerGoodwill).ToString(),LetterDefOf.NegativeEvent);
             negativeSinceAssessment=false;
         }
         public void BlockRecovery(){negativeSinceAssessment=true;}
@@ -103,7 +110,8 @@ namespace UNPeacekeepers
         }
         public static bool HasMixedHousing(List<Pawn> prisoners)=>prisoners.Any(p=>IsMixed(p,prisoners));
         public IEnumerable<string> Events => lastEvents;
-        public void Record(Pawn p,int delta,string reason)
+        public void Record(Pawn p,int delta,string reason)=>Record(p,delta,reason,null);
+        private void Record(Pawn p,int delta,string reason,List<string> assessmentReport,bool globalMixed=false)
         {
             var un=Authorization.GetUN();
             if(un==null || un.defeated || delta==0) return;
@@ -114,7 +122,12 @@ namespace UNPeacekeepers
             string msg="UN_PrisonResult".Translate(p.LabelShortCap,delta.ToString("+0;-0;0"),(un.PlayerGoodwill-before).ToString("+0;-0;0"),reason).ToString();
             lastEvents.Insert(0,msg);
             if(lastEvents.Count>60) lastEvents.RemoveAt(lastEvents.Count-1);
-            Messages.Message(msg,delta<0?MessageTypeDefOf.NegativeEvent:MessageTypeDefOf.PositiveEvent,false);
+            if(assessmentReport!=null)
+                assessmentReport.Add(globalMixed?
+                    "UNN_PrisonMixedLine".Translate(reason,delta.ToString("+0;-0;0"),(un.PlayerGoodwill-before).ToString("+0;-0;0")).ToString():msg);
+            else if(delta<0)
+                UNNotice.Instance?.QueueCrime(p.LabelShortCap.ToString()+": "+reason,-delta,un.PlayerGoodwill-before);
+            else Messages.Message(msg,MessageTypeDefOf.PositiveEvent,false);
         }
         public static List<KeyValuePair<string,int>> Inspect(Pawn p,List<Pawn> prisoners)
         {

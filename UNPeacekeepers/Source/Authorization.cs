@@ -98,13 +98,19 @@ namespace UNPeacekeepers
             int now = Find.TickManager.TicksGame;
             if (un == null || un.defeated || un.PlayerGoodwill != 100)
             {
-                if (startTick >= 0) Messages.Message("UN_ProbationReset".Translate(), MessageTypeDefOf.NeutralEvent, false);
-                startTick = -1; reportedDay = -1; return;
+                int previousStart=startTick;
+                startTick = -1; reportedDay = -1;
+                if(previousStart>=0)
+                    UNNotice.EventLetter("UNN_ProbationResetTitle","UNN_ProbationResetBody".Translate(
+                        UNQuestDisplay.Time(Math.Min(RequiredTicks,Math.Max(0,now-previousStart))),
+                        un!=null?un.PlayerGoodwill.ToString():"UNN_ChangeUnknown".Translate().ToString()).ToString(),LetterDefOf.NegativeEvent);
+                return;
             }
             if (startTick < 0 || startTick > now)
             {
                 startTick = now; reportedDay = 0;
-                Messages.Message("UN_ProbationStart".Translate(), MessageTypeDefOf.NeutralEvent, false);
+                UNNotice.EventLetter("UNN_ProbationStartTitle","UNN_ProbationStartBody".Translate(
+                    UNQuestDisplay.Time(RequiredTicks)).ToString(),LetterDefOf.NeutralEvent);
                 return;
             }
             int elapsed = now - startTick;
@@ -114,14 +120,15 @@ namespace UNPeacekeepers
                 if (permit == null) return;
                 granted = true;
                 Find.ResearchManager.FinishProject(permit, false, null, false);
-                Messages.Message("UN_ProbationGranted".Translate(), MessageTypeDefOf.PositiveEvent, false);
+                UNNotice.EventLetter("UNN_ProbationGrantedTitle","UNN_ProbationGrantedBody".Translate().ToString(),LetterDefOf.PositiveEvent);
                 return;
             }
             int day = elapsed / 60000;
             if (day > reportedDay)
             {
+                bool milestone=(reportedDay<5&&day>=5)||(reportedDay<10&&day>=10);
                 reportedDay = day;
-                Messages.Message("UN_ProbationProgress".Translate(day), MessageTypeDefOf.NeutralEvent, false);
+                if(milestone)Messages.Message("UNN_ProbationMilestone".Translate(day,UNQuestDisplay.Time(RequiredTicks-elapsed)),MessageTypeDefOf.NeutralEvent,false);
             }
         }
         public static bool IsRestricted(RecipeDef recipe)

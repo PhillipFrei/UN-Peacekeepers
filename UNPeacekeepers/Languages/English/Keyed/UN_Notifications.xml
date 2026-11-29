@@ -28,4 +28,14 @@
   <UNN_TechnicalBody>Assignment: {0}\n\nThe assignment could not be set up or restored correctly due to a technical problem. No goodwill penalty is charged for this technical failure. No success reward is granted. See the game log for details.</UNN_TechnicalBody>
   <UNN_LegacySupplyFailed>Legacy supply assignment: {0}\n\nReason: {1}\nDelivered: {2} of {3} × {4}.\n\nNo success reward is granted.</UNN_LegacySupplyFailed>
   <UNN_LegacySupplySuccess>Legacy supply assignment: {0}\n\nDelivered: {1} of {2} × {3}.\nActual recorded UN goodwill change: {4}.</UNN_LegacySupplySuccess>
+  <UNN_PrisonAssessmentTitle>UN – Prison assessment</UNN_PrisonAssessmentTitle>
+  <UNN_PrisonAssessmentBody>The UN has assessed prisoner care.\n\nPrisoners assessed after their grace period: {0} of {1}\n\nDeficiencies and goodwill penalties:\n{2}\n\nActual goodwill change: {3}\nCurrent UN goodwill: {4}\n\nCorrect the listed deficiencies before the next assessment in three in-game days. New prisoners may still be within their individual grace periods. UN Central shows current conditions.</UNN_PrisonAssessmentBody>
+  <UNN_PrisonMixedLine>Mixed housing (one deduction for the entire assessment): {0}. Rule value: {1}; actual: {2}.</UNN_PrisonMixedLine>
+  <UNN_ProbationStartTitle>UN – Manufacturing authorization period started</UNN_ProbationStartTitle>
+  <UNN_ProbationStartBody>You have reached +100 UN goodwill.\n\nMaintain this value continuously for {0} to obtain permanent manufacturing authorization. If goodwill falls below +100 beforehand, the period starts over when +100 is reached again.\n\nSee UN Central for current progress.</UNN_ProbationStartBody>
+  <UNN_ProbationResetTitle>UN – Manufacturing authorization period reset</UNN_ProbationResetTitle>
+  <UNN_ProbationResetBody>The requirement for manufacturing authorization is no longer met.\n\nProgress lost: {0}\nCurrent UN goodwill: {1}\n\nReach +100 UN goodwill again, then maintain it continuously for another 15 in-game days.</UNN_ProbationResetBody>
+  <UNN_ProbationGrantedTitle>UN – Permanent manufacturing authorization granted</UNN_ProbationGrantedTitle>
+  <UNN_ProbationGrantedBody>You maintained +100 UN goodwill for 15 consecutive in-game days. The UN has granted permanent authorization to manufacture its equipment.\n\nRecipes for the UN Peacekeeper armour, helmet and charge rifle become available once the respective normal research is complete. A subsequent loss of goodwill does not revoke this authorization.</UNN_ProbationGrantedBody>
+  <UNN_ProbationMilestone>UN: Manufacturing authorization – {0} of 15 in-game days completed. Remaining: {1}.</UNN_ProbationMilestone>
 </LanguageData>
