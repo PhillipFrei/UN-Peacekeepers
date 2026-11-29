@@ -28,7 +28,13 @@ CI checks the v0.3.5 cleanup implementation byte-for-byte, stable definitions an
 
 ## Install
 
-Install only the finalized `UN_Peacekeepers_v0.3.6-alpha.zip`. Do not install the GitHub Actions CI-base archive. The repository still has the older 20 armor PNGs; `tools/assets-approved-v033.json` records the approved handover hashes. `tools/finalize_approved.py` combines the verified CI-base with the user's approved v0.3.2 ZIP, verifies all 24 asset hashes, and produces the full installable ZIP. Direct binary synchronization to GitHub remains outstanding. Extract `UNPeacekeepers` into the game's Mods folder, replacing the previous mod folder. Keep a copy of the old mod and save. Load a COPY of your save for alpha testing. No game DLLs are shipped. Existing v0.2.9 supply orders retain their original handover and rewards; new orders use the new pool.
+Install only the finalized installable ZIP, not the CI-base archive. The repository still has the older 20 armor/helmet PNGs. For the current 26-asset build, use the verified `finalize_current.py` and manifests from handover package 02, not the obsolete 24-asset finalizer. The approved assets and all eight design documents must be included in the final ZIP. No game DLLs are shipped.
+
+**Stable identity:** The archive always contains `UNPeacekeepers/`; keep `About/About.xml` packageId `local.geneva.unpeacekeepers` unchanged. Close RimWorld and replace the old local folder with the new one; keep backups outside Mods. If `About/PublishedFileId.txt` already exists, preserve it when replacing the folder. Do not install two copies simultaneously. Use a copy of your save for alpha testing.
+
+**Steam Workshop:** No Workshop ID is assigned in this source snapshot. After first publication, Steam creates `About/PublishedFileId.txt`; retain the real ID, record it in the repository and include the same file in future release packages. Update that same Workshop item from the owning Steam account; do not create a new item for each version. The package ID remains unchanged for local and Workshop releases. Steam may distinguish local and Workshop copies in the active mod list; use only one and check load order when switching. GitHub downloads do not upload to Steam automatically.
+
+Existing v0.2.9 supply orders retain their original handover and rewards; new orders use the new pool.
 
 ## Core implementation
 

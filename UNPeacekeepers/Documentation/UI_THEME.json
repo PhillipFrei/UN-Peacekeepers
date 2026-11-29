@@ -1,0 +1,58 @@
+{
+  "status": "implemented_source_reference_not_runtime_config",
+  "sourceCommit": "e2e887d2a3f679a56c90b3dfa6bd784e3987f6c1",
+  "sourceFile": "Source/UNTheme.cs",
+  "colors": {
+    "Window": "#090F18",
+    "Panel": "#152333",
+    "Primary": "#214C87",
+    "Border": "#527FA8",
+    "SubtleBorder": "#314D69",
+    "Active": "#35E7F5",
+    "Foreground": "#E5EDF5",
+    "Muted": "#87A9CE",
+    "Disabled": "#52606C",
+    "Success": "#66C78A",
+    "Warning": "#E6B75A",
+    "Critical": "#E66B70"
+  },
+  "Info": {
+    "rgbaFloat": [
+      0.35,
+      0.65,
+      0.95,
+      1.0
+    ],
+    "hexApprox": "#59A6F2",
+    "note": "Maßgeblich ist der Floatwert im Code. HTML-Farbe wird durch Unity ColorUtility erzeugt."
+  },
+  "metrics": {
+    "Gap": 8,
+    "Padding": 12,
+    "ButtonHeight": 32,
+    "HeaderHeight": 64,
+    "FrameWidth": 1,
+    "HeaderAccentWidth": 3,
+    "SelectedUnderlineHeight": 2,
+    "HeaderIconSize": 44,
+    "HeaderIconMinWidth": 220,
+    "HoverLerpToInfo": 0.18
+  },
+  "typography": {
+    "family": "native RimWorld",
+    "title": "GameFont.Medium",
+    "body": "GameFont.Small",
+    "compact": "GameFont.Tiny"
+  },
+  "semantics": {
+    "active": "Active",
+    "information": "Info",
+    "primaryAction": "Primary",
+    "success": "Success",
+    "warning": "Warning",
+    "critical": "Critical",
+    "unavailable": "Disabled / Muted (native disabled text uses Muted)"
+  },
+  "scope": "Nur UN-eigene UI; Werte in UI-Einheiten, nicht physische Bildschirm-Pixel.",
+  "note": "Keine Behauptung, dass alle vorgesehenen Fokus-/Pressed-/Disabled-Stile global umgesetzt sind. Native Eingabefunktionen behalten Vorrang."
+}

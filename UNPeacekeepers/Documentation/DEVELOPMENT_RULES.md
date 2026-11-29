@@ -1,0 +1,24 @@
+# Weiterentwicklung – Designregeln und Abnahme
+
+## Verbindlicher Arbeitsrahmen
+Deutsch, direkt, nachvollziehbar und ohne erfundene Daten. Nur den nächsten ausdrücklich erteilten Auftrag ausführen. Maßgeblichen Branch `release/0.3.6-alpha` und HEAD vor Änderungen prüfen, nicht auf historischem Archivzweig weiterentwickeln. Neue genehmigte Entscheidungen in dieser Dokumentation und gegebenenfalls den zentralen Theme-Tokens mitführen. Nicht jede neue Idee als bereits beschlossen dokumentieren. Keine ungefragten Mechanik-, Balance-, Grafik- oder ID-Änderungen.
+
+Bei UI-Arbeit vorhandene Klassen wiederverwenden, GUI-Zustand zuverlässig wiederherstellen, Texturen cachen, Lokalisierung beider Sprachen und lange Texte berücksichtigen. Keine pauschalen Harmony-Patches für Vanilla/Fremdmods. Designänderungen verändern nicht Missionserfolg, Belohnungen, Fristen, Gefängnisregeln, Freigaben oder Kartenbereinigung. Native Funktionen, Hotkeys, Speicherschlüssel, Questverweise und Paket-ID erhalten. Keine unbestätigten Daten oder Screenshots vortäuschen.
+
+## Prüfplan für Designänderungen
+- [ ] Neue/überarbeitete UI verwendet UNTheme/UNWidgets bzw. native Funktionen mit UN-Textgestaltung.
+- [ ] Gleiche Farbsemantik, lesbare Schrift, erkennbare Symbole und erklärter Sperrgrund; keine übermäßigen Leuchteffekte.
+- [ ] Übersicht, Gefängnis, Verlauf, Regelwerk; Funkkontakt vs. lokaler Zugriff; Mod-Einstellungen über beide Wege.
+- [ ] Missionsangebote, aktive Aufträge, Annahmesperren, Abbruchbestätigung, Zusatzquest-Briefe, Sprungziele und Questbuch.
+- [ ] Erfolgs-, Warn-, Gefahr-, Informations- und Entscheidungsbriefe; Status, Fristen, tatsächliche Belohnungen, alte gespeicherte Briefe unverändert.
+- [ ] Kleine/größere Fenster, verschiedene UI-Skalierungen, DE/EN, lange Texte, Scrollen, Hover/Disabled, leere Listen, viele Gizmos, Eingabe- und Mehrfachauswahl.
+- [ ] Waffen/Schild: vorhandene native Aktionen und Icons, Cooldown und freigegebene Texturen; keine Änderung der Spielwerte.
+- [ ] Relevante installierte Mods prüfen (historisch u. a. Scrollable Gizmos, RimHUD, Better Message Placement, Dubs Mint Menus und Quest-Erweiterungen, sofern vorhanden). Keine Konflikte ohne Test behaupten.
+- [ ] RimWorld 1.6, Mac M3, keine unnötigen nativen Abhängigkeiten; Save-Kopie für Ingame-Tests.
+
+## Auslieferung
+GitHub-CI verwenden, nicht den Nutzer kompilieren lassen. Dokumentationsordner muss in jeder installierbaren ZIP enthalten sein. Vorhandenes `tools/package.py` nimmt alle Dateien unter `UNPeacekeepers/` außer `Source/` und `.pdb` bereits mit; eine explizite Vollständigkeitsprüfung für die Dokumente hinzufügen. Keine Dokumentationsdateien in Defs/ oder Languages/ legen. Dokumentation in Markdown/JSON benötigt keine DLL-Integration und keine neuen Defs.
+
+Die CI-Base enthält ältere Rüstungs-/Helm-PNGs. Bis zur ausdrücklich genehmigten Synchronisierung im Repository exakt das freigegebene Overlay/den geprüften Finalizer aus Übergabepaket 02 verwenden. Deren Korrektur der 20 PNGs darf die Dokumentation oder die neue DLL nicht verändern. Nicht das veraltete 24-Asset-Skript für den 26-Asset-Stand nutzen. Bei später genehmigten Änderungen Referenzmanifest und Prüfungen aktualisieren, nicht alte Hashes stillschweigend ignorieren.
+
+Build und statische Prüfung sind kein Ingame-Test. Installierbare ZIP, Buildlink, tatsächliche Prüfergebnisse, bekannte Einschränkungen und eigenständig getroffene Entscheidungen angeben. Bei langem Chat aktualisierte vollständige Übergabe nach Zustimmung erstellen.

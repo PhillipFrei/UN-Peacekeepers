@@ -3,6 +3,22 @@ from pathlib import Path
 import hashlib,json,zipfile,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 mod=root/'UNPeacekeepers'
+required_design_docs = (
+    'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
+    'NOTIFICATION_DESIGN.md', 'EQUIPMENT_DESIGN.md',
+    'DESIGN_DECISIONS.md', 'DEVELOPMENT_RULES.md',
+    'APPROVED_ASSETS_SHA256.json',
+)
+for name in required_design_docs:
+    path = mod/'Documentation'/name
+    assert path.is_file() and path.stat().st_size > 0, str(path)
+    if path.suffix == '.json':
+        json.loads(path.read_text(encoding='utf-8'))
+# Once Steam assigns a real Workshop ID, keep it under About/ in every release.
+workshop_id = mod/'About/PublishedFileId.txt'
+if workshop_id.exists():
+    value = workshop_id.read_text(encoding='utf-8-sig').strip()
+    assert value.isascii() and value.isdecimal() and 0 < int(value) < 2**64, 'Invalid Workshop ID'
 manifest=json.loads((root/'tools/assets-sha256.json').read_text())
 for name,sha in manifest.items():
     assert hashlib.sha256((mod/name).read_bytes()).hexdigest()==sha, name
@@ -21,6 +37,13 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
             z.write(p,'UNPeacekeepers/'+p.relative_to(mod).as_posix())
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None
+    assert all(n.startswith('UNPeacekeepers/') for n in z.namelist())
+    assert ET.fromstring(z.read('UNPeacekeepers/About/About.xml')).findtext('packageId') == 'local.geneva.unpeacekeepers'
+    for name in required_design_docs:
+        rel = 'Documentation/'+name
+        assert z.read('UNPeacekeepers/'+rel) == (mod/rel).read_bytes(), rel
+    if workshop_id.exists():
+        assert z.read('UNPeacekeepers/About/PublishedFileId.txt') == workshop_id.read_bytes()
     assert 'UNPeacekeepers/Assemblies/UNPeacekeepers.dll' in z.namelist()
     for name,sha in manifest.items():assert hashlib.sha256(z.read('UNPeacekeepers/'+name)).hexdigest()==sha
 sha=hashlib.sha256(out.read_bytes()).hexdigest()
