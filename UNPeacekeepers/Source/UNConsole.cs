@@ -25,12 +25,12 @@ namespace UNPeacekeepers
     }
     public sealed class Dialog_UNSettings:Window
     {
-        public override Vector2 InitialSize=>new Vector2(650,430);
+        readonly UNSettingsView settingsView=new UNSettingsView();
+        public override Vector2 InitialSize=>new Vector2(Mathf.Min(720f,UI.screenWidth-80f),Mathf.Min(720f,UI.screenHeight-100f));
         public Dialog_UNSettings(){doCloseX=true;doCloseButton=true;absorbInputAroundWindow=true;}
         public override void DoWindowContents(Rect rect)
         {
-            Widgets.Label(new Rect(0,0,rect.width,30),"UN_DirectSettings".Translate());
-            UNMod.Instance?.DoSettingsWindowContents(new Rect(0,40,rect.width,rect.height-90));
+            UNMod.Instance?.DrawDirectSettings(new Rect(rect.x,rect.y,rect.width,Mathf.Max(1f,rect.height-44)),settingsView);
         }
         public override void PostClose(){UNMod.Instance?.WriteSettings();base.PostClose();}
     }

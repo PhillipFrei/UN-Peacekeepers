@@ -5,4 +5,9 @@
   <UNUI_CrimePoints>Verbrechenspunkte (Ultimatumsschwelle)</UNUI_CrimePoints>
   <UNUI_Unlocked>Freigeschaltet</UNUI_Unlocked>
   <UNUI_Locked>Gesperrt</UNUI_Locked>
+  <UNUI_SettingsTitle>UN-Einstellungen</UNUI_SettingsTitle>
+  <UNUI_SettingsSubtitle>Schwierigkeit, Zusatzaufträge und Benachrichtigungen</UNUI_SettingsSubtitle>
+  <UNUI_DifficultyGroup>Schwierigkeit und Einsatzstärke</UNUI_DifficultyGroup>
+  <UNUI_RadioTitle>UN // Funkkontakt</UNUI_RadioTitle>
+  <UNUI_RadioStatus>Gesprächsführung: {0} · Aktuelle UN-Gunst: {1}</UNUI_RadioStatus>
 </LanguageData>

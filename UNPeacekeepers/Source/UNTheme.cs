@@ -107,6 +107,24 @@ namespace UNPeacekeepers
             Label(new Rect(left,rect.y+7,w,28),title,UNTheme.Foreground,GameFont.Medium);
             Label(new Rect(left,rect.y+34,w,26),subtitle,UNTheme.Muted,GameFont.Small);
         }
+        public static string AccentText(string text)=>"<color=#59A6F2>"+text+"</color>";
+        public static float Slider(Rect rect,float value,float minimum,float maximum)
+        {
+            using(new UNTheme.Scope())
+            {
+                GUI.color=UNTheme.Foreground;
+                return Widgets.HorizontalSlider(rect,value,minimum,maximum);
+            }
+        }
+        public static void Checkbox(Rect rect,string label,ref bool value)
+        {
+            using(new UNTheme.Scope())
+            {
+                Panel(rect);
+                GUI.color=UNTheme.Foreground;
+                Widgets.CheckboxLabeled(new Rect(rect.x+8,rect.y+4,Math.Max(1f,rect.width-16),Math.Max(1f,rect.height-8)),label,ref value);
+            }
+        }
         public static void Progress(Rect rect,float fraction,Color color)
         {
             Fill(rect,UNTheme.Window);Frame(rect,UNTheme.SubtleBorder);

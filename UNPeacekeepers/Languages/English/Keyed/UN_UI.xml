@@ -5,4 +5,9 @@
   <UNUI_CrimePoints>Crime points (ultimatum threshold)</UNUI_CrimePoints>
   <UNUI_Unlocked>Unlocked</UNUI_Unlocked>
   <UNUI_Locked>Locked</UNUI_Locked>
+  <UNUI_SettingsTitle>UN settings</UNUI_SettingsTitle>
+  <UNUI_SettingsSubtitle>Difficulty, optional assignments and notifications</UNUI_SettingsSubtitle>
+  <UNUI_DifficultyGroup>Difficulty and deployment strength</UNUI_DifficultyGroup>
+  <UNUI_RadioTitle>UN // Radio contact</UNUI_RadioTitle>
+  <UNUI_RadioStatus>Negotiator: {0} · Current UN goodwill: {1}</UNUI_RadioStatus>
 </LanguageData>

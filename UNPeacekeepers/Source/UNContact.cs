@@ -214,6 +214,11 @@ namespace UNPeacekeepers
             {
                 var pawn=__0;var f=__1;var comp=Instance;
                 if(!IsUN(f)||__result==null||comp==null)return;
+                // Retain the native communication dialog and the original greeting.
+                // This is reached through the actual radio negotiation, not the offline dashboard.
+                __result.text=UNWidgets.AccentText("UNUI_RadioTitle".Translate())+"\n"+
+                    "UNUI_RadioStatus".Translate(pawn?.LabelShortCap.ToString()??"—",f.PlayerGoodwill.ToString("+0;-0;0")).ToString()+
+                    "\n\n"+__result.text;
                 // Replace vanilla gift/trader/quest options for this faction only.
                 __result.options.Clear();
                 __result.options.Add(new DiaOption("UN_Central_Title".Translate()){resolveTree=true,action=()=>UNCentralWindow.Open()});
