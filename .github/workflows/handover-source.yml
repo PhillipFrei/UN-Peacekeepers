@@ -1,0 +1,28 @@
+name: Archive exact current source for handover
+on:
+  push:
+    branches: [handover/v0.3.6-alpha-equipment-20261129]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive pinned release tree
+        run: |
+          git archive --format=zip --prefix=UN-Peacekeepers-source/ -o UN-Peacekeepers-source-current.zip e2e887d2a3f679a56c90b3dfa6bd784e3987f6c1
+          git ls-tree -r e2e887d2a3f679a56c90b3dfa6bd784e3987f6c1 > SOURCE_TREE.txt
+          sha256sum UN-Peacekeepers-source-current.zip SOURCE_TREE.txt > SOURCE_SHA256SUMS.txt
+          unzip -tq UN-Peacekeepers-source-current.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UN-Peacekeepers-source-current
+          path: |
+            UN-Peacekeepers-source-current.zip
+            SOURCE_TREE.txt
+            SOURCE_SHA256SUMS.txt
+          if-no-files-found: error
