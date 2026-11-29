@@ -18,6 +18,7 @@ namespace UNPeacekeepers
     {
         public int amount,questId=-1,total,retryAt,blockReason;
         public bool uncertain;
+        public int notifiedBlockMask;
         public Map home;
         public string reason;
         public string Status
@@ -37,6 +38,7 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref questId,"unQuestId",-1);Scribe_Values.Look(ref total,"unTotal",0);
             Scribe_Values.Look(ref retryAt,"unRetryAt",0);Scribe_Values.Look(ref blockReason,"unBlockReason",0);
             Scribe_Values.Look(ref uncertain,"unDispatchUncertain",false);
+            Scribe_Values.Look(ref notifiedBlockMask,"unPaymentNoticeMask",0);
         }
     }
     public sealed class UNMissionReward : QuestPart
@@ -534,7 +536,7 @@ namespace UNPeacekeepers
                 foreach(var parcel in parcels.ToList())
                 {
                     if(parcel.amount<=0){parcels.Remove(parcel);continue;}
-                    if(!UNMissionPolicy.CanDispatchSilver(parcel.amount,parcel.uncertain,now,parcel.retryAt))continue;
+                    if(!UNMissionPolicy.CanDispatchSilver(parcel.amount,parcel.uncertain,now,parcel.retryAt)){NotifyPaymentBlock(parcel);continue;}
                     // Independent parcels cannot block each other. Retry ordinary failures hourly.
                     parcel.retryAt=now+2500;
                     try{DeliverParcel(parcel);}
@@ -543,9 +545,21 @@ namespace UNPeacekeepers
                         if(!parcel.uncertain)parcel.blockReason=3;
                         Log.Error("[UN Peacekeepers] Silver dispatch check failed for "+parcel.reason+": "+ex);
                     }
+                    if(parcels.Contains(parcel))NotifyPaymentBlock(parcel);
                 }
             }
             finally{deliveringParcels=false;}
+        }
+        static void NotifyPaymentBlock(UNSilverParcel parcel)
+        {
+            int state=parcel.uncertain?4:parcel.blockReason;
+            if(state<1||state>4)return;
+            int bit=1<<state;
+            if((parcel.notifiedBlockMask&bit)!=0)return;
+            parcel.notifiedBlockMask|=bit;
+            UNNotice.EventLetter("UNN_PaymentBlockedTitle","UNN_PaymentBlockedBody".Translate(
+                parcel.reason??"—",parcel.Status,
+                (parcel.uncertain?"UNN_PaymentReview":"UNN_PaymentRetry").Translate()).ToString(),LetterDefOf.NegativeEvent);
         }
         void DeliverParcel(UNSilverParcel parcel)
         {

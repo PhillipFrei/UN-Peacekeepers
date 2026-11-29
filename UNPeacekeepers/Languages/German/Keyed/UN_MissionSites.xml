@@ -75,7 +75,7 @@
   <UNMED_FieldTreatment>Behandlung am Einsatzort erforderlich</UNMED_FieldTreatment>
   <UNMED_FieldHeld>Am Einsatzort – aus Transport/Tragezustand entlassen</UNMED_FieldHeld>
   <UNMED_Transport>Zur Heimatkarte bringen – dort Behandlung und Gästezeit abschließen</UNMED_Transport>
-  <UNMED_BionicFallback>Der bionische Sonderfall konnte nicht sicher vorbereitet werden. Stattdessen gilt ein normaler medizinischer Einsatz.</UNMED_BionicFallback>
+  <UNMED_BionicFallback>Der ursprünglich geplante Patient mit Prothesenbedarf konnte nicht bereitgestellt werden. Stattdessen behandelst du einen regulären medizinischen Notfall.</UNMED_BionicFallback>
   <UNMIL_DefenseDuration>Vorgeschriebene Schutzdauer: {0}</UNMIL_DefenseDuration>
   <UNMIL_DefenseNotStarted>Schutzzeit beginnt beim Betreten des Einsatzortes.</UNMIL_DefenseNotStarted>
   <UNMIL_DefenseRemaining>Verbleibende Schutzzeit: {0}</UNMIL_DefenseRemaining>

@@ -47,4 +47,18 @@
   <UNN_SupplementRequirements>Required aid supplies</UNN_SupplementRequirements>
   <UNN_SupplementRewardHeading>Reward upon success</UNN_SupplementRewardHeading>
   <UNN_SupplementQuestLog>Open quest log</UNN_SupplementQuestLog>
+  <UNN_InterventionEndedTitle>UN – Military intervention ended</UNN_InterventionEndedTitle>
+  <UNN_InterventionEndedBody>Your UN goodwill is {0}, above −50. The UN is no longer planning regular intervention attacks. Troops already present and separate arrest operations are not automatically removed.</UNN_InterventionEndedBody>
+  <UNN_InterventionStart>Your UN goodwill is {0}. At −50 or below, the UN orders a military intervention.\n\nFirst attack planned in: {1}. The actual attack may be delayed.\n\nRaise UN goodwill above −50 to prevent further regular attacks. Check UN Central's history for the causes of goodwill loss.</UNN_InterventionStart>
+  <UNN_AccessTitle>UN – New diplomatic opportunities</UNN_AccessTitle>
+  <UNN_AccessBody>Current UN goodwill: {0}\n\nYou have reached the following goodwill thresholds:\n{1}\n\nOther requirements for individual assignments and reinforcements still apply. Check available offers in UN Central.</UNN_AccessBody>
+  <UNN_AccessBasic>• Standard assignments (+0)</UNN_AccessBasic>
+  <UNN_AccessAdvanced>• Advanced assignments (+50)</UNN_AccessAdvanced>
+  <UNN_AccessAid>• Military reinforcements with an active alliance (+75)</UNN_AccessAid>
+  <UNN_AccessElite>• Elite assignments (+80)</UNN_AccessElite>
+  <UNN_PaymentBlockedTitle>UN – Silver delivery delayed</UNN_PaymentBlockedTitle>
+  <UNN_PaymentBlockedBody>Assignment: {0}\n\n{1}\n\n{2}\n\nSee UN Central for the current status.</UNN_PaymentBlockedBody>
+  <UNN_PaymentRetry>The UN automatically retries delivery. Ensure a suitable loaded home map and a safe, clear landing spot.</UNN_PaymentRetry>
+  <UNN_PaymentReview>Dispatch cannot be reliably verified. To avoid a duplicate payment, this delivery is not automatically repeated.</UNN_PaymentReview>
+  <UNN_EnemiesRemain>Rescue is not yet possible. All tracked camp guards must be dead, incapacitated, detained or confirmed to have fled. Disarming alone is not sufficient.</UNN_EnemiesRemain>
 </LanguageData>

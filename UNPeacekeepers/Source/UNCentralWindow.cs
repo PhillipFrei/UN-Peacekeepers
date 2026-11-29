@@ -134,13 +134,13 @@ namespace UNPeacekeepers
             var monitor=PrisonMonitor.Instance;
             if(monitor!=null)
             {
-                Pair(width,ref y,"UN_Central_Next".Translate(),"UN_Central_Days".Translate(monitor.NextAssessmentDays.ToString("0.00")));
+                Pair(width,ref y,"UN_Central_Next".Translate(),UNQuestDisplay.DaysTime(monitor.NextAssessmentDays));
                 int forecast=monitor.ExpectedAssessmentDelta;
                 Pair(width,ref y,"UN_Central_Forecast".Translate(),forecast.ToString("+0;-0;0"),forecast<0?Red:forecast>0?Green:Muted);
                 Label(width,ref y,"UN_Central_ForecastNote".Translate(),Muted);
             }
             if(goodwill>50 && UNMissionManager.Instance!=null)
-                Pair(width,ref y,"UN_Central_InactivityDue".Translate(),"UN_Central_Days".Translate(UNMissionManager.Instance.InactivityDays.ToString("0.00")),Amber);
+                Pair(width,ref y,"UN_Central_InactivityDue".Translate(),UNQuestDisplay.DaysTime(UNMissionManager.Instance.InactivityDays),Amber);
             if(UNRules.InterventionActive(goodwill))
             {
                 Section(width,ref y,"UN_Central_Intervention".Translate());
@@ -154,7 +154,7 @@ namespace UNPeacekeepers
             Permission(width,ref y,"UN_Central_Elite".Translate(),goodwill>=80,"+80");
             Permission(width,ref y,"UN_Central_Manufacturing".Translate(),Authorization.Granted,"+100 · "+"UN_Central_15Days".Translate());
             if(goodwill==100 && !Authorization.Granted)
-                Label(width,ref y,"UN_DaysLine".Translate((Authorization.Instance?.ProgressDays??0f).ToString("0.0")),Amber);
+                Label(width,ref y,"UN_DaysLine".Translate(UNQuestDisplay.DaysTime(Authorization.Instance?.ProgressDays??0f)),Amber);
             if(Authorization.Granted)Label(width,ref y,"UN_Central_Permanent".Translate(),Green);
             Section(width,ref y,"UN_Central_Leadership".Translate());
             var ultimatum=UNUltimatum.Instance;
@@ -218,13 +218,13 @@ namespace UNPeacekeepers
             Label(width,ref y,"UN_Count".Translate(prisoners.Count),null,GameFont.Medium);
             Label(width,ref y,(mixed?"UN029_MixedBad":"UN029_MixedOK").Translate(),mixed?Red:Green);
             var monitor=PrisonMonitor.Instance;
-            if(monitor!=null)Pair(width,ref y,"UN_Central_Next".Translate(),"UN_Central_Days".Translate(monitor.NextAssessmentDays.ToString("0.00")));
+            if(monitor!=null)Pair(width,ref y,"UN_Central_Next".Translate(),UNQuestDisplay.DaysTime(monitor.NextAssessmentDays));
             if(ModsConfig.BiotechActive && UNPollutionMonitor.Instance!=null)
             {
                 Section(width,ref y,"UN_Central_Environment".Translate());
                 var pollution=UNPollutionMonitor.Instance;
                 Label(width,ref y,pollution.StatusText,pollution.AssessmentPenalty>0?Amber:Green);
-                Pair(width,ref y,"UN_Central_NextEnvironment".Translate(),"UN_Central_Days".Translate(pollution.NextAssessmentDays.ToString("0.00")));
+                Pair(width,ref y,"UN_Central_NextEnvironment".Translate(),UNQuestDisplay.DaysTime(pollution.NextAssessmentDays));
                 Label(width,ref y,"UN_Central_EnvironmentNote".Translate(),Muted);
             }
             if(prisoners.Count==0)Label(width,ref y,"UN_Empty".Translate(),Muted);
@@ -232,7 +232,7 @@ namespace UNPeacekeepers
             {
                 if(!PrisonMonitor.Eligible(pawn))continue;
                 Section(width,ref y,pawn.LabelShortCap+" · "+pawn.gender.GetLabel());
-                Pair(width,ref y,"UN_Central_NextIndividual".Translate(),"UN_Central_Days".Translate((monitor?.DaysUntil(pawn)??3f).ToString("0.00")));
+                Pair(width,ref y,"UN_Central_NextIndividual".Translate(),UNQuestDisplay.DaysTime(monitor?.DaysUntil(pawn)??3f));
                 Bar(width,ref y,"UN_Central_Health".Translate(),pawn.health.summaryHealth.SummaryHealthPercent,Green);
                 if(pawn.needs?.food!=null)Bar(width,ref y,"UN_Central_Food".Translate(),pawn.needs.food.CurLevelPercentage,pawn.needs.food.CurLevelPercentage<0.25f?Red:Blue);
                 var bed=RestUtility.FindBedFor(pawn);

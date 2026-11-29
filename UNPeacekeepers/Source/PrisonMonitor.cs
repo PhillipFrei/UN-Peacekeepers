@@ -94,7 +94,7 @@ namespace UNPeacekeepers
         {
             var prisoners=Prisoners();
             bool negative=negativeSinceAssessment || HasMixedHousing(prisoners) || prisoners.Any(p=>Inspect(p,prisoners).Any(x=>x.Value<0));
-            return "UN029_Assessment".Translate(nextAssessment<0?3f:Math.Max(0,nextAssessment-Find.TickManager.TicksGame)/60000f,
+            return "UN029_Assessment".Translate(UNQuestDisplay.DaysTime(NextAssessmentDays),
                 (negative?"UN029_RecoveryBlocked":"UN029_RecoveryPossible").Translate()).ToString();
         }
         public float DaysUntil(Pawn p)
@@ -174,7 +174,7 @@ namespace UNPeacekeepers
             float y=0;
             Widgets.Label(new Rect(0,y,rect.width,26),"UN_Overview".Translate());y+=28;
             Widgets.Label(new Rect(0,y,rect.width,26),"UN_StatusLine".Translate(un==null?"—":un.PlayerGoodwill.ToString(),un?.leader?.LabelShortCap.ToString()??"—",Authorization.Granted?"UN_Yes".Translate():"UN_No".Translate()));y+=28;
-            Widgets.Label(new Rect(0,y,rect.width,26),"UN_DaysLine".Translate((auth?.ProgressDays??0f).ToString("0.0")));y+=32;
+            Widgets.Label(new Rect(0,y,rect.width,26),"UN_DaysLine".Translate(UNQuestDisplay.DaysTime(auth?.ProgressDays??0f)));y+=32;
             int now=Find.TickManager.TicksGame;
             if(refreshAt<0 || now>=refreshAt || Widgets.ButtonText(new Rect(rect.width-115,0,110,25),"UN_Refresh".Translate()))
             {
@@ -189,7 +189,7 @@ namespace UNPeacekeepers
             foreach(var p in prisoners)
             {
                 if(!PrisonMonitor.Eligible(p)) continue;
-                Widgets.Label(new Rect(0,sy,w,24),p.LabelShortCap+"  |  "+p.gender.GetLabel()+"  |  "+"UN_Next".Translate((mon?.DaysUntil(p)??3f).ToString("0.00")));
+                Widgets.Label(new Rect(0,sy,w,24),p.LabelShortCap+"  |  "+p.gender.GetLabel()+"  |  "+"UN_Next".Translate(UNQuestDisplay.DaysTime(mon?.DaysUntil(p)??3f)));
                 if(p.needs?.food!=null) Widgets.Label(new Rect(0,sy+24,w,23),"UN_Condition".Translate(p.needs.food.CurLevelPercentage.ToStringPercent(),p.health.summaryHealth.SummaryHealthPercent.ToStringPercent()));
                 var result=statuses[p];
                 Widgets.Label(new Rect(0,sy+47,w,43),string.Join("; ",result.Select(r=>r.Key+" ("+r.Value.ToString("+0;-0;0")+")")));

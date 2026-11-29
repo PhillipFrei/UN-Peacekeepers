@@ -75,7 +75,7 @@
   <UNMED_FieldTreatment>Treatment required at the operation site</UNMED_FieldTreatment>
   <UNMED_FieldHeld>At the site – release from transport/carrying</UNMED_FieldHeld>
   <UNMED_Transport>Bring to the home map – complete treatment and guest stay there</UNMED_Transport>
-  <UNMED_BionicFallback>The bionic case could not be prepared safely. A normal medical mission applies instead.</UNMED_BionicFallback>
+  <UNMED_BionicFallback>The planned patient requiring a prosthesis could not be prepared. Treat a regular medical emergency instead.</UNMED_BionicFallback>
   <UNMIL_DefenseDuration>Required defense duration: {0}</UNMIL_DefenseDuration>
   <UNMIL_DefenseNotStarted>Defense timer starts on entering the site.</UNMIL_DefenseNotStarted>
   <UNMIL_DefenseRemaining>Defense time remaining: {0}</UNMIL_DefenseRemaining>

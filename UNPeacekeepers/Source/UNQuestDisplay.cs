@@ -17,6 +17,7 @@ namespace UNPeacekeepers
             int minutes=UNMissionPolicy.DisplayMinutes(ticks);
             return "UNQ_Time".Translate(minutes/1440,(minutes/60)%24,minutes%60);
         }
+        public static string DaysTime(float days)=>Time((int)Math.Min(int.MaxValue,Math.Max(0d,Math.Round(days*60000d))));
         public static string OfferTime(Quest q)
         {
             if(q==null||q.State!=QuestState.NotYetAccepted)return "";

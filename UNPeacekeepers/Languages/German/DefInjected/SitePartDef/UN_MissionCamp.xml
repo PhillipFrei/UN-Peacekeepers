@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UN_MissionCamp.label>UN-Einsatz</UN_MissionCamp.label>
+  <UN_MissionCamp.description>Ein vorübergehender UN-Einsatzort mit gekennzeichnetem Übergabepunkt.</UN_MissionCamp.description>
+  <UN_MissionCamp.arrivedLetter>Du hast den UN-Einsatzort erreicht. Öffne den Auftrag im Questbuch, um Ziele, Restfrist und erforderliche nächste Schritte zu prüfen. Am gekennzeichneten Übergabepunkt stehen je nach Auftrag Aktionen für Lieferung, Behandlung oder Evakuierung zur Verfügung.</UN_MissionCamp.arrivedLetter>
+</LanguageData>

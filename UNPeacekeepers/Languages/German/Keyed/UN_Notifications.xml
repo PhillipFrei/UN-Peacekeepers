@@ -47,4 +47,18 @@
   <UNN_SupplementRequirements>Benötigte Hilfsgüter</UNN_SupplementRequirements>
   <UNN_SupplementRewardHeading>Belohnung bei Erfolg</UNN_SupplementRewardHeading>
   <UNN_SupplementQuestLog>Questbuch öffnen</UNN_SupplementQuestLog>
+  <UNN_InterventionEndedTitle>UN – Militärintervention beendet</UNN_InterventionEndedTitle>
+  <UNN_InterventionEndedBody>Deine UN-Gunst liegt bei {0} und damit über −50. Die UN plant keine weiteren regulären Interventionsangriffe. Bereits eingetroffene Truppen und gesonderte Festnahmeoperationen werden dadurch nicht automatisch entfernt.</UNN_InterventionEndedBody>
+  <UNN_InterventionStart>Deine UN-Gunst liegt bei {0}. Bei −50 oder weniger ordnet die UN eine Militärintervention an.\n\nErster Angriff geplant in: {1}. Der tatsächliche Angriff kann sich verzögern.\n\nErhöhe die UN-Gunst über −50, um weitere reguläre Angriffe zu verhindern. Die Ursachen für den Gunstverlust findest du im Verlauf der UN-Zentrale.</UNN_InterventionStart>
+  <UNN_AccessTitle>UN – Neue diplomatische Möglichkeiten</UNN_AccessTitle>
+  <UNN_AccessBody>Aktuelle UN-Gunst: {0}\n\nDu hast folgende Gunstschwellen erreicht:\n{1}\n\nWeitere Voraussetzungen für einzelne Aufträge und Verstärkungen gelten weiterhin. Prüfe verfügbare Angebote in der UN-Zentrale.</UNN_AccessBody>
+  <UNN_AccessBasic>• Standardaufträge (+0)</UNN_AccessBasic>
+  <UNN_AccessAdvanced>• Fortgeschrittene Aufträge (+50)</UNN_AccessAdvanced>
+  <UNN_AccessAid>• Militärische Verstärkung bei bestehendem Bündnis (+75)</UNN_AccessAid>
+  <UNN_AccessElite>• Eliteaufträge (+80)</UNN_AccessElite>
+  <UNN_PaymentBlockedTitle>UN – Silberzustellung verzögert</UNN_PaymentBlockedTitle>
+  <UNN_PaymentBlockedBody>Auftrag: {0}\n\n{1}\n\n{2}\n\nDer aktuelle Status steht in der UN-Zentrale.</UNN_PaymentBlockedBody>
+  <UNN_PaymentRetry>Die UN prüft die Zustellung automatisch erneut. Sorge für eine geeignete geladene Heimatkarte und einen sicheren, freien Landeplatz.</UNN_PaymentRetry>
+  <UNN_PaymentReview>Der Versand ist nicht eindeutig nachweisbar. Zur Vermeidung einer doppelten Auszahlung wird diese Lieferung nicht automatisch wiederholt.</UNN_PaymentReview>
+  <UNN_EnemiesRemain>Die Befreiung ist noch nicht möglich. Alle erfassten Lagerwachen müssen tot, kampfunfähig, gefangen oder nachweislich geflohen sein. Entwaffnung allein reicht nicht aus.</UNN_EnemiesRemain>
 </LanguageData>

@@ -970,7 +970,7 @@ namespace UNPeacekeepers
             {
                 UpdateEnemyRoster();
                 if(kind==3&&!AllEnemiesResolved)
-                {Messages.Message("UNMS_EnemiesRemain".Translate(),MessageTypeDefOf.RejectInput,false);return;}
+                {Messages.Message("UNN_EnemiesRemain".Translate()+"\n"+MilitarySummary(),MessageTypeDefOf.RejectInput,false);return;}
                 // Consent/release applies to these exact mission people, making them controllable for travel.
                 foreach(var p in targets.Where(p=>p!=null&&!p.Dead&&p.Map==map&&p.Position.DistanceTo(marker.Position)<=8f)){p.GetLord()?.Notify_PawnLost(p,PawnLostCondition.LeftVoluntarily);p.guest?.SetGuestStatus(null);p.SetFaction(Faction.OfPlayer);}
                 Messages.Message("UNMS_ReturnHome".Translate(),MessageTypeDefOf.NeutralEvent,false);

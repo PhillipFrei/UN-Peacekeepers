@@ -40,11 +40,17 @@ namespace UNPeacekeepers
             knownGoodwill=after;
             if(before==after && prisonContext==null)return;
             Add("UN_C_Entry".Translate((after-before).ToString("+0;-0;0"),before,after,reason).ToString());
+            var unlocks=new List<string>();
+            if(before<0&&after>=0)unlocks.Add("UNN_AccessBasic".Translate());
+            if(before<50&&after>=50)unlocks.Add("UNN_AccessAdvanced".Translate());
+            if(before<75&&after>=75)unlocks.Add("UNN_AccessAid".Translate());
+            if(before<80&&after>=80)unlocks.Add("UNN_AccessElite".Translate());
+            if(unlocks.Count>0)UNNotice.EventLetter("UNN_AccessTitle","UNN_AccessBody".Translate(after,string.Join("\n",unlocks)).ToString(),LetterDefOf.PositiveEvent);
         }
         public void LogEvent(string text)=>Add(text);
         private void Add(string text)
         {
-            journal.Insert(0,"UN_C_Dated".Translate((Find.TickManager.TicksGame/(float)Day).ToString("0.0"),text).ToString());
+            journal.Insert(0,"UN_C_Dated".Translate(UNQuestDisplay.Time(Find.TickManager.TicksGame),text).ToString());
             if(journal.Count>300)journal.RemoveAt(journal.Count-1);
         }
         public IEnumerable<string> Entries => journal;
@@ -95,7 +101,7 @@ namespace UNPeacekeepers
             if(!UNRules.InterventionActive(un.PlayerGoodwill))return "UN_C_NoRaid".Translate().ToString();
             if(!un.HostileTo(Faction.OfPlayer))return "UN_C_NotHostile".Translate().ToString();
             if(!Find.Maps.Any(m=>m.IsPlayerHome))return "UN_C_NoMap".Translate().ToString();
-            return "UN_C_RaidDue".Translate((Math.Max(0,nextRaid-Find.TickManager.TicksGame)/(float)Day).ToString("0.00"),(Interval(un.PlayerGoodwill)/(float)Day).ToString("0.0")).ToString();
+            return "UN_C_RaidDue".Translate(UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(nextRaid,Find.TickManager.TicksGame)),UNQuestDisplay.Time(Interval(un.PlayerGoodwill))).ToString();
         }
         public override void GameComponentTick()
         {
@@ -110,12 +116,17 @@ namespace UNPeacekeepers
             if(knownGoodwill==1000){knownGoodwill=g;Add("UN_C_Baseline".Translate(g).ToString());}
             else if(g!=knownGoodwill)LogChange(knownGoodwill,g,"UN_C_Unknown".Translate().ToString());
             if(!UNRules.InterventionActive(g))
-            {nextRaid=-1;lastRaid=-1;escalationStart=-1;return;}
+            {
+                bool ended=escalationStart>=0;
+                nextRaid=-1;lastRaid=-1;escalationStart=-1;
+                if(ended)UNNotice.EventLetter("UNN_InterventionEndedTitle","UNN_InterventionEndedBody".Translate(g).ToString(),LetterDefOf.PositiveEvent);
+                return;
+            }
             if(escalationStart<0)
             {
                 escalationStart=now;
                 nextRaid=now+Day;
-                Find.LetterStack.ReceiveLetter("UN_C_WarningTitle".Translate(),"UN_C_WarningText".Translate(g),LetterDefOf.ThreatBig);
+                UNNotice.EventLetter("UN_C_WarningTitle","UNN_InterventionStart".Translate(g,UNQuestDisplay.Time(Day)).ToString(),LetterDefOf.ThreatBig);
             }
             if(lastRaid>=0)nextRaid=lastRaid+Interval(g);
             if(now<nextRaid)return;
@@ -141,7 +152,7 @@ namespace UNPeacekeepers
             if(un==null || un.defeated || un.deactivated)return "UN_C_Unavailable".Translate().ToString();
             if(un.PlayerGoodwill<75 || un.PlayerRelationKind!=FactionRelationKind.Ally)return "UN_C_AidLow".Translate().ToString();
             if(map==null || !map.IsPlayerHome)return "UN_C_NoMap".Translate().ToString();
-            if(Find.TickManager.TicksGame<nextAid)return "UN_C_AidWait".Translate(((nextAid-Find.TickManager.TicksGame)/(float)Day).ToString("0.00")).ToString();
+            if(Find.TickManager.TicksGame<nextAid)return "UN_C_AidWait".Translate(UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(nextAid,Find.TickManager.TicksGame))).ToString();
             if(!un.def.allowedArrivalTemperatureRange.Includes(map.mapTemperature.SeasonalTemp))return "BadTemperature".Translate().ToString();
             var targets=map.attackTargetsCache.TargetsHostileToColony.Where(x=>GenHostility.IsActiveThreatToPlayer(x)).Select(x=>(Thing)x).ToList();
             if(targets.Count==0)return "UN_C_NoThreat".Translate().ToString();
@@ -247,7 +258,7 @@ namespace UNPeacekeepers
                 lines.Add("UN_AdvancedAssignments".Translate()+": "+(g>=50?"UN_Yes":"UN_No").Translate()+" (+50)");
                 lines.Add("UN_C_Aid".Translate()+": "+(comp?.AidBlock(un,Find.CurrentMap)??"UN_Yes".Translate().ToString()));
                 lines.Add("UN_StatusLine".Translate(un==null?"—":g.ToString(),un?.leader?.LabelShortCap.ToString()??"—",Authorization.Granted?"UN_Yes".Translate():"UN_No".Translate()));
-                lines.Add("UN_DaysLine".Translate((Authorization.Instance?.ProgressDays??0f).ToString("0.0")));
+                lines.Add("UN_DaysLine".Translate(UNQuestDisplay.DaysTime(Authorization.Instance?.ProgressDays??0f)));
                 lines.AddRange("UN029_AccessRules".Translate().ToString().Split('\n'));
                 if(UNSupplyOrders.Active!=null)lines.Add(UNSupplyOrders.Active.DescriptionPart);
             }
