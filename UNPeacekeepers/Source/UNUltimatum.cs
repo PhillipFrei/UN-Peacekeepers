@@ -119,7 +119,7 @@ namespace UNPeacekeepers
     }
     public sealed class QuestPart_UNUltimatum:QuestPartActivable
     {
-        public Pawn target;public int deadline,failureReason;public bool resolved;
+        public Pawn target;public int deadline,failureReason;public bool resolved,deadlineNoticeSent;
         TransportShip shuttle;int nextShuttle;bool satisfied;
         bool launchBoarded,launchBeforeDeadline;
         string PickupStatus()
@@ -150,11 +150,16 @@ namespace UNPeacekeepers
                     "\n"+UNQuestDisplay.Next(PickupStatus());
             }
         }
-        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);}
+        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);}
         public override void QuestPartTick()
         {
             base.QuestPartTick();if(resolved)return;int now=Find.TickManager.TicksGame;
             if(now>=deadline||target?.Dead==true){UNUltimatum.Instance?.Fail(this,now>=deadline?UNMissionFailure.Deadline:UNMissionFailure.TargetLost);return;}
+            if(!deadlineNoticeSent&&UNMissionPolicy.TicksUntil(deadline,now)<=60000)
+            {
+                deadlineNoticeSent=true;
+                UNNotice.QuestLetter(quest,"UNN_DeadlineTitle","UNN_DeadlineBody".Translate(quest.name,DescriptionPart).ToString(),LetterDefOf.NegativeEvent);
+            }
             if(shuttle!=null&&shuttle.shipThing.Destroyed)
             {
                 // Lost pickup without the leader: request a replacement if the leader is safe.

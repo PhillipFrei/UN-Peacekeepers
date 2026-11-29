@@ -38,6 +38,18 @@ namespace UNPeacekeepers
             Find.LetterStack.ReceiveLetter("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent);
             pending.Clear();due=-1;rawTotal=0;deltaTotal=0;
         }
+        // The native letter retains the quest reference; notification errors must not affect quest outcomes.
+        public static void QuestLetter(Quest quest,string title,string body,LetterDef def)
+        {
+            try
+            {
+                var letter=LetterMaker.MakeLetter(title.Translate(),body,def,quest:quest);
+                Find.LetterStack.ReceiveLetter(letter);
+            }
+            catch(Exception ex){Log.Error("[UN Peacekeepers] Quest notification failed for "+quest?.id+": "+ex);}
+        }
+        public static string ObservedChange(int? before,int? after)
+            =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)
         {
             if(before==after)return;

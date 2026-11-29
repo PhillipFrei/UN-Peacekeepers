@@ -16,4 +16,16 @@
   <UNN_UltimatumPickupBody>Für den Auftrag „{0}“ wurde ein UN-Shuttle angefordert.\n\nAuszuliefernde Person: {1}\nVerbleibende Frist bei Erhalt: {2}\n\nWarte auf die Landung. Lade die Zielperson lebend ein und stelle sicher, dass das Shuttle vor Fristablauf abfliegt. Das Einladen allein erfüllt das Ultimatum nicht. Die aktuelle Frist steht im Questbuch.</UNN_UltimatumPickupBody>
   <UNN_ElitePickupBody>Für „{0}“ wurde ein UN-Abholshuttle angefordert.\n\nAbzuholende Zielpersonen: {1}\nVerbleibende Missionsfrist bei Erhalt: {2}\n\nWarte auf die Landung, verlade alle erforderlichen Personen lebend und stelle sicher, dass das Shuttle vor Fristablauf abfliegt. Das Einladen allein schließt den Auftrag nicht ab. Die aktuelle Frist steht im Questbuch.</UNN_ElitePickupBody>
   <UNN_GuestPickupBody>Für „{0}“ wurde ein UN-Abholshuttle für {1} abreisefähige Gäste angefordert.\n\nGäste: {2}\nVerbleibende Missionsfrist bei Erhalt: {3}\n\nWarte auf die Landung. Gehfähige Gäste versuchen selbst einzusteigen. Trage nicht gehfähige Gäste bei Bedarf an Bord. Stelle sicher, dass die Abreise rechtzeitig erfolgt. Die aktuelle Frist und den übrigen Missionsfortschritt findest du im Questbuch.</UNN_GuestPickupBody>
+  <UNN_ChangeUnknown>Nicht eindeutig nachweisbar</UNN_ChangeUnknown>
+  <UNN_DeadlineTitle>UN – Missionsfrist läuft bald ab</UNN_DeadlineTitle>
+  <UNN_DeadlineBody>Für „{0}“ bleibt höchstens ein Spieltag.\n\n{1}\n\nPrüfe den aktuellen Fortschritt im Questbuch. Maßgeblich ist die dort angezeigte verbleibende Zeit.</UNN_DeadlineBody>
+  <UNN_MissionFailedTitle>UN – Auftrag gescheitert</UNN_MissionFailedTitle>
+  <UNN_MissionFailedBody>Auftrag: {0}\n\nGrund: {1}\nTatsächlich verbuchte UN-Gunständerung: {2}\nSilberbelohnung: keine.\n\nEinzelheiten stehen im Questbuch und im Verlauf der UN-Zentrale.</UNN_MissionFailedBody>
+  <UNN_MissionSuccessTitle>UN – Auftrag erfolgreich abgeschlossen</UNN_MissionSuccessTitle>
+  <UNN_MissionSuccessBody>Auftrag: {0}\n\nTatsächlich verbuchte UN-Gunständerung: {1}\nGunst bei {2}: {3}\n\nSilberabrechnung: {4}\nZustellstatus bei Erhalt des Briefes: {5}\n\nVersand bedeutet nicht, dass die Fracht bereits eingesammelt wurde. Den aktuellen Zahlungsstatus findest du im Questbuch und in der UN-Zentrale.</UNN_MissionSuccessBody>
+  <UNN_SilverAward>Grundbelohnung {0} Silber + Gunstüberschuss {1} Silber = {2} Silber</UNN_SilverAward>
+  <UNN_TechnicalTitle>UN – Auftrag aus technischen Gründen beendet</UNN_TechnicalTitle>
+  <UNN_TechnicalBody>Auftrag: {0}\n\nDer Auftrag konnte aufgrund eines technischen Problems nicht ordnungsgemäß eingerichtet oder wiederhergestellt werden. Es wird keine Gunststrafe für dieses technische Scheitern erhoben. Es gibt keine Erfolgsbelohnung. Einzelheiten stehen im Spielprotokoll.</UNN_TechnicalBody>
+  <UNN_LegacySupplyFailed>Älterer Lieferauftrag: {0}\n\nGrund: {1}\nGeliefert: {2} von {3} × {4}.\n\nEs gibt keine Erfolgsbelohnung.</UNN_LegacySupplyFailed>
+  <UNN_LegacySupplySuccess>Älterer Lieferauftrag: {0}\n\nGeliefert: {1} von {2} × {3}.\nTatsächlich verbuchte UN-Gunständerung: {4}.</UNN_LegacySupplySuccess>
 </LanguageData>

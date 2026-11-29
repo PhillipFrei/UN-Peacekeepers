@@ -16,4 +16,16 @@
   <UNN_UltimatumPickupBody>A UN shuttle has been requested for “{0}”.\n\nPerson to surrender: {1}\nTime remaining when issued: {2}\n\nWait for landing. Load the target alive and ensure the shuttle departs before the deadline. Boarding alone does not fulfil the ultimatum. The quest log shows the current deadline.</UNN_UltimatumPickupBody>
   <UNN_ElitePickupBody>A UN pickup shuttle has been requested for “{0}”.\n\nPeople to pick up: {1}\nMission time remaining when issued: {2}\n\nWait for landing, load all required people alive and ensure the shuttle departs before the deadline. Boarding alone does not complete the assignment. The quest log shows the current deadline.</UNN_ElitePickupBody>
   <UNN_GuestPickupBody>A UN pickup shuttle has been requested for {1} guests ready to leave in “{0}”.\n\nGuests: {2}\nMission time remaining when issued: {3}\n\nWait for landing. Guests able to walk will try to board on their own. Carry those unable to walk aboard if necessary. Ensure departure takes place in time. See the quest log for the current deadline and remaining objectives.</UNN_GuestPickupBody>
+  <UNN_ChangeUnknown>Not reliably verifiable</UNN_ChangeUnknown>
+  <UNN_DeadlineTitle>UN – Mission deadline approaching</UNN_DeadlineTitle>
+  <UNN_DeadlineBody>At most one in-game day remains for “{0}”.\n\n{1}\n\nCheck current progress in the quest log. The remaining time shown there is authoritative.</UNN_DeadlineBody>
+  <UNN_MissionFailedTitle>UN – Assignment failed</UNN_MissionFailedTitle>
+  <UNN_MissionFailedBody>Assignment: {0}\n\nReason: {1}\nActual recorded UN goodwill change: {2}\nSilver reward: none.\n\nSee the quest log and the history in UN Central for details.</UNN_MissionFailedBody>
+  <UNN_MissionSuccessTitle>UN – Assignment completed successfully</UNN_MissionSuccessTitle>
+  <UNN_MissionSuccessBody>Assignment: {0}\n\nActual recorded UN goodwill change: {1}\nGoodwill with {2}: {3}\n\nSilver award: {4}\nDispatch status when this letter was issued: {5}\n\nDispatch does not mean the cargo has already been collected. See the quest log and UN Central for current payment status.</UNN_MissionSuccessBody>
+  <UNN_SilverAward>Base reward {0} silver + goodwill overflow {1} silver = {2} silver</UNN_SilverAward>
+  <UNN_TechnicalTitle>UN – Assignment closed for technical reasons</UNN_TechnicalTitle>
+  <UNN_TechnicalBody>Assignment: {0}\n\nThe assignment could not be set up or restored correctly due to a technical problem. No goodwill penalty is charged for this technical failure. No success reward is granted. See the game log for details.</UNN_TechnicalBody>
+  <UNN_LegacySupplyFailed>Legacy supply assignment: {0}\n\nReason: {1}\nDelivered: {2} of {3} × {4}.\n\nNo success reward is granted.</UNN_LegacySupplyFailed>
+  <UNN_LegacySupplySuccess>Legacy supply assignment: {0}\n\nDelivered: {1} of {2} × {3}.\nActual recorded UN goodwill change: {4}.</UNN_LegacySupplySuccess>
 </LanguageData>

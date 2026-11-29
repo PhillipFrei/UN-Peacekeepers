@@ -71,9 +71,13 @@ namespace UNPeacekeepers
         public bool advanced;
         private readonly UNSupplyProgress progress=new UNSupplyProgress();
         private int failureReason;
+        private bool deadlineNoticeSent;
         public void EndFailed(UNMissionFailure reason)
         {
             failureReason=(int)reason;quest.End(QuestEndOutcome.Fail);
+            if(quest.State==QuestState.EndedFailed)
+                UNNotice.QuestLetter(quest,"UNN_MissionFailedTitle",
+                    "UNN_LegacySupplyFailed".Translate(quest.name,UNQuestDisplay.Failure(reason),progress.Delivered,Required,Supply.LabelCap).ToString(),LetterDefOf.NegativeEvent);
         }
         public int Required=>advanced?30:40;
         public int Reward=>advanced?20:10;
@@ -100,6 +104,7 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref progress.Delivered,"unSupplyDelivered",0);
             Scribe_Values.Look(ref progress.Rewarded,"unSupplyRewarded",false);
             Scribe_Values.Look(ref failureReason,"unFailureReason",0);
+            Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);
         }
         public override void QuestPartTick()
         {
@@ -112,18 +117,30 @@ namespace UNPeacekeepers
             if(progress.Delivered<Required)
             {
                 if(UNSupplyProgress.Expired(quest.TicksSinceAccepted))EndFailed(UNMissionFailure.Deadline);
+                else if(!deadlineNoticeSent&&UNMissionPolicy.RemainingTicks(600000,quest.TicksSinceAccepted)<=60000)
+                {
+                    deadlineNoticeSent=true;
+                    UNNotice.QuestLetter(quest,"UNN_DeadlineTitle","UNN_DeadlineBody".Translate(quest.name,DescriptionPart).ToString(),LetterDefOf.NegativeEvent);
+                }
                 return;
             }
+            int? before=null,after=null;
             if(!progress.Rewarded)
             {
                 var un=Authorization.GetUN();
                 if(un==null||un.defeated||un.deactivated)return;
                 if(progress.TryClaim(Required))
+                {
+                    before=un.PlayerGoodwill;
                     try{UNContact.ApplyPrisonGoodwill(un,Reward,quest.name);}
                     catch(Exception ex){Log.Error("[UN Peacekeepers] Supply goodwill uncertain for "+quest.id+": "+ex);}
+                    after=un.PlayerGoodwill;
+                }
             }
             // An old Rewarded flag is not permission to pay again.
             quest.End(QuestEndOutcome.Success);
+            if(quest.State==QuestState.EndedSuccess)
+                UNNotice.QuestLetter(quest,"UNN_MissionSuccessTitle","UNN_LegacySupplySuccess".Translate(quest.name,progress.Delivered,Required,Supply.LabelCap,UNNotice.ObservedChange(before,after)).ToString(),LetterDefOf.PositiveEvent);
         }
         public void Deliver(Pawn pawn)
         {
