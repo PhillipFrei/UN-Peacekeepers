@@ -21,4 +21,7 @@
   <UNUI_LetterDecision>ENTSCHEIDUNG · FREIWILLIGES ANGEBOT</UNUI_LetterDecision>
   <UNUI_LetterDeadlines>Fristen</UNUI_LetterDeadlines>
   <UNUI_LetterConditions>Bedingungen</UNUI_LetterConditions>
+  <UNUI_DeliveryHint>UN-Lieferung: Übergib die im Auftrag geforderten Güter. Der aktuelle Fortschritt und die Bedingungen stehen im Questbuch.</UNUI_DeliveryHint>
+  <UNUI_CustodyHint>UN-Personenübernahme: Prüfe die Zielpersonen und erfülle die Einsatzbedingungen. Die Übernahme allein beendet den Auftrag noch nicht.</UNUI_CustodyHint>
+  <UNUI_CleanupReadyHint>Einsatzort schließen. Die aktuelle Sicherheitsprüfung erlaubt die Entfernung. Das Spiel prüft die Voraussetzungen beim Ausführen erneut.</UNUI_CleanupReadyHint>
 </LanguageData>

@@ -149,7 +149,7 @@ namespace UNPeacekeepers
                 foreach(var g in __result)yield return g;
                 if(!__instance.IsPlayerControlled)yield break;
                 foreach(var o in Active.Where(o=>o.kind==0&&o.destination!=null&&o.destination.Tile==__instance.Tile).ToList())
-                {var current=o;yield return new Command_Action{defaultLabel="UNMS_Deliver".Translate(),defaultDesc=current.OfferDescription,icon=TexButton.Info,action=()=>current.DeliverCaravan(__instance)};}
+                {var current=o;yield return new Command_Action{defaultLabel="UNMS_Deliver".Translate(),defaultDesc=UNActionIcons.MissionTooltip(current),icon=UNActionIcons.Delivery,action=()=>current.DeliverCaravan(__instance)};}
             }
         }
     }
@@ -231,11 +231,11 @@ namespace UNPeacekeepers
             foreach(var o in UNMissionSites.Active.Where(o=>o.destination==this).ToList())
             {
                 var current=o;
-                if(HasMap && (o.kind==0||o.kind==2||o.kind==3))yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=current.OfferDescription,icon=TexButton.Info,action=()=>current.Review(Map)};
+                if(HasMap && (o.kind==0||o.kind==2||o.kind==3))yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(Map)};
             }
             if(!Reserved)
             {
-                var close=new Command_Action{defaultLabel="UNMS_RemoveSite".Translate(),defaultDesc="UNMS_UnsafeCleanup".Translate(),icon=TexButton.Info,action=()=>{if(CanSafelyClose){if(HasMap)CheckRemoveMapNow();else Destroy();}}};
+                var close=new Command_Action{defaultLabel="UNMS_RemoveSite".Translate(),defaultDesc=(CanSafelyClose?"UNUI_CleanupReadyHint":"UNMS_UnsafeCleanup").Translate(),icon=UNActionIcons.Close,action=()=>{if(CanSafelyClose){if(HasMap)CheckRemoveMapNow();else Destroy();}}};
                 if(!CanSafelyClose)close.Disable("UNMS_UnsafeCleanup".Translate());
                 yield return close;
             }
@@ -1284,7 +1284,7 @@ namespace UNPeacekeepers
         {
             if(!(parent.Map?.Parent is UNMissionSite site))yield break;
             foreach(var o in UNMissionSites.Active.Where(o=>o.destination==site&&(o.kind==0||o.kind==2||o.kind==3)).ToList())
-            {var current=o;yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=current.OfferDescription,icon=TexButton.Info,action=()=>current.Review(parent.Map)};}
+            {var current=o;yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(parent.Map)};}
         }
     }
 }

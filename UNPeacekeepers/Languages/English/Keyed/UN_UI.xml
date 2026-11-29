@@ -21,4 +21,7 @@
   <UNUI_LetterDecision>DECISION · OPTIONAL OFFER</UNUI_LetterDecision>
   <UNUI_LetterDeadlines>Deadlines</UNUI_LetterDeadlines>
   <UNUI_LetterConditions>Conditions</UNUI_LetterConditions>
+  <UNUI_DeliveryHint>UN delivery: Hand over the goods required by the assignment. Current progress and conditions are listed in the quest log.</UNUI_DeliveryHint>
+  <UNUI_CustodyHint>UN custody transfer: Check the target people and satisfy the mission conditions. Transfer alone does not complete the assignment.</UNUI_CustodyHint>
+  <UNUI_CleanupReadyHint>Close operation site. The current safety check permits removal. The conditions are checked again when the action is executed.</UNUI_CleanupReadyHint>
 </LanguageData>

@@ -868,7 +868,7 @@ namespace UNPeacekeepers
                 }
             }
             else if(card.CanCancel&&UNWidgets.Button(new Rect(x,top,inner,card.ButtonHeight),"UNM_Cancel".Translate()))
-                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("UNM_CancelConfirm".Translate(),()=>manager.Complete(q.id,false),true));
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(UNNotice.Body("UNM_CancelConfirm".Translate(),LetterDefOf.NegativeEvent),()=>manager.Complete(q.id,false),true));
             y+=card.Height+UNTheme.Gap;
         }
         static float GroupHeight(string title,float width)=>Math.Max(34,UNWidgets.Height(title,width-20,GameFont.Medium)+12)+UNTheme.Gap;

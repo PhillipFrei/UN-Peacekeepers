@@ -18,7 +18,7 @@ namespace UNPeacekeepers
                 groupable=true,
                 defaultLabel="UN_Central_Title".Translate(),
                 defaultDesc="UN_Central_ConsoleDescription".Translate(),
-                icon=TexButton.Info,
+                icon=UNActionIcons.Radio,
                 action=UNCentralWindow.Open
             };
         }
