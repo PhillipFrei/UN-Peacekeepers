@@ -22,5 +22,7 @@
   "Textures/Things/Pawn/Humanlike/Apparel/UNArmor/UNArmor_Female_east.png": "9d505588c8bea632a203c90b1ea5f5a74a1566f6c502b40b2d3478b23d233879",
   "Textures/Things/Pawn/Humanlike/Apparel/UNArmor/UNArmor_Female_north.png": "154ee91ea3f42ae2f103580c0932b6dea38276758def9feea74708a68c723c44",
   "Textures/Things/Pawn/Humanlike/Apparel/UNArmor/UNArmor_Hulk_east.png": "5f8e6a860e56e70e212e35ae89cc73f8e99351df66d98ab2a4bf03527ae1462c",
-  "Sounds/UN/Peacekeeper_Crack.wav": "7c56c8245920c35151b9cdee4a856dd29f714995f4c306bdf44fc9ec02b29992"
+  "Sounds/UN/Peacekeeper_Crack.wav": "7c56c8245920c35151b9cdee4a856dd29f714995f4c306bdf44fc9ec02b29992",
+  "Textures/UN/AbsoluteLiberation.png": "bd948ae84ac3f3ad13de368d6c6a522b01be23109f873eefe730cc933d3eb826",
+  "Textures/UN/LiberationRocket.png": "31dda9e1c07070d626d1f7e7a377fb8773f60a4b362c44266d1eb6e9eaa2c22e"
 }

@@ -78,7 +78,7 @@ namespace UNPeacekeepers
                 if(!current.Contains(p.ThingID))equipment.Remove(p.ThingID);
             equipment.UnionWith(current);equipmentInitialized=true;
         }
-        static bool IsRestricted(ThingDef d)=>d?.defName=="UN_PeacekeeperHelmet"||d?.defName=="UN_PeacekeeperArmor"||d?.defName=="UN_ChargeRifle";
+        static bool IsRestricted(ThingDef d)=>d?.defName=="UN_PeacekeeperHelmet"||d?.defName=="UN_PeacekeeperArmor"||d?.defName=="UN_ChargeRifle"||d?.defName=="UN_AbsoluteLiberation";
         internal bool Defense(Pawn p)=>p!=null&&defense.TryGetValue(p.ThingID,out int until)&&Find.TickManager.TicksGame<until;
         internal void NoteDefense(Pawn attacker)
         {

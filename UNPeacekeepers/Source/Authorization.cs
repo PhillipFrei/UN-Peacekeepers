@@ -134,7 +134,7 @@ namespace UNPeacekeepers
         public static bool IsRestricted(RecipeDef recipe)
         {
             return recipe?.products != null && recipe.products.Any(p => p.thingDef != null &&
-                (p.thingDef.defName == "UN_PeacekeeperArmor" || p.thingDef.defName == "UN_PeacekeeperHelmet" || p.thingDef.defName == "UN_ChargeRifle"));
+                (p.thingDef.defName == "UN_PeacekeeperArmor" || p.thingDef.defName == "UN_PeacekeeperHelmet" || p.thingDef.defName == "UN_ChargeRifle" || p.thingDef.defName == "UN_AbsoluteLiberation"));
         }
     }
     [HarmonyPatch(typeof(Faction), nameof(Faction.TryAffectGoodwillWith))]

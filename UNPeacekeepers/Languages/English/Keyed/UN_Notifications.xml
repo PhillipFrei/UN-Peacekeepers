@@ -36,7 +36,7 @@
   <UNN_ProbationResetTitle>UN – Manufacturing authorization period reset</UNN_ProbationResetTitle>
   <UNN_ProbationResetBody>The requirement for manufacturing authorization is no longer met.\n\nProgress lost: {0}\nCurrent UN goodwill: {1}\n\nReach +100 UN goodwill again, then maintain it continuously for another 15 in-game days.</UNN_ProbationResetBody>
   <UNN_ProbationGrantedTitle>UN – Permanent manufacturing authorization granted</UNN_ProbationGrantedTitle>
-  <UNN_ProbationGrantedBody>You maintained +100 UN goodwill for 15 consecutive in-game days. The UN has granted permanent authorization to manufacture its equipment.\n\nRecipes for the UN Peacekeeper armour, helmet and charge rifle become available once the respective normal research is complete. A subsequent loss of goodwill does not revoke this authorization.</UNN_ProbationGrantedBody>
+  <UNN_ProbationGrantedBody>You maintained +100 UN goodwill for 15 consecutive in-game days. The UN has granted permanent authorization to manufacture its equipment.\n\nRecipes for the UN Peacekeeper armour, helmet, charge rifle and UN-Absolute Liberation become available once the respective normal research is complete. A subsequent loss of goodwill does not revoke this authorization.</UNN_ProbationGrantedBody>
   <UNN_ProbationMilestone>UN: Manufacturing authorization – {0} of 15 in-game days completed. Remaining: {1}.</UNN_ProbationMilestone>
   <UNN_SettingsTitle>Notifications and optional assignments</UNN_SettingsTitle>
   <UNN_SettingsOffers>Offer new optional assignments</UNN_SettingsOffers>

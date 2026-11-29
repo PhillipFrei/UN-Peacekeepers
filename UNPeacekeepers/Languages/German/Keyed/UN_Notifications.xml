@@ -36,7 +36,7 @@
   <UNN_ProbationResetTitle>UN – Frist zur Herstellungsfreigabe zurückgesetzt</UNN_ProbationResetTitle>
   <UNN_ProbationResetBody>Die Voraussetzung für die Herstellungsfreigabe ist nicht mehr erfüllt.\n\nVerlorener Fortschritt: {0}\nAktuelle UN-Gunst: {1}\n\nErreiche erneut +100 UN-Gunst. Danach musst du diesen Wert erneut 15 Spieltage ununterbrochen halten.</UNN_ProbationResetBody>
   <UNN_ProbationGrantedTitle>UN – Dauerhafte Herstellungsfreigabe erteilt</UNN_ProbationGrantedTitle>
-  <UNN_ProbationGrantedBody>Du hast +100 UN-Gunst 15 Spieltage ununterbrochen gehalten. Die UN hat die dauerhafte Herstellungsfreigabe für ihre Ausrüstung erteilt.\n\nFreigegeben sind die Rezepte für UN-Peacekeeper-Rüstung, Helm und Ladungsgewehr, sobald die jeweils erforderliche normale Forschung abgeschlossen ist. Ein späterer Gunstverlust widerruft diese Freigabe nicht.</UNN_ProbationGrantedBody>
+  <UNN_ProbationGrantedBody>Du hast +100 UN-Gunst 15 Spieltage ununterbrochen gehalten. Die UN hat die dauerhafte Herstellungsfreigabe für ihre Ausrüstung erteilt.\n\nFreigegeben sind die Rezepte für UN-Peacekeeper-Rüstung, Helm, Ladungsgewehr und UN-Absolute Liberation, sobald die jeweils erforderliche normale Forschung abgeschlossen ist. Ein späterer Gunstverlust widerruft diese Freigabe nicht.</UNN_ProbationGrantedBody>
   <UNN_ProbationMilestone>UN: Herstellungsfreigabe – {0} von 15 Spieltagen geschafft. Noch {1}.</UNN_ProbationMilestone>
   <UNN_SettingsTitle>Benachrichtigungen und Zusatzaufträge</UNN_SettingsTitle>
   <UNN_SettingsOffers>Neue freiwillige Zusatzaufträge anbieten</UNN_SettingsOffers>

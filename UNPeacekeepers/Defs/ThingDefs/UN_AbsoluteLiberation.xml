@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BaseGun">
+    <defName>UN_AbsoluteLiberation</defName>
+    <label>UN-Absolute Liberation</label>
+    <description>A reusable UN heavy launcher. Manually select a central ground cell to launch nine rockets at a fixed 3 by 3 grid. Each impact has a radius of 7.8 cells. The blast affects allies and enemies alike. All nine impact centers must lie within the map.</description>
+    <techLevel>Spacer</techLevel>
+    <graphicData>
+      <texPath>UN/AbsoluteLiberation</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.65,1.65)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>6500</MarketValue><WorkToMake>75000</WorkToMake><Mass>8</Mass>
+      <AccuracyTouch>1</AccuracyTouch><AccuracyShort>1</AccuracyShort><AccuracyMedium>1</AccuracyMedium><AccuracyLong>1</AccuracyLong>
+      <RangedWeapon_Cooldown>2.25</RangedWeapon_Cooldown>
+    </statBases>
+    <weaponTags Inherit="False"><li>UN_Liberation</li></weaponTags>
+    <costList><Plasteel>160</Plasteel><Uranium>60</Uranium><ComponentSpacer>8</ComponentSpacer></costList>
+    <recipeMaker>
+      <recipeUsers><li>FabricationBench</li></recipeUsers>
+      <workSpeedStat>SmithingSpeed</workSpeedStat><workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking>
+      <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+      <researchPrerequisite>ChargedShot</researchPrerequisite>
+      <researchPrerequisites><li>UN_ManufacturingAuthorization</li></researchPrerequisites>
+      <skillRequirements><Crafting>10</Crafting></skillRequirements>
+    </recipeMaker>
+    <verbs>
+      <li>
+        <verbClass>UNPeacekeepers.Verb_UNLiberation</verbClass><hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>2.25</warmupTime><range>35.9</range>
+        <burstShotCount>1</burstShotCount><forcedMissRadius>0</forcedMissRadius>
+        <onlyManualCast>true</onlyManualCast>
+        <targetParams><canTargetLocations>true</canTargetLocations><canTargetPawns>false</canTargetPawns><canTargetBuildings>false</canTargetBuildings><canTargetItems>false</canTargetItems><canTargetSelf>false</canTargetSelf></targetParams>
+        <soundCast>InfernoCannon_Fire</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>14</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools><li><label>barrel</label><capacities><li>Blunt</li></capacities><power>11.7</power><cooldownTime>2.6</cooldownTime></li></tools>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>UN_LiberationRocket</defName><label>UN Liberation rocket</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData><texPath>UN/LiberationRocket</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef><damageAmountBase>50</damageAmountBase><armorPenetrationBase>0.1</armorPenetrationBase>
+      <speed>50</speed><explosionRadius>7.8</explosionRadius>
+    </projectile>
+  </ThingDef>
+</Defs>
