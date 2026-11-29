@@ -82,9 +82,28 @@ for marker in [b'const int RefillTicks=',b'int Goodwill(int tier)',b'int BaseSil
     assert line in current(policy).splitlines(),line
 print(f'Regression verified: unchanged cleanup, {len(defs)} original definition files (approved crafting rebalance checked separately), {count} saved field keys, timing/reward formulas and package identity.')
 
-# The existing military enemy generation stays byte-for-byte unchanged.
-start=b'                    float existing=enemies.Where'
-end=b'                    UpdateEnemyRoster();'
-requested_head=subprocess.check_output(['git','show','12599e4a59b47352fc34f9678b04c3615c4c5907:'+site],cwd=root)
-assert segment(requested_head,start,end)==segment(current(site),start,end), 'Existing military groups changed'
-print('Existing prisoner rescue, protection, intervention and arrest enemy groups retained.')
+# Native military generation/scaling remains; the new floor supplements actual pawns.
+s=current(site).decode()
+for line in [
+    'var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0));enemies.AddRange(attackers);',
+    'if(generated||finished||quest.State!=QuestState.Ongoing)return;generated=true;',
+    'UNMissionPolicy.MilitaryDeficit(kind,enemies.Count(p=>p!=null&&!p.Dead&&p.Spawned&&p.Map==map))',
+    'public override bool QuestPartReserves(Faction faction)=>faction!=null&&faction==enemyFaction;',
+    'Scribe_References.Look(ref enemyFaction,"unEnemy")',
+    'Scribe_Values.Look(ref generated,"unGenerated")',
+    'new FactionGeneratorParms(def,hidden:true)',
+    'isolated.temporary=true;',
+    'Find.FactionManager.Add(isolated);',
+    'if(existing!=null||requireLeader)return existing;',
+]: assert line in s,line
+# Preserve the native budget and support lines exactly against the inspected live base.
+live=subprocess.check_output(['git','show','85412a0be826324e5edd951995ef27d721b0c878:'+site],cwd=root).decode()
+for line in live.splitlines():
+    if any(marker in line for marker in ['o.enemyBudget=StorytellerUtility', 'enemyBudget*0.1f', 'enemyBudget*0.25f']):
+        assert line in s,line
+assert 'TryAffectGoodwillWith' not in s
+selection=s[s.index('internal static Faction RescueEnemy'):s.index('public static bool Supports')]
+assert selection.count('.SetRelation(')==2 and selection.count('isolated.SetRelation(')==2
+assert 'f!=supported' in s and 'def.defName!="UN_Peacekeepers"' in s
+assert s.index('enemies.Add(leader)')<s.index('UNMissionPolicy.MilitaryDeficit')<s.index('var assaultTargets=')
+print('Mission regression verified: native budgets/support retained, actual-count floor, leader accounting, initial-generation guard, faction reservation and serialized references.')

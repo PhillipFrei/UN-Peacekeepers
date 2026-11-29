@@ -13,9 +13,34 @@ namespace UNPeacekeepers
 {
     public static class UNMissionSites
     {
-        internal static bool ValidRescueEnemy(Faction f,Faction supported)=>f!=null&&!f.IsPlayer&&!UNContact.IsUN(f)&&!f.Hidden&&!f.defeated&&!f.deactivated&&f!=supported&&f.HostileTo(supported)&&f.HostileTo(Faction.OfPlayer)&&
-            f.def.pawnGroupMakers!=null&&f.def.pawnGroupMakers.Any(g=>g.kindDef==PawnGroupKindDefOf.Combat&&g.options.Any(o=>o.kind.isFighter&&o.kind.RaceProps.Humanlike));
-        internal static Faction RescueEnemy(Faction supported)=>Find.FactionManager.AllFactionsListForReading.Where(f=>ValidRescueEnemy(f,supported)).RandomElementWithFallback();
+        internal static IEnumerable<PawnGenOption> Fighters(FactionDef def)=>
+            (def?.pawnGroupMakers??new List<PawnGroupMaker>()).Where(g=>g.kindDef==PawnGroupKindDefOf.Combat)
+            .SelectMany(g=>g.options??new List<PawnGenOption>()).Where(o=>o.kind!=null&&o.kind.isFighter&&o.kind.RaceProps.Humanlike&&o.kind.combatPower>0);
+        static bool SuitableDef(FactionDef def,Faction supported)=>def!=null&&!def.isPlayer&&def.defName!="UN_Peacekeepers"&&def!=supported?.def&&def.humanlikeFaction&&Fighters(def).Any();
+        internal static bool ValidRescueEnemy(Faction f,Faction supported)=>f!=null&&!f.IsPlayer&&!UNContact.IsUN(f)&&(!f.Hidden||f.temporary)&&!f.defeated&&!f.deactivated&&f!=supported&&Fighters(f.def).Any()&&f.HostileTo(Faction.OfPlayer);
+        static bool AvailableLeader(Faction f)=>f.leader!=null&&!f.leader.Dead&&!f.leader.Spawned&&f.leader.ParentHolder==null&&Find.WorldPawns.Contains(f.leader)&&!Pending.Any(o=>o.targets.Contains(f.leader));
+        internal static Faction RescueEnemy(Faction supported,bool requireLeader=false)
+        {
+            // Prefer real enemies. Existing neutral factions only supply a template;
+            // attacking the isolated fallback must not start a war with their parent.
+            var candidates=Find.FactionManager.AllFactionsListForReading.Where(f=>!f.Hidden&&!f.temporary&&!f.defeated&&!f.deactivated&&!f.IsPlayer&&!UNContact.IsUN(f)&&f!=supported&&Fighters(f.def).Any()).ToList();
+            var ranked=candidates.Select(f=>new{f,rank=UNMissionPolicy.ExistingEnemyRank(true,f.HostileTo(Faction.OfPlayer),f.HostileTo(supported),requireLeader,!requireLeader||AvailableLeader(f))}).Where(x=>x.rank>=0).ToList();
+            var existing=ranked.Count==0?null:ranked.Where(x=>x.rank==ranked.Min(y=>y.rank)).Select(x=>x.f).RandomElement();
+            if(existing!=null||requireLeader)return existing; // Arrest always reserves a real leader.
+            var defs=DefDatabase<FactionDef>.AllDefsListForReading.Where(d=>SuitableDef(d,supported)).ToList();
+            var def=defs.Where(d=>d.permanentEnemy||d.naturalEnemy).RandomElementWithFallback()
+                ??candidates.Select(f=>f.def).Where(d=>SuitableDef(d,supported)).Distinct().RandomElementWithFallback()
+                ??defs.RandomElementWithFallback();
+            if(def==null)return null;
+            var isolated=FactionGenerator.NewGeneratedFaction(new FactionGeneratorParms(def,hidden:true));
+            isolated.temporary=true;
+            // Only relations involving this NEW faction are initialized. Existing
+            // factions' relations to one another (including UN) are never rewritten.
+            isolated.SetRelation(new FactionRelation{other=Faction.OfPlayer,kind=FactionRelationKind.Hostile,baseGoodwill=-100});
+            isolated.SetRelation(new FactionRelation{other=supported,kind=FactionRelationKind.Hostile,baseGoodwill=-100});
+            Find.FactionManager.Add(isolated);
+            return isolated;
+        }
         public static bool Supports(int kind)=>kind>=0 && kind<=6 && (kind==0 || ModsConfig.RoyaltyActive);
         public static IEnumerable<UNMissionObjective> Pending => Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing||q.State==QuestState.NotYetAccepted).SelectMany(q=>q.PartsListForReading).OfType<UNMissionObjective>();
         public static IEnumerable<UNMissionObjective> Active => Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing).SelectMany(q=>q.PartsListForReading).OfType<UNMissionObjective>();
@@ -52,8 +77,7 @@ namespace UNPeacekeepers
             }
             if(kind>=3)
             {
-                // Actual existing hostility is required. Never rewrite faction relations for a mission.
-                o.enemyFaction=Find.FactionManager.AllFactionsListForReading.Where(f=>!f.IsPlayer&&!UNContact.IsUN(f)&&!f.Hidden&&!f.defeated&&!f.deactivated&&f!=supported&&f.HostileTo(supported)&&f.HostileTo(Faction.OfPlayer)&&f.def.pawnGroupMakers!=null).RandomElementWithFallback();
+                o.enemyFaction=RescueEnemy(supported,kind==6);
                 if(o.enemyFaction==null){reason="UNMS_NoEnemy".Translate();return false;}
                 o.enemyBudget=StorytellerUtility.DefaultThreatPointsNow(home)*(tier==2?3f:1.5f)*difficulty;
                 if(kind==6)
@@ -140,8 +164,8 @@ namespace UNPeacekeepers
             foreach(var o in Active.Where(o=>o.destination?.Map==a.Map))
             {
                 bool ae=a is Pawn ap&&!ap.IsPrisonerOfColony&&o.enemies.Contains(ap),be=b is Pawn bp&&!bp.IsPrisonerOfColony&&o.enemies.Contains(bp);
-                bool aa=a.Faction==Faction.OfPlayer||(a is Pawn pa&&o.allies.Contains(pa));
-                bool ba=b.Faction==Faction.OfPlayer||(b is Pawn pb&&o.allies.Contains(pb));
+                bool aa=a.Faction==Faction.OfPlayer||(a is Pawn pa&&(o.allies.Contains(pa)||(o.kind!=6&&!pa.IsPrisoner&&o.targets.Contains(pa))));
+                bool ba=b.Faction==Faction.OfPlayer||(b is Pawn pb&&(o.allies.Contains(pb)||(o.kind!=6&&!pb.IsPrisoner&&o.targets.Contains(pb))));
                 if((ae&&ba)||(be&&aa))return true;
                 if((a is Pawn p1&&o.targets.Contains(p1)&&o.kind!=6&&ba)||(b is Pawn p2&&o.targets.Contains(p2)&&o.kind!=6&&aa))return false;
             }
@@ -575,6 +599,7 @@ namespace UNPeacekeepers
         public override IEnumerable<GlobalTargetInfo> QuestLookTargets {get{if(destination!=null)yield return new GlobalTargetInfo(destination);foreach(var p in targets)if(p!=null)yield return new GlobalTargetInfo(p);}}
         public override IEnumerable<Faction> InvolvedFactions{get{if(supportedFaction!=null)yield return supportedFaction;if(enemyFaction!=null)yield return enemyFaction;}}
         public override bool QuestPartReserves(Pawn pawn)=>targets.Contains(pawn);
+        public override bool QuestPartReserves(Faction faction)=>faction!=null&&faction==enemyFaction;
         public void AddCustodyPart(Quest q)
         {
             if(kind==0||kind==6)return;
@@ -611,6 +636,11 @@ namespace UNPeacekeepers
                 if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
                 if(enemyFaction==null){reason="UNMS_NoEnemy".Translate();return false;}
                 enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(homeMap),difficulty);
+            }
+            if(kind>=3)
+            {
+                if(kind!=6&&!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
+                if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction)){reason="UNMS_NoEnemy".Translate();return false;}
             }
             reason=null;return true;
         }
@@ -1232,6 +1262,10 @@ namespace UNPeacekeepers
                 {
                     float existing=enemies.Where(p=>p!=null).Sum(p=>p.kindDef.combatPower);
                     var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0));enemies.AddRange(attackers);
+                    // Count actual spawned pawns, including the reserved leader. Only
+                    // fill the deficit on initial generation, never on load/revisit.
+                    int missing=UNMissionPolicy.MilitaryDeficit(kind,enemies.Count(p=>p!=null&&!p.Dead&&p.Spawned&&p.Map==map));
+                    SpawnFighters(map,center+new IntVec3(30,0,0),missing,enemyBudget);
                     var assaultTargets=targets.Where(p=>!enemies.Contains(p)).Cast<Thing>().Concat(protectedThings).ToList();
                     LordMaker.MakeNewLord(enemyFaction,kind==3||kind==6?(LordJob)new LordJob_DefendPoint(center,15f,45f):(LordJob)new LordJob_AssaultThings(enemyFaction,assaultTargets),map,enemies);
                     var un=Authorization.GetUN();
@@ -1253,21 +1287,26 @@ namespace UNPeacekeepers
             // Old, unvisited saves did not store an enemy budget. Use their saved slider.
             if(enemyBudget<=0)enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(homeMap??map),difficulty);
             int count=UNMissionPolicy.RescueGuardCount(enemyBudget);
-            var options=enemyFaction.def.pawnGroupMakers.Where(g=>g.kindDef==PawnGroupKindDefOf.Combat)
-                .SelectMany(g=>g.options).Where(o=>o.kind.isFighter&&o.kind.RaceProps.Humanlike).ToList();
-            float perPawn=enemyBudget/count;
+            // Hold a position away from the patients; the rescue remains possible on arrival.
+            IntVec3 guardPoint=CellFinder.RandomClosewalkCellNear((center+new IntVec3(35,0,0)).InBounds(map)?center+new IntVec3(35,0,0):center,map,8);
+            SpawnFighters(map,guardPoint,count,enemyBudget);
+            LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
+            foreach(var pawn in enemies)map.attackTargetsCache.UpdateTarget(pawn);
+        }
+        void SpawnFighters(Map map,IntVec3 point,int count,float budget)
+        {
+            if(count<=0)return;
+            var options=UNMissionSites.Fighters(enemyFaction.def).ToList();
+            if(options.Count==0)throw new InvalidOperationException("Mission enemy has no human combat pawn kinds.");
+            float perPawn=budget/(UNMissionPolicy.NeedsRescueGuards(kind)?count:Math.Max(6,count));
             var affordable=options.Where(o=>o.kind.combatPower<=perPawn).ToList();
             if(affordable.Count==0)affordable=options.Where(o=>o.kind.combatPower==options.Min(x=>x.kind.combatPower)).ToList();
-            // Hold a position away from the patients; the rescue remains possible on arrival.
-            IntVec3 guardPoint=CellFinder.RandomClosewalkCellNear(center+new IntVec3(35,0,0),map,8);
             for(int i=0;i<count;i++)
             {
                 var pawn=PawnGenerator.GeneratePawn(affordable.RandomElementByWeight(o=>Math.Max(.01f,o.selectionWeight)).kind,enemyFaction);
+                GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(point.InBounds(map)?point:map.Center,map,7),map);
                 enemies.Add(pawn);
-                GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(guardPoint,map,7),map);
             }
-            LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
-            foreach(var pawn in enemies)map.attackTargetsCache.UpdateTarget(pawn);
         }
         public override void Cleanup()
         {

@@ -26,6 +26,28 @@ class Program
         Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,5f))==20,"Hard mission slider");
         Check(UNMissionPolicy.RescueGuardBudget(1000,1)==1500,"Storyteller scaling");
         Check(UNMissionPolicy.RescueGuardBudget(1000,2)==3000,"Slider applies once");
+        // The floor is independent of budget/difficulty, based on actual spawned count.
+        for(int kind=-1;kind<=7;kind++)
+        for(int actual=0;actual<=100;actual++)
+        {
+            int missing=UNMissionPolicy.MilitaryDeficit(kind,actual);
+            bool military=kind>=3&&kind<=6;
+            Check(military?actual+missing==Math.Max(6,actual):missing==0,"Six actual enemies, no changes outside kinds 3-6");
+            Check(UNMissionPolicy.MilitaryDeficit(kind,actual+missing)==0,"No second supplement after filling the deficit");
+        }
+        Check(UNMissionPolicy.MilitaryDeficit(6,1)==5,"Reserved leader counts toward six");
+        Check(UNMissionPolicy.MilitaryDeficit(3,0)==6,"Empty native generator still receives six fighters");
+        Check(UNMissionPolicy.MilitaryDeficit(4,9)==0,"Do not duplicate an adequate native group");
+        foreach(bool suitable in new[]{false,true})
+        foreach(bool playerEnemy in new[]{false,true})
+        foreach(bool supportedEnemy in new[]{false,true})
+        foreach(bool arrest in new[]{false,true})
+        foreach(bool leader in new[]{false,true})
+        {
+            int rank=UNMissionPolicy.ExistingEnemyRank(suitable,playerEnemy,supportedEnemy,arrest,leader);
+            Check((rank>=0)==(suitable&&playerEnemy&&(!arrest||leader)),"Reject unsuitable/neutral factions and unavailable arrest leaders");
+            if(rank>=0)Check(rank==(supportedEnemy?0:1),"Prefer double hostility without requiring it");
+        }
         // Exhaustive goodwill boundaries: empty and compliant prisons share recovery policy.
         for(int g=-100;g<=100;g++)
         {

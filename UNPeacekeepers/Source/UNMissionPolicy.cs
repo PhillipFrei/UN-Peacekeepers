@@ -5,6 +5,10 @@ namespace UNPeacekeepers
     public static class UNMissionPolicy
     {
         public static bool NeedsRescueGuards(int kind)=>kind==1||kind==2;
+        public static int MilitaryDeficit(int kind,int spawned)=>kind>=3&&kind<=6?Math.Max(0,6-Math.Max(0,spawned)):0;
+        // -1 excludes a faction; neutral templates are handled by the isolated fallback.
+        public static int ExistingEnemyRank(bool suitable,bool hostilePlayer,bool hostileSupported,bool requireLeader,bool leaderAvailable)
+            =>!suitable||!hostilePlayer||(requireLeader&&!leaderAvailable)?-1:hostileSupported?0:1;
         // 300 points / 75 = four early-game guards before the existing mission slider.
         public static float RescueGuardBudget(float threat,float difficulty)
             =>Math.Max(300f,Math.Max(0f,threat)*1.5f)*Math.Max(.25f,Math.Min(5f,difficulty));
