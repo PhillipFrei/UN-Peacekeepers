@@ -7,21 +7,21 @@ namespace UNPeacekeepers
     // UN-owned presentation only. No Harmony patches or global skin changes.
     internal static class UNTheme
     {
-        public static readonly Color Window=new Color32(9,15,24,255);
-        public static readonly Color Panel=new Color32(21,35,51,255);
-        public static readonly Color Primary=new Color32(33,76,135,255);
-        public static readonly Color Border=new Color32(82,127,168,255);
-        public static readonly Color SubtleBorder=new Color32(49,77,105,255);
-        public static readonly Color Active=new Color32(53,231,245,255);
-        // Keep the existing optional letter's blue as the informational accent.
-        public static readonly Color Info=new Color(0.35f,0.65f,0.95f);
-        public static readonly Color Foreground=new Color32(229,237,245,255);
-        public static readonly Color Muted=new Color32(135,169,206,255);
-        public static readonly Color Disabled=new Color32(82,96,108,255);
-        public static readonly Color Success=new Color32(102,199,138,255);
-        public static readonly Color Warning=new Color32(230,183,90,255);
-        public static readonly Color Critical=new Color32(230,107,112,255);
-        public const float Gap=8f, Padding=12f, ButtonHeight=32f, HeaderHeight=64f;
+        public static readonly Color Window=new Color32(37,54,70,255);
+        public static readonly Color Panel=new Color32(53,75,96,255);
+        public static readonly Color Primary=new Color32(50,108,157,255);
+        public static readonly Color Border=new Color32(120,150,175,255);
+        public static readonly Color SubtleBorder=new Color32(100,127,150,255);
+        public static readonly Color Active=new Color32(131,232,247,255);
+        // Readable blue-grey UN palette; use light text and reserve cyan mainly for accents.
+        public static readonly Color Info=new Color32(157,214,255,255);
+        public static readonly Color Foreground=new Color32(255,255,255,255);
+        public static readonly Color Muted=new Color32(214,228,239,255);
+        public static readonly Color Disabled=new Color32(184,198,211,255);
+        public static readonly Color Success=new Color32(169,233,185,255);
+        public static readonly Color Warning=new Color32(255,224,154,255);
+        public static readonly Color Critical=new Color32(255,192,195,255);
+        public const float Gap=8f, Padding=12f, ButtonHeight=36f, HeaderHeight=72f;
         private static Texture2D emblem;
         private static bool emblemLoaded;
         public static Texture2D Emblem
@@ -84,11 +84,11 @@ namespace UNPeacekeepers
             {
                 bool hovered=enabled&&Mouse.IsOver(rect);
                 Color fill=!enabled?UNTheme.Panel:selected||primary?UNTheme.Primary:UNTheme.Panel;
-                if(hovered)fill=Color.Lerp(fill,UNTheme.Info,0.18f);
+                if(hovered)fill=Color.Lerp(fill,UNTheme.Info,0.06f);
                 Fill(rect,fill);Frame(rect,selected||hovered?UNTheme.Active:UNTheme.Border);
                 if(selected)Fill(new Rect(rect.x+1,rect.yMax-3,Math.Max(0,rect.width-2),2),UNTheme.Active);
-                GUI.color=!enabled?UNTheme.Muted:selected?UNTheme.Active:UNTheme.Foreground;
-                if(!enabled){Label(rect,label,UNTheme.Muted,GameFont.Small,TextAnchor.MiddleCenter);return false;}
+                GUI.color=UNTheme.Foreground;
+                if(!enabled){Label(rect,label,UNTheme.Disabled,GameFont.Small,TextAnchor.MiddleCenter);return false;}
                 return Widgets.ButtonText(rect,label,false);
             }
         }
@@ -105,7 +105,7 @@ namespace UNPeacekeepers
             }
             float w=Math.Max(1,rect.xMax-left-12);
             Label(new Rect(left,rect.y+7,w,28),title,UNTheme.Foreground,GameFont.Medium);
-            Label(new Rect(left,rect.y+34,w,26),subtitle,UNTheme.Muted,GameFont.Small);
+            Label(new Rect(left,rect.y+37,w,31),subtitle,UNTheme.Muted,GameFont.Small);
         }
         public static string ColorText(string text,Color color)=>"<color=#"+ColorUtility.ToHtmlStringRGB(color)+">"+text+"</color>";
         public static string AccentText(string text)=>ColorText(text,UNTheme.Info);

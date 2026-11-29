@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <UN_AbsoluteLiberation.label>UN-Absolute Liberation</UN_AbsoluteLiberation.label>
-  <UN_AbsoluteLiberation.description>Wiederverwendbarer schwerer UN-Raketenwerfer. Wähle manuell ein zentrales Bodenfeld, um neun Raketen in einem festen 3-mal-3-Raster abzufeuern. Jede Explosion hat 7,8 Felder Radius. Verbündete und Gegner können gleichermaßen getroffen werden. Alle neun Einschlagpunkte müssen auf der Karte liegen.</UN_AbsoluteLiberation.description>
+  <UN_AbsoluteLiberation.description>Wiederverwendbarer schwerer UN-Raketenwerfer. Wähle manuell ein zentrales Bodenfeld, um neun Raketen in einem festen 3-mal-3-Raster abzufeuern. Jede Explosion hat 7,8 Felder Radius. Verbündete und Gegner können gleichermaßen getroffen werden. Alle neun Einschlagpunkte müssen auf der Karte liegen. Zielreichweite: 30–120 Felder. Beim Abschuss muss jede geplante Explosion mindestens fünf Felder Abstand zum Waffenbenutzer haben. Ziel- und Nachladezeit: je 4,5 Sekunden vor Modifikatoren.</UN_AbsoluteLiberation.description>
   <UN_AbsoluteLiberation.tools.0.label>Rohr</UN_AbsoluteLiberation.tools.0.label>
   <UN_LiberationRocket.label>UN-Liberation-Rakete</UN_LiberationRocket.label>
 </LanguageData>

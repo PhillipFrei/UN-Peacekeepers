@@ -36,3 +36,6 @@ Einheitliche Reihenfolge, soweit anwendbar: Ereignis/Anlass → Ursache → betr
 `Defs/LetterDefs/UN_Supplement.xml`: vorhandener eigener Entscheidungstyp; keine Änderung an IDs oder nativen Briefverknüpfungen nötig.
 
 Neue Briefgestaltung darf Zustandsübergänge, Reward-Ledger, Auslieferung, gespeicherte Flags, Fristen, Gunst und Questabschlüsse nicht beeinflussen. UI-/Textfehler getrennt von Mechanikproblemen behandeln. Laufzeitprüfung der Rich-Text-Anzeige und der nativen Aktionen steht aus.
+
+## Lesbarkeit (aktualisiert)
+Für neue UN-Briefe gelten die aufgehellten Info-/Erfolg-/Warn-/Gefahrfarben aus UNTheme. Nur Header und Prioritätszeile akzentuieren; nativen Fließtext nicht blau färben. Bestehende gespeicherte Briefe bleiben unverändert; tatsächlichen Kontrast im nativen Briefrahmen im Spiel prüfen.

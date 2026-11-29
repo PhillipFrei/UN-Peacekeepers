@@ -1,48 +1,48 @@
 {
   "status": "implemented_source_reference_not_runtime_config",
-  "sourceCommit": "e2e887d2a3f679a56c90b3dfa6bd784e3987f6c1",
   "sourceFile": "Source/UNTheme.cs",
   "colors": {
-    "Window": "#090F18",
-    "Panel": "#152333",
-    "Primary": "#214C87",
-    "Border": "#527FA8",
-    "SubtleBorder": "#314D69",
-    "Active": "#35E7F5",
-    "Foreground": "#E5EDF5",
-    "Muted": "#87A9CE",
-    "Disabled": "#52606C",
-    "Success": "#66C78A",
-    "Warning": "#E6B75A",
-    "Critical": "#E66B70"
+    "Window": "#253646",
+    "Panel": "#354B60",
+    "Primary": "#326C9D",
+    "Border": "#7896AF",
+    "SubtleBorder": "#647F96",
+    "Active": "#83E8F7",
+    "Info": "#9DD6FF",
+    "Foreground": "#FFFFFF",
+    "Muted": "#D6E4EF",
+    "Disabled": "#B8C6D3",
+    "Success": "#A9E9B9",
+    "Warning": "#FFE09A",
+    "Critical": "#FFC0C3"
   },
   "Info": {
     "rgbaFloat": [
-      0.35,
-      0.65,
-      0.95,
-      1.0
+      0.615686274509804,
+      0.8392156862745098,
+      1,
+      1
     ],
-    "hexApprox": "#59A6F2",
-    "note": "Maßgeblich ist der Floatwert im Code. HTML-Farbe wird durch Unity ColorUtility erzeugt."
+    "hexApprox": "#9DD6FF",
+    "note": "Color32(157,214,255,255)"
   },
   "metrics": {
     "Gap": 8,
     "Padding": 12,
-    "ButtonHeight": 32,
-    "HeaderHeight": 64,
+    "ButtonHeight": 36,
+    "HeaderHeight": 72,
     "FrameWidth": 1,
     "HeaderAccentWidth": 3,
     "SelectedUnderlineHeight": 2,
     "HeaderIconSize": 44,
     "HeaderIconMinWidth": 220,
-    "HoverLerpToInfo": 0.18
+    "HoverLerpToInfo": 0.06
   },
   "typography": {
     "family": "native RimWorld",
     "title": "GameFont.Medium",
     "body": "GameFont.Small",
-    "compact": "GameFont.Tiny"
+    "compact": "GameFont.Small; Tiny only nonessential metadata"
   },
   "semantics": {
     "active": "Active",
@@ -51,8 +51,10 @@
     "success": "Success",
     "warning": "Warning",
     "critical": "Critical",
-    "unavailable": "Disabled / Muted (native disabled text uses Muted)"
+    "unavailable": "Disabled text; explain reason"
   },
   "scope": "Nur UN-eigene UI; Werte in UI-Einheiten, nicht physische Bildschirm-Pixel.",
-  "note": "Keine Behauptung, dass alle vorgesehenen Fokus-/Pressed-/Disabled-Stile global umgesetzt sind. Native Eingabefunktionen behalten Vorrang."
+  "note": "Keine Behauptung, dass alle vorgesehenen Fokus-/Pressed-/Disabled-Stile global umgesetzt sind. Native Eingabefunktionen behalten Vorrang.",
+  "sourceBasis": "c20c9ca6b990045e1d761dba48a8074b136c8b8a",
+  "contrastTarget": "4.5:1 for ordinary text on intended UN surfaces"
 }

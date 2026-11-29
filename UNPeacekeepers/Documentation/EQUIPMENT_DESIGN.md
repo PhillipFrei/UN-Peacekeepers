@@ -27,3 +27,5 @@ Die ursprünglichen 20 Rüstungs-/Helm-PNGs sind im finalen Paket bewusst andere
 Defs und TexPaths in `Defs/ThingDefs/UN_Equipment.xml`, `UN_AbsoluteLiberation.xml`, `UN_StationaryShield.xml`, `Defs/AbilityDefs/UN_DeployShield.xml` und `Defs/SoundDefs/UN_Sounds.xml`. Freigabe und Einsatzlogik sind getrennt von der visuellen Gestaltung. Bestehende DefNames, Rezepte und Kampfwerte bei rein visuellen Änderungen nicht ändern. Kein neues Modell, keine neue Ressource oder Mechanik durch dieses Dokument angeordnet.
 
 Bei ausdrücklich beauftragten neuen Grafiken: erst Konzept und freigegebenen Sprite unterscheiden; Transparenz, passende Skalierung, Silhouette, vorhandene TexPaths und bei Kleidung alle benötigten Körper-/Richtungsvarianten prüfen. Im Spiel prüfen (Tragen, Boden, Inventar, UI-Skalierung, Bodytype-Kompatibilität). Die letzte Grafik- und UI-Version ist noch nicht im laufenden Spiel abgenommen.
+
+Die überarbeitete UI-Palette ändert keine Ausrüstungs- oder Waffentexturen. Die freigegebene Änderung der Liberation-Reichweite und Zeiten ist in DESIGN_DECISIONS.md dokumentiert.

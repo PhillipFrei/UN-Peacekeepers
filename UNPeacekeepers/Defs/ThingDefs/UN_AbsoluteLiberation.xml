@@ -3,7 +3,7 @@
   <ThingDef ParentName="BaseGun">
     <defName>UN_AbsoluteLiberation</defName>
     <label>UN-Absolute Liberation</label>
-    <description>A reusable UN heavy launcher. Manually select a central ground cell to launch nine rockets at a fixed 3 by 3 grid. Each impact has a radius of 7.8 cells. The blast affects allies and enemies alike. All nine impact centers must lie within the map.</description>
+    <description>A reusable UN heavy launcher. Manually select a central ground cell to launch nine rockets at a fixed 3 by 3 grid. Each impact has a radius of 7.8 cells. The blast affects allies and enemies alike. All nine impact centers must lie within the map. Target range: 30–120 cells. At release, every planned blast must be at least five cells from the shooter. Aim and cooldown: 4.5 seconds each before modifiers.</description>
     <techLevel>Spacer</techLevel>
     <graphicData>
       <texPath>UN/AbsoluteLiberation</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.65,1.65)</drawSize>
@@ -11,7 +11,7 @@
     <statBases>
       <MarketValue>13000</MarketValue><WorkToMake>150000</WorkToMake><Mass>8</Mass>
       <AccuracyTouch>1</AccuracyTouch><AccuracyShort>1</AccuracyShort><AccuracyMedium>1</AccuracyMedium><AccuracyLong>1</AccuracyLong>
-      <RangedWeapon_Cooldown>2.25</RangedWeapon_Cooldown>
+      <RangedWeapon_Cooldown>4.5</RangedWeapon_Cooldown>
     </statBases>
     <weaponTags Inherit="False"><li>UN_Liberation</li></weaponTags>
     <costList><Plasteel>320</Plasteel><Uranium>120</Uranium><ComponentSpacer>16</ComponentSpacer><ComponentIndustrial>48</ComponentIndustrial></costList>
@@ -27,7 +27,7 @@
     <verbs>
       <li>
         <verbClass>UNPeacekeepers.Verb_UNLiberation</verbClass><hasStandardCommand>true</hasStandardCommand>
-        <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>2.25</warmupTime><range>35.9</range>
+        <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>4.5</warmupTime><range>120</range><minRange>30</minRange>
         <burstShotCount>1</burstShotCount><forcedMissRadius>0</forcedMissRadius>
         <onlyManualCast>true</onlyManualCast>
         <ai_RangedAlawaysShootGroundBelowTarget>true</ai_RangedAlawaysShootGroundBelowTarget>

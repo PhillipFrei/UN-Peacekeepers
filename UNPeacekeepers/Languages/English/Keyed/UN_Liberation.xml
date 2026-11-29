@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <UNL_InvalidGrid>Select a ground cell with all nine impact centers within the map.</UNL_InvalidGrid>
+  <UNL_UnsafeRange>Select a target 30 to 120 cells away. Each planned blast must stay at least five cells away from the shooter.</UNL_UnsafeRange>
 </LanguageData>

@@ -6,7 +6,7 @@ Stand 29.11.2026. Die nachstehende Übersicht trennt beschlossene Richtung, tats
 |---|---|
 | Einheitliches UN-Kommandosystem | Zusammengehörige Oberfläche statt isolierter Skins; Nachrichten und Questfenster als gestalterische Basis |
 | Große Musteroberfläche | UN-Zentrale statt erfundener neuer Navigation; bestehende vier Reiter und lokaler Zugriff erhalten |
-| Marineblau und dezente Rahmen | Ruhige technische Flächen; Cyan sparsam für aktive Elemente; semantische Statusfarben plus Text |
+| Helleres Blau-Grau und deutlichere Rahmen | Lesbarkeit vor militärischer Optik; weiße Hauptschrift, helle Nebenschrift, Cyan vor allem als Rahmen; semantische Statusfarben plus Text |
 | Nativer Dialograhmen | Funk, Briefe, Questbuch und fremde Oberflächen nicht global umgestalten; Interaktion und Kompatibilität erhalten |
 | Gemeinsame Komponenten | UNTheme/UNWidgets, native Buttons, gesicherte GUI-Zustände, gecachte UNActionIcons |
 | Klare Nachrichten | Anlass, Ursache, tatsächliche Folgen, Frist, Handlung; dauerhafte Briefe bei wesentlichen Ereignissen, keine tägliche Spam-Meldung |
@@ -14,7 +14,7 @@ Stand 29.11.2026. Die nachstehende Übersicht trennt beschlossene Richtung, tats
 | Zusatzaufträge | Getrennte Anforderungen, Belohnungen, Fristen und Bedingungen; native Entscheidungsaktionen und optionale Meldung |
 | Bestehende Ausrüstung | Freigegebene Rüstungs-/Helm-/Gewehr-/Schildgrafiken erhalten; alte Konzepte nicht als neue Assets interpretieren |
 | Liberation-Grafik | Neun seitliche Lichtpunkte entfernt; UN-Emblem, blau-graues Gehäuse und Mündungsöffnungen erhalten |
-| Dauerhafte Designreferenz | Diese Dokumentation soll künftig im Repository UND im installierbaren Mod liegen; Integration ist noch nicht erfolgt |
+| Dauerhafte Designreferenz | Diese Dokumentation soll künftig im Repository UND im installierbaren Mod liegen; Integration erfolgt im Repository und in den Installationspaketen |
 
 ## Nachweisbare Entwicklungsschritte
 - Benachrichtigungsupdate: Commits `19da9ae1bf6dce058bd611549dd4c4b0357e62b0`, `68056504c42eef7174039e964248a2cdca169648`, `72f408b19886195f16acee9586215f78a6a88aec`, `ed91be501df35f2f5580dc3ac807fedaa2474e96`, `c3f1a95ed070d7b4d70cb60421099be1df1ec050`, `4aee9397ce2c8defbec766a8b8025725ef746cac`.
@@ -31,3 +31,7 @@ Die ursprüngliche UI-Spezifikation und Chat-Vorschauen waren Entwürfe. Der Cod
 
 ## Quellen
 Original `UI_DESIGNSPEZIFIKATION.md`, `UI_THEME_VORSCHLAG.json`, `IMPLEMENTIERUNG_UND_TESTS.md` aus dem Design-Übergabepaket; aktuelles Quellarchiv insbesondere `docs/UN-UI-design.md`, `Source/UNTheme.cs`, `Source/UNNotice.cs`, `Source/UNActionIcons.cs`, `Source/UNMissionManager.cs`; vorheriges und aktuelles `UEBERGABE.md`; finale Assetmanifest-Datei aus Paket 02. Quellen gelten als Standbelege, nicht als Ersatz für den jeweils aktuellen Code.
+
+## Neue freigegebene Entscheidungen
+- Absolute Liberation: Zielreichweite 30–120 Felder, mindestens fünf Felder Abstand zwischen Waffenbenutzer und jeder geplanten Explosionsfläche beim Abschuss, auch für NPCs; Ziel- und Nachladezeit jeweils 4,5 Sekunden vor Modifikatoren. Neun Raketen, Einschlagraster und Sichtlinienregeln bleiben unverändert. Keine Immunität nach dem Abschuss.
+- Lesbarkeit: helleres zentrales Theme, weißer Text auf aktiven Schaltflächen, hellgraue Zusatztexte, größere Standardbuttons und Kopfzeile, gut unterscheidbare Statusfarben. Native Eingabe bleibt erhalten. Ingame-Abnahme ausstehend.

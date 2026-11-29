@@ -22,3 +22,6 @@ GitHub-CI verwenden, nicht den Nutzer kompilieren lassen. Dokumentationsordner m
 Die CI-Base enthält ältere Rüstungs-/Helm-PNGs. Bis zur ausdrücklich genehmigten Synchronisierung im Repository exakt das freigegebene Overlay/den geprüften Finalizer aus Übergabepaket 02 verwenden. Deren Korrektur der 20 PNGs darf die Dokumentation oder die neue DLL nicht verändern. Nicht das veraltete 24-Asset-Skript für den 26-Asset-Stand nutzen. Bei später genehmigten Änderungen Referenzmanifest und Prüfungen aktualisieren, nicht alte Hashes stillschweigend ignorieren.
 
 Build und statische Prüfung sind kein Ingame-Test. Installierbare ZIP, Buildlink, tatsächliche Prüfergebnisse, bekannte Einschränkungen und eigenständig getroffene Entscheidungen angeben. Bei langem Chat aktualisierte vollständige Übergabe nach Zustimmung erstellen.
+
+## Verbindliche Lesbarkeitsprüfung
+Bei jeder Änderung Kontrast regulärer Texte auf ihren tatsächlichen Hintergründen einschließlich Hover prüfen (Ziel 4,5:1); Statusfarben nicht als einziges Signal. Aktive Schaltflächen behalten weiße Beschriftung. Normale Textgrößen statt Tiny für notwendige Daten. Native Fenster und Fremdmods nicht global umgestalten. Der explizit freigegebene Liberation-Reichweiten-/Zeitwechsel ist von der Regel gegen ungefragte Mechanikänderungen ausgenommen.

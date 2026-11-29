@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <UNL_InvalidGrid>Wähle ein Bodenfeld, bei dem alle neun Einschlagpunkte auf der Karte liegen.</UNL_InvalidGrid>
+  <UNL_UnsafeRange>Wähle ein Ziel in 30 bis 120 Feldern Entfernung. Jede geplante Explosion muss mindestens fünf Felder Abstand zum Waffenbenutzer haben.</UNL_UnsafeRange>
 </LanguageData>

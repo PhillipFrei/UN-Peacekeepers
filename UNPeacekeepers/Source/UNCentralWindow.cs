@@ -228,7 +228,7 @@ namespace UNPeacekeepers
             for(int i=0;i<5;i++)
             {
                 float tickX=Mathf.Clamp(x+i*w/4-25,0,Math.Max(0,width-50));
-                UNWidgets.Label(new Rect(tickX,y,50,22),(i*50-100).ToString("+0;-0;0"),Muted,GameFont.Tiny,TextAnchor.UpperCenter);
+                UNWidgets.Label(new Rect(tickX,y,50,22),(i*50-100).ToString("+0;-0;0"),Muted,GameFont.Small,TextAnchor.UpperCenter);
             }
             y+=25;
         }

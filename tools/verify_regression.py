@@ -35,6 +35,14 @@ def check_recipe_rebalance(name, prior, expected):
         ai=verb.find('ai_RangedAlawaysShootGroundBelowTarget')
         assert ai is not None and ai.text=='true'
         verb.remove(ai)
+        before=next(x for x in original if x.findtext('defName')=='UN_AbsoluteLiberation')
+        after=next(x for x in updated if x.findtext('defName')=='UN_AbsoluteLiberation')
+        for path,value in [('statBases/RangedWeapon_Cooldown','4.5'),('verbs/li/warmupTime','4.5'),('verbs/li/range','120'),('verbs/li/minRange','30')]:
+            assert after.findtext(path)==value,path
+            if before.find(path) is None: verb.remove(after.find(path))
+            else: after.find(path).text=before.findtext(path)
+        assert 'five cells' in after.findtext('description')
+        after.find('description').text=before.findtext('description')
     assert ET.tostring(updated)==ET.tostring(original),name+' unexpected non-recipe change'
 for name in defs:
     if name==equipment:
