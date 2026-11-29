@@ -10,4 +10,7 @@
   <UNUI_DifficultyGroup>Schwierigkeit und Einsatzstärke</UNUI_DifficultyGroup>
   <UNUI_RadioTitle>UN // Funkkontakt</UNUI_RadioTitle>
   <UNUI_RadioStatus>Gesprächsführung: {0} · Aktuelle UN-Gunst: {1}</UNUI_RadioStatus>
+  <UNUI_MissionsTitle>UN-Einsatzübersicht</UNUI_MissionsTitle>
+  <UNUI_MissionsActive>Laufende Einsätze ({0})</UNUI_MissionsActive>
+  <UNUI_MissionsOffers>Verfügbare Aufträge ({0})</UNUI_MissionsOffers>
 </LanguageData>

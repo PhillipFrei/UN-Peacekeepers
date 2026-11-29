@@ -783,47 +783,142 @@ namespace UNPeacekeepers
     {
         readonly Pawn pawn;
         Vector2 scroll;
-        public override Vector2 InitialSize=>new Vector2(860,700);
-        public Dialog_UNMissions(Pawn pawn){this.pawn=pawn;doCloseX=true;doCloseButton=true;draggable=true;layer=WindowLayer.GameUI;forcePause=false;absorbInputAroundWindow=false;preventCameraMotion=false;closeOnClickedOutside=false;}
-        public override void DoWindowContents(Rect rect)
+        public override Vector2 InitialSize=>new Vector2(Mathf.Min(860f,UI.screenWidth-80f),Mathf.Min(700f,UI.screenHeight-100f));
+        public Dialog_UNMissions(Pawn pawn){this.pawn=pawn;doCloseX=true;doCloseButton=true;draggable=true;layer=WindowLayer.GameUI;forcePause=false;absorbInputAroundWindow=false;closeOnClickedOutside=false;}
+
+        // View-only snapshot. The quest and mission manager remain the sole source of truth.
+        sealed class Card
         {
-            var manager=UNMissionManager.Instance;
-            Widgets.Label(new Rect(0,0,rect.width,30),"UNPAY_Pool".Translate(manager?.ActiveCount??0,manager?.OptionalActiveCount??0));
-            if(manager==null)return;
-            // Live active missions first, including surviving legacy orders and the ultimatum.
-            var quests=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
-                (UNMissionManager.IsManaged(q)||q.GetFirstPartOfType<QuestPart_UNSupply>()!=null||q.GetFirstPartOfType<QuestPart_UNUltimatum>()!=null))
-                .Concat(manager?.Offers??Enumerable.Empty<Quest>()).Distinct().ToList();
-            // Update terms before measuring or drawing text, never in the layout acceptance predicate.
-            foreach(var offer in quests.Where(UNMissionManager.OfferOpen))manager.RefreshTerms(offer);
-            float w=rect.width-24;
-            var labels=quests.Select(q=>q.name+"\n"+(q.GetFirstPartOfType<UNMissionReward>()?.optional==true?"UNPAY_Optional".Translate().ToString()+"\n":"")+q.description+"\n"+string.Join("\n",q.PartsListForReading.Select(p=>p.DescriptionPart).Where(d=>!d.NullOrEmpty()))).ToList();
-            var blocks=quests.Select(q=>q.State==QuestState.NotYetAccepted?
-                manager.AcceptBlock(q,q.GetFirstPartOfType<UNMissionReward>()?.optional==true?UNMissionManager.OptionalAccepter(q):pawn,false):null).ToList();
-            var heights=labels.Select((l,i)=>Text.CalcHeight(l,w-20)+100+(blocks[i]==null?0:Text.CalcHeight(blocks[i],w-20)+8)).ToList();
-            Widgets.BeginScrollView(new Rect(0,35,rect.width,rect.height-85),ref scroll,new Rect(0,0,w,Math.Max(80,heights.Sum())));
-            if(quests.Count==0)Widgets.Label(new Rect(5,5,w-10,70),"UNM_Empty".Translate());
-            float y=0;
-            for(int i=0;i<quests.Count;i++)
+            public Quest Quest;
+            public Pawn Accepter;
+            public bool Optional,Offered,CanCancel;
+            public string Title,Status,Description,Details,Block;
+            public Color Accent;
+            public float TitleHeight,StatusHeight,DescriptionHeight,DetailsHeight,BlockHeight,ButtonHeight,Height;
+            public int ButtonRows;
+        }
+        static float TextHeight(string value,float width,GameFont font=GameFont.Small)
+            =>string.IsNullOrEmpty(value)?0f:Math.Max(24f,UNWidgets.Height(value,width,font))+UNTheme.Gap;
+        Card Build(Quest q,UNMissionManager manager,float width)
+        {
+            var r=q.GetFirstPartOfType<UNMissionReward>();
+            bool offered=q.State==QuestState.NotYetAccepted;
+            bool optional=r?.optional==true;
+            var accepter=optional?UNMissionManager.OptionalAccepter(q):pawn;
+            string block=offered?manager.AcceptBlock(q,accepter,false):null;
+            var card=new Card
             {
-                var q=quests[i];Widgets.DrawHighlight(new Rect(0,y,w,heights[i]-5));
-                float labelHeight=Text.CalcHeight(labels[i],w-20);
-                Widgets.Label(new Rect(10,y+5,w-20,labelHeight+4),labels[i]);
-                if(q.State==QuestState.NotYetAccepted)
+                Quest=q,Accepter=accepter,Optional=optional,Offered=offered,CanCancel=!offered&&UNMissionManager.IsManaged(q),
+                Title=q.name,Status=UNQuestDisplay.State(q)+(optional?" · "+"UNPAY_Optional".Translate().ToString():""),
+                Description=q.description??"",Details=string.Join("\n\n",q.PartsListForReading.Select(p=>p.DescriptionPart).Where(d=>!d.NullOrEmpty())),
+                Block=block,Accent=offered?(block==null?UNTheme.Info:UNTheme.Warning):UNTheme.Active
+            };
+            float inner=Math.Max(1f,width-24);
+            card.TitleHeight=TextHeight(card.Title,inner,GameFont.Medium);
+            card.StatusHeight=TextHeight(card.Status,inner);
+            card.DescriptionHeight=TextHeight(card.Description,inner);
+            card.DetailsHeight=TextHeight(card.Details,inner);
+            card.BlockHeight=TextHeight(card.Block,inner-12);
+            card.ButtonRows=offered&&optional&&inner<440?2:offered||card.CanCancel?1:0;
+            float bw=offered&&optional&&card.ButtonRows==1?(inner-UNTheme.Gap)/2:inner;
+            card.ButtonHeight=Math.Max(UNTheme.ButtonHeight,Math.Max(
+                UNWidgets.Height("UN_C_Accept".Translate(),bw-12),
+                Math.Max(UNWidgets.Height("UNM_SupplementDecline".Translate(),bw-12),UNWidgets.Height("UNM_Cancel".Translate(),bw-12)))+10);
+            card.Height=24+card.TitleHeight+card.StatusHeight+card.DescriptionHeight+card.DetailsHeight+
+                (card.BlockHeight>0?card.BlockHeight+12:0)+card.ButtonRows*(card.ButtonHeight+UNTheme.Gap);
+            return card;
+        }
+        static float DrawText(float x,float y,float width,float height,string value,Color color,GameFont font=GameFont.Small)
+        {
+            if(height<=0)return y;
+            UNWidgets.Label(new Rect(x,y,width,height-UNTheme.Gap),value,color,font);
+            return y+height;
+        }
+        static void DrawCard(Card card,float width,ref float y,UNMissionManager manager)
+        {
+            UNWidgets.Panel(new Rect(0,y,width,card.Height));
+            UNWidgets.Fill(new Rect(0,y,3,card.Height),card.Accent);
+            const float x=12;float inner=Math.Max(1,width-24),top=y+12;
+            top=DrawText(x,top,inner,card.TitleHeight,card.Title,UNTheme.Foreground,GameFont.Medium);
+            top=DrawText(x,top,inner,card.StatusHeight,card.Status,card.Accent);
+            top=DrawText(x,top,inner,card.DescriptionHeight,card.Description,UNTheme.Foreground);
+            top=DrawText(x,top,inner,card.DetailsHeight,card.Details,UNTheme.Muted);
+            if(card.BlockHeight>0)
+            {
+                UNWidgets.Fill(new Rect(x,top,inner,card.BlockHeight+4),UNTheme.Window);
+                UNWidgets.Fill(new Rect(x,top,2,card.BlockHeight+4),UNTheme.Warning);
+                UNWidgets.Label(new Rect(x+6,top+6,Math.Max(1,inner-12),card.BlockHeight-UNTheme.Gap),card.Block,UNTheme.Warning);
+                top+=card.BlockHeight+12;
+            }
+            var q=card.Quest;
+            if(card.Offered)
+            {
+                float bw=card.Optional&&card.ButtonRows==1?(inner-UNTheme.Gap)/2:inner;
+                if(UNWidgets.Button(new Rect(x,top,bw,card.ButtonHeight),"UN_C_Accept".Translate(),primary:true,enabled:card.Block==null))
+                    q.Accept(card.Accepter);
+                if(card.Optional)
                 {
-                    bool optional=q.GetFirstPartOfType<UNMissionReward>()?.optional==true;
-                    var accepter=optional?UNMissionManager.OptionalAccepter(q):pawn;
-                    string block=blocks[i];
-                    if(block!=null)Widgets.Label(new Rect(10,y+labelHeight+12,w-20,Text.CalcHeight(block,w-20)+4),block);
-                    if(block==null&&Widgets.ButtonText(new Rect(10,y+heights[i]-48,210,30),"UN_C_Accept".Translate()))q.Accept(accepter);
-                    if(optional&&Widgets.ButtonText(new Rect(230,y+heights[i]-48,210,30),"UNM_SupplementDecline".Translate()))
+                    float dx=card.ButtonRows==1?x+bw+UNTheme.Gap:x;
+                    float dy=card.ButtonRows==1?top:top+card.ButtonHeight+UNTheme.Gap;
+                    if(UNWidgets.Button(new Rect(dx,dy,bw,card.ButtonHeight),"UNM_SupplementDecline".Translate()))
                         manager.CloseSupplement(q,false);
                 }
-                else if(UNMissionManager.IsManaged(q)&&Widgets.ButtonText(new Rect(10,y+heights[i]-48,310,30),"UNM_Cancel".Translate()))
-                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("UNM_CancelConfirm".Translate(),()=>manager.Complete(q.id,false),true));
-                y+=heights[i];
             }
-            Widgets.EndScrollView();
+            else if(card.CanCancel&&UNWidgets.Button(new Rect(x,top,inner,card.ButtonHeight),"UNM_Cancel".Translate()))
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("UNM_CancelConfirm".Translate(),()=>manager.Complete(q.id,false),true));
+            y+=card.Height+UNTheme.Gap;
+        }
+        static float GroupHeight(string title,float width)=>Math.Max(34,UNWidgets.Height(title,width-20,GameFont.Medium)+12)+UNTheme.Gap;
+        static void DrawGroup(string title,float width,ref float y)
+        {
+            float height=GroupHeight(title,width)-UNTheme.Gap;
+            UNWidgets.Panel(new Rect(0,y,width,height));
+            UNWidgets.Label(new Rect(10,y+6,width-20,height-12),title,UNTheme.Foreground,GameFont.Medium);
+            y+=height+UNTheme.Gap;
+        }
+        public override void DoWindowContents(Rect rect)
+        {
+            using(new UNTheme.Scope())
+            {
+                var manager=UNMissionManager.Instance;
+                UNWidgets.Fill(rect,UNTheme.Window);
+                float left=rect.x+UNTheme.Padding,outerWidth=Math.Max(1,rect.width-2*UNTheme.Padding);
+                UNWidgets.Header(new Rect(left,rect.y+4,Math.Max(1,outerWidth-24),UNTheme.HeaderHeight),
+                    "UNUI_MissionsTitle".Translate(),"UNPAY_Pool".Translate(manager?.ActiveCount??0,manager?.OptionalActiveCount??0));
+                if(manager==null)
+                {
+                    UNWidgets.Label(new Rect(left,rect.y+76,outerWidth,60),"UN_C_Unavailable".Translate(),UNTheme.Warning);
+                    return;
+                }
+                // Same inclusion, order and offer refresh as before; no new mission generation or acceptance rules.
+                var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
+                    (UNMissionManager.IsManaged(q)||q.GetFirstPartOfType<QuestPart_UNSupply>()!=null||q.GetFirstPartOfType<QuestPart_UNUltimatum>()!=null)).Distinct().ToList();
+                var offers=manager.Offers.Distinct().Except(active).ToList();
+                foreach(var offer in offers.Where(UNMissionManager.OfferOpen))manager.RefreshTerms(offer);
+                float top=rect.y+4+UNTheme.HeaderHeight+UNTheme.Gap;
+                var viewport=new Rect(left,top,outerWidth,Math.Max(1,rect.yMax-top-48));
+                float w=Math.Max(1,viewport.width-22);
+                var activeCards=active.Select(q=>Build(q,manager,w)).ToList();
+                var offerCards=offers.Select(q=>Build(q,manager,w)).ToList();
+                string activeTitle="UNUI_MissionsActive".Translate(activeCards.Count);
+                string offersTitle="UNUI_MissionsOffers".Translate(offerCards.Count);
+                string emptyActive="UN_Central_NoMissions".Translate(),emptyOffers="UNM_Empty".Translate();
+                float total=GroupHeight(activeTitle,w)+GroupHeight(offersTitle,w)+
+                    (activeCards.Count==0?TextHeight(emptyActive,w-16)+8:activeCards.Sum(a=>a.Height+UNTheme.Gap))+
+                    (offerCards.Count==0?TextHeight(emptyOffers,w-16)+8:offerCards.Sum(a=>a.Height+UNTheme.Gap))+8;
+                Widgets.BeginScrollView(viewport,ref scroll,new Rect(0,0,w,Math.Max(total,viewport.height)));
+                try
+                {
+                    float y=0;
+                    DrawGroup(activeTitle,w,ref y);
+                    if(activeCards.Count==0)y=DrawText(8,y,w-16,TextHeight(emptyActive,w-16)+8,emptyActive,UNTheme.Muted);
+                    foreach(var card in activeCards)DrawCard(card,w,ref y,manager);
+                    DrawGroup(offersTitle,w,ref y);
+                    if(offerCards.Count==0)y=DrawText(8,y,w-16,TextHeight(emptyOffers,w-16)+8,emptyOffers,UNTheme.Muted);
+                    foreach(var card in offerCards)DrawCard(card,w,ref y,manager);
+                }
+                finally{Widgets.EndScrollView();}
+            }
         }
     }
 }

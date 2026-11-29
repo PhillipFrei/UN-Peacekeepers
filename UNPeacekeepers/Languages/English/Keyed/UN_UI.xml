@@ -10,4 +10,7 @@
   <UNUI_DifficultyGroup>Difficulty and deployment strength</UNUI_DifficultyGroup>
   <UNUI_RadioTitle>UN // Radio contact</UNUI_RadioTitle>
   <UNUI_RadioStatus>Negotiator: {0} · Current UN goodwill: {1}</UNUI_RadioStatus>
+  <UNUI_MissionsTitle>UN operations overview</UNUI_MissionsTitle>
+  <UNUI_MissionsActive>Active operations ({0})</UNUI_MissionsActive>
+  <UNUI_MissionsOffers>Available assignments ({0})</UNUI_MissionsOffers>
 </LanguageData>

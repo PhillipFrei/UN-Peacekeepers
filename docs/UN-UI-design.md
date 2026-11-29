@@ -6,3 +6,6 @@ Existing choice letters use native RimWorld dialogs and UN_SupplementOfferLetter
 Phase 1: UNTheme and UNWidgets only, cached existing UN/Icon, scoped GUI state, native button interaction. No new package IDs, definitions, saves, rules, or gameplay changes.
 Phase 2: UNCentralWindow (largest current custom window, nominal 900 x 800). Preserve its four tabs, all conditions and actions, no global UI patch.
 Pending: communications dialog, settings, mission window, letters, gizmos and other owned surfaces; runtime tests, including small resolutions, German/English, existing mod list and Mac M3.
+
+Phase 3: native UN faction radio dialog retains its original greeting and choices, with localized UN heading and live negotiator/goodwill. Both settings entry points share themed, scrollable content with unchanged keys, bounds, quantization and defaults. Native controls and native dialogue chrome remain deliberately for compatibility.
+Phase 4: responsive mission list with distinct active/offer sections, individually measured title/status/description/part details and readable disabled reasons. Existing accept/cancel/decline and quest state gates unchanged. The native quest log remains untouched. Pending: native/custom letter presentation, own gizmos and other actions, runtime QA.
