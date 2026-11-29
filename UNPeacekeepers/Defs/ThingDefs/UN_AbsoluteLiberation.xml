@@ -9,12 +9,12 @@
       <texPath>UN/AbsoluteLiberation</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.65,1.65)</drawSize>
     </graphicData>
     <statBases>
-      <MarketValue>6500</MarketValue><WorkToMake>75000</WorkToMake><Mass>8</Mass>
+      <MarketValue>13000</MarketValue><WorkToMake>150000</WorkToMake><Mass>8</Mass>
       <AccuracyTouch>1</AccuracyTouch><AccuracyShort>1</AccuracyShort><AccuracyMedium>1</AccuracyMedium><AccuracyLong>1</AccuracyLong>
       <RangedWeapon_Cooldown>2.25</RangedWeapon_Cooldown>
     </statBases>
     <weaponTags Inherit="False"><li>UN_Liberation</li></weaponTags>
-    <costList><Plasteel>160</Plasteel><Uranium>60</Uranium><ComponentSpacer>8</ComponentSpacer></costList>
+    <costList><Plasteel>320</Plasteel><Uranium>120</Uranium><ComponentSpacer>16</ComponentSpacer></costList>
     <recipeMaker>
       <recipeUsers><li>FabricationBench</li></recipeUsers>
       <workSpeedStat>SmithingSpeed</workSpeedStat><workSkill>Crafting</workSkill>
@@ -22,7 +22,7 @@
       <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
       <researchPrerequisite>ChargedShot</researchPrerequisite>
       <researchPrerequisites><li>UN_ManufacturingAuthorization</li></researchPrerequisites>
-      <skillRequirements><Crafting>10</Crafting></skillRequirements>
+      <skillRequirements><Crafting>20</Crafting></skillRequirements>
     </recipeMaker>
     <verbs>
       <li>
