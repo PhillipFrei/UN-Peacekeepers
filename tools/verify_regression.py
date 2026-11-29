@@ -10,9 +10,38 @@ def segment(data,start,end):
     return data[data.index(start):data.index(end,data.index(start))]
 site='UNPeacekeepers/Source/UNMissionSites.cs'
 assert segment(old(site),b'        bool Reserved\n',b'        public override string GetInspectString()')==segment(current(site),b'        bool Reserved\n',b'        public override string GetInspectString()'), 'Map cleanup changed'
-# Original XML definitions (equipment, quest roots, letters, etc.) and dependency identity remain unchanged.
+# Original definitions and dependency identity remain unchanged except for approved crafting costs.
 defs=subprocess.check_output(['git','ls-tree','-r','--name-only',baseline,'UNPeacekeepers/Defs'],cwd=root,text=True).splitlines()
-for name in defs:assert current(name)==old(name),name
+# Explicitly approved crafting rebalance; preserve every other XML property.
+equipment='UNPeacekeepers/Defs/ThingDefs/UN_Equipment.xml'
+launcher='UNPeacekeepers/Defs/ThingDefs/UN_AbsoluteLiberation.xml'
+def check_recipe_rebalance(name, prior, expected):
+    original=ET.fromstring(prior)
+    updated=ET.fromstring(current(name))
+    for defname, (cost, skill, work, value) in expected.items():
+        before=next(x for x in original if x.findtext('defName')==defname)
+        after=next(x for x in updated if x.findtext('defName')==defname)
+        assert {x.tag:int(x.text) for x in after.find('costList')}==cost,defname
+        for field, target in [('recipeMaker/skillRequirements/Crafting',skill),
+                              ('statBases/WorkToMake',work),('statBases/MarketValue',value)]:
+            assert int(after.findtext(field))==target,(defname,field)
+            after.find(field).text=before.findtext(field)
+        index=list(after).index(after.find('costList'))
+        after.remove(after.find('costList'))
+        after.insert(index,before.find('costList'))
+    assert ET.tostring(updated)==ET.tostring(original),name+' unexpected non-recipe change'
+for name in defs:
+    if name==equipment:
+        check_recipe_rebalance(name,old(name),{
+            'UN_PeacekeeperArmor':({'Plasteel':450,'Uranium':150,'ComponentSpacer':18},15,150000,13000),
+            'UN_PeacekeeperHelmet':({'Plasteel':150,'Uranium':150,'ComponentSpacer':3},15,52500,3000),
+            'UN_ChargeRifle':({'Plasteel':160,'ComponentSpacer':8},16,90000,6000),
+        })
+    else:assert current(name)==old(name),name
+launcher_prior=subprocess.check_output(['git','show','152bddd7223edd12c853de253f3831a523c67f58:'+launcher],cwd=root)
+check_recipe_rebalance(launcher,launcher_prior,{
+    'UN_AbsoluteLiberation':({'Plasteel':320,'Uranium':120,'ComponentSpacer':16},20,150000,13000),
+})
 for tag in ['packageId','supportedVersions','modDependencies','loadAfter']:
     p='UNPeacekeepers/About/About.xml'
     assert ET.tostring(ET.fromstring(current(p)).find(tag))==ET.tostring(ET.fromstring(old(p)).find(tag)),tag
@@ -33,4 +62,4 @@ policy='UNPeacekeepers/Source/UNMissionPolicy.cs'
 for marker in [b'const int RefillTicks=',b'int Goodwill(int tier)',b'int BaseSilver(int tier)',b'int ExcessSilver(',b'int ScaledSilver(',b'bool CanCloseSite(']:
     line=next(l for l in old(policy).splitlines() if marker in l)
     assert line in current(policy).splitlines(),line
-print(f'Regression verified: unchanged cleanup, {len(defs)} original definition files, {count} saved field keys, timing/reward formulas and package identity.')
+print(f'Regression verified: unchanged cleanup, {len(defs)} original definition files (approved crafting rebalance checked separately), {count} saved field keys, timing/reward formulas and package identity.')
