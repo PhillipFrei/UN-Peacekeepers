@@ -699,7 +699,10 @@ namespace UNPeacekeepers
                 nextElitePickupAttempt=Find.TickManager.TicksGame+UNMissionPolicy.GuestPickupRetryTicks;
                 shuttleSatisfied=false;
                 if(UNMissionSites.TryPickup(homeMap,targets,SignalTag,out shuttle))
-                    Find.LetterStack.ReceiveLetter("UNMIL_PickupTitle".Translate(),"UNMIL_PickupBody".Translate(quest.name),LetterDefOf.NeutralEvent,targets[0]);
+                    Find.LetterStack.ReceiveLetter("UNMIL_PickupTitle".Translate(),
+                        "UNN_ElitePickupBody".Translate(quest.name,
+                            string.Join(", ",targets.Select(p=>p.LabelShortCap.ToString())),
+                            UNQuestDisplay.Time(RemainingTicks)),LetterDefOf.NeutralEvent,targets[0]);
             }
             if(shuttle!=null&&shuttle.shipThing.Destroyed&&!shuttleSent)Finish(false,UNMissionFailure.ShuttleLost);
         }
@@ -823,7 +826,9 @@ namespace UNPeacekeepers
                     guestPickup=pickupCandidates;guestPickupActive=true;guestPickupAborting=false;
                     guestUnloadOrdered=false;shuttleSatisfied=false;
                     Find.LetterStack.ReceiveLetter("UNG_PickupLetterTitle".Translate(),
-                        "UNG_PickupLetterBody".Translate(quest.name,guestPickup.Count),
+                        "UNN_GuestPickupBody".Translate(quest.name,guestPickup.Count,
+                            string.Join(", ",guestPickup.Select(p=>p.LabelShortCap.ToString())),
+                            UNQuestDisplay.Time(RemainingTicks)),
                         LetterDefOf.NeutralEvent,guestPickup[0]);
                 }
             }

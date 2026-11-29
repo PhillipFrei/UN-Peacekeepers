@@ -68,9 +68,14 @@ namespace UNPeacekeepers
             quest.name="UNCrime_UltimatumTitle".Translate();quest.description="UNCrime_UltimatumTerms".Translate();
             var part=new QuestPart_UNUltimatum{inSignalEnable=quest.InitiateSignal,deadline=now+180000,target=selectedLeader?.Dead==false&&selectedLeader.Faction==Faction.OfPlayer?selectedLeader:null};
             quest.AddPart(part);Find.QuestManager.Add(quest);quest.Accept(null);
+            int triggeringPoints=UNCrimeMonitor.Instance.UnconsumedPoints;
             UNCrimeMonitor.Instance.ConsumePoints();
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_UltimatumTitle".Translate());
-            Find.LetterStack.ReceiveLetter(quest.name,quest.description,LetterDefOf.ThreatBig);
+            string ultimatumBody="UNN_UltimatumBody".Translate(triggeringPoints,
+                part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),
+                UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(part.deadline,Find.TickManager.TicksGame))).ToString();
+            if(part.target!=null)Find.LetterStack.ReceiveLetter(quest.name,ultimatumBody,LetterDefOf.ThreatBig,part.target);
+            else Find.LetterStack.ReceiveLetter(quest.name,ultimatumBody,LetterDefOf.ThreatBig);
             if(part.target==null)SelectLeaderMenu();
         }
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
@@ -79,6 +84,10 @@ namespace UNPeacekeepers
             UNCrimeMonitor.RecordCrime(20,"UNCrime_UltimatumRefused".Translate(),"ultimatum:"+part.quest.id);
             captureTarget=part.target;capturePending=true;nextCaptureAttempt=Find.TickManager.TicksGame;
             part.quest.End(QuestEndOutcome.Fail);
+            string failureBody="UNN_UltimatumFailedBody".Translate(
+                UNQuestDisplay.Failure(reason),
+                part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString()).ToString();
+            Find.LetterStack.ReceiveLetter("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig);
         }
         internal void Surrender(QuestPart_UNUltimatum part)
         {
@@ -104,7 +113,7 @@ namespace UNPeacekeepers
             }
             LordMaker.MakeNewLord(un,new LordJob_UNCapture(target),map,pawns);
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_ArrestDeployed".Translate(target.LabelShortCap));
-            Find.LetterStack.ReceiveLetter("UNCrime_ArrestTitle".Translate(),"UNCrime_ArrestDeployed".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,target);
+            Find.LetterStack.ReceiveLetter("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,target);
             return true;
         }
     }
@@ -155,7 +164,9 @@ namespace UNPeacekeepers
             {
                 nextShuttle=now+UNMissionPolicy.GuestPickupRetryTicks;satisfied=false;
                 if(UNMissionSites.TryPickup(target.Map,new List<Pawn>{target},Tag,out shuttle))
-                    Find.LetterStack.ReceiveLetter("UNMIL_PickupTitle".Translate(),"UNMIL_PickupBody".Translate(quest.name),LetterDefOf.NeutralEvent,target);
+                    Find.LetterStack.ReceiveLetter("UNN_UltimatumPickupTitle".Translate(),
+                        "UNN_UltimatumPickupBody".Translate(quest.name,target.LabelShortCap,
+                            UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(deadline,now))),LetterDefOf.NeutralEvent,target);
             }
         }
         public override void Notify_QuestSignalReceived(Signal signal)
