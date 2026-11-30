@@ -124,6 +124,10 @@ namespace UNPeacekeepers
                 prefix:nameof(HospitalityEligibilityPrefix),transpiler:nameof(HospitalityPredicate));
             Patch(harmony,AccessTools.DeclaredMethod(hospitality,"TryExecuteWorker",new[]{typeof(IncidentParms)}),
                 prefix:nameof(HospitalityExecutionPrefix));
+            // Recheck delayed player permission callbacks before the actual guest spawn.
+            var spawn=AccessTools.DeclaredMethod(hospitality,"SpawnGroup",new[]{typeof(IncidentParms),typeof(Map)});
+            if(spawn!=null&&spawn.ReturnType==typeof(bool))
+                Patch(harmony,spawn,prefix:nameof(HospitalityExecutionPrefix));
             var generic=AccessTools.TypeByName("Hospitality.Utilities.GenericUtility");
             if(generic!=null)
                 Patch(harmony,AccessTools.DeclaredMethod(generic,"FillIncidentQueue",new[]{typeof(Map)}),
