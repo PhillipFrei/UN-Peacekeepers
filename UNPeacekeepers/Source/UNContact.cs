@@ -35,6 +35,25 @@ namespace UNPeacekeepers
             try { un.TryAffectGoodwillWith(Faction.OfPlayer,delta,false,false); SyncInterventionRelation(un); }
             finally { prisonContext=old; }
         }
+        // Only the two explicitly patched Hospitality call sites may use this gateway.
+        // All other external goodwill changes remain blocked by UNIsolation.
+        internal static bool ApplyHospitalityGoodwill(Faction source,Faction other,int delta,
+            bool canSendMessage,bool canSendHostilityLetter,HistoryEventDef reason,GlobalTargetInfo? lookTarget)
+        {
+            if(!UNIsolation.PlayerPair(source,other))
+                return source.TryAffectGoodwillWith(other,delta,canSendMessage,canSendHostilityLetter,reason,lookTarget);
+            var un=IsUN(source)?source:other;
+            if(Authorization.Instance?.IsolationReady!=true||un.defeated||un.deactivated)return false;
+            var old=prisonContext;
+            prisonContext=reason!=null?"Hospitality: "+reason.LabelCap.ToString():"UNH_Recruitment".Translate().ToString();
+            try
+            {
+                bool result=source.TryAffectGoodwillWith(other,delta,canSendMessage,false,reason,lookTarget);
+                SyncInterventionRelation(un);
+                return result;
+            }
+            finally{prisonContext=old;}
+        }
         public void LogChange(int before,int after,string reason)
         {
             knownGoodwill=after;
