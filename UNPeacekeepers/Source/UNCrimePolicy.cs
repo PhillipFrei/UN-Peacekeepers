@@ -15,7 +15,7 @@ namespace UNPeacekeepers
             =>playerSource&&unTarget&&directTarget&&(forced||(!hostile&&!defense));
         public static bool NewUNAttack(int previousOrder,int order,int lastTick,int now)
             =>lastTick<0||now<lastTick||(order>=0?previousOrder!=order:
-                previousOrder<0&&now-lastTick>=UNAttackBurstGap);
+                now-lastTick>=UNAttackBurstGap);
         public static int UNAttackPoints(bool ally,bool peacefulSettlement)=>Math.Max(UNAttackPenalty,Aggression(ally,peacefulSettlement,true));
     }
 }

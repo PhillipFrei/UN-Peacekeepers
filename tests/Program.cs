@@ -243,7 +243,7 @@ class Program
         Check(UNCrimePolicy.NewUNAttack(-1,5,-1,100),"First forced attack");
         Check(!UNCrimePolicy.NewUNAttack(5,5,100,100000),"Same persistent order never double charged");
         Check(UNCrimePolicy.NewUNAttack(5,6,100,101),"New order immediately counted");
-        Check(!UNCrimePolicy.NewUNAttack(5,-1,100,99999),"Unknown late action cannot overwrite explicit order");
+        Check(!UNCrimePolicy.NewUNAttack(5,-1,100,101)&&UNCrimePolicy.NewUNAttack(5,-1,100,280),"Jobless shot needs a quiet gap after explicit order");
         Check(!UNCrimePolicy.NewUNAttack(-1,-1,100,279)&&UNCrimePolicy.NewUNAttack(-1,-1,100,280),"Jobless burst quiet interval");
         Check(UNCrimePolicy.NewUNAttack(-1,6,100,101),"Explicit order after jobless attack");
         Check(!UNMissionPolicy.CoreEligible(0)&&UNMissionPolicy.CoreEligible(1)&&UNMissionPolicy.CoreEligible(2),"Core reward ranks");
