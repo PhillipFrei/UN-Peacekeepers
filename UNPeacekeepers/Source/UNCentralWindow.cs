@@ -18,7 +18,7 @@ namespace UNPeacekeepers
         private Dictionary<Pawn,List<KeyValuePair<string,int>>> inspections=new Dictionary<Pawn,List<KeyValuePair<string,int>>>();
         private bool mixed;
         private static readonly Color Blue=UNTheme.Info,Green=UNTheme.Success,Amber=UNTheme.Warning,Red=UNTheme.Critical,Muted=UNTheme.Muted;
-        public override Vector2 InitialSize=>new Vector2(Mathf.Min(900f,UI.screenWidth-80f),Mathf.Min(800f,UI.screenHeight-120f));
+        public override Vector2 InitialSize=>new Vector2(Mathf.Max(1f,Mathf.Min(900f,UI.screenWidth-80f)),Mathf.Max(1f,Mathf.Min(800f,UI.screenHeight-120f)));
         public UNCentralWindow()
         {
             layer=WindowLayer.GameUI;
@@ -96,12 +96,18 @@ namespace UNPeacekeepers
         }
         private static void Pair(float width,ref float y,string label,string value,Color? color=null)
         {
+            if(width<340f)
+            {
+                Label(width,ref y,label,Muted);
+                Label(width,ref y,value,color??UNTheme.Foreground);
+                return;
+            }
             float right=width*0.34f,left=width-right-24;
             float height=Math.Max(28,Math.Max(UNWidgets.Height(label,left-8),UNWidgets.Height(value,right-8)))+12;
             UNWidgets.Fill(new Rect(0,y+height-1,width,1),UNTheme.SubtleBorder);
             UNWidgets.Label(new Rect(8,y+6,Math.Max(1,left-8),height-12),label);
             UNWidgets.Label(new Rect(width-right-8,y+6,Math.Max(1,right),height-12),value,color,GameFont.Small,TextAnchor.UpperRight);
-            y+=height+4;
+            y+=height+UNTheme.RowExtraGap;
         }
         private void Overview(float width,ref float y)
         {
@@ -115,13 +121,34 @@ namespace UNPeacekeepers
             Label(width,ref y,goodwill.ToString("+0;-0;0")+" · "+status,color,GameFont.Medium);
             if(raidNote!=null)Label(width,ref y,raidNote,Muted);
             Scale(width,ref y,goodwill);
-            y+=20;
+            Section(width,ref y,"UNUI_CentralMissionSummary".Translate());
             var manager=UNMissionManager.Instance;
             var crime=UNCrimeMonitor.Instance;
             Pair(width,ref y,"UNUI_RegularMissions".Translate(),manager==null?"—":manager.ActiveCount+" / "+UNMissionPolicy.MaxActive,Blue);
             Pair(width,ref y,"UNUI_OptionalMissions".Translate(),manager==null?"—":manager.OptionalActiveCount.ToString(),Blue);
             Pair(width,ref y,"UNUI_CrimePoints".Translate(),crime==null?"—":crime.UnconsumedPoints+" / 100",
                 crime==null?Muted:crime.UnconsumedPoints>=100?Red:crime.UnconsumedPoints>0?Amber:Green);
+            Section(width,ref y,"UN_Central_Access".Translate());
+            Permission(width,ref y,"UN_OrdinaryAssignments".Translate(),goodwill>=0,"0");
+            Permission(width,ref y,"UN_AdvancedAssignments".Translate(),goodwill>=50,"+50");
+            Permission(width,ref y,"UN_C_Aid".Translate(),goodwill>=75 && un.PlayerRelationKind==FactionRelationKind.Ally,"+75 · "+"UN_Central_Alliance".Translate());
+            Permission(width,ref y,"UN_Central_Elite".Translate(),goodwill>=80,"+80");
+            Permission(width,ref y,"UN_Central_Manufacturing".Translate(),Authorization.Granted,"+100 · "+"UN_Central_15Days".Translate());
+            if(goodwill==100 && !Authorization.Granted)
+                Label(width,ref y,"UN_DaysLine".Translate(UNQuestDisplay.DaysTime(Authorization.Instance?.ProgressDays??0f)),Amber);
+            if(Authorization.Granted)Label(width,ref y,"UN_Central_Permanent".Translate(),Green);
+            Section(width,ref y,"UN_Central_ActiveMissions".Translate());
+            Label(width,ref y,"UNUI_RadioRequired".Translate(),Blue);
+            var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
+                UNQuestDisplay.Owns(q)&&UNQuestDisplay.CanOpen(q)).ToList();
+            if(active.Count==0)Label(width,ref y,"UN_Central_NoMissions".Translate(),Muted);
+            foreach(var quest in active)
+                ActionButton(width,ref y,quest.name,()=>
+                {
+                    if(!UNQuestDisplay.CanOpen(quest))return;
+                    Close();
+                    UNQuestDisplay.Open(quest);
+                },tooltip:"UNUI_OpenQuestHint".Translate());
             Section(width,ref y,"UN_Central_Action".Translate());
             int count=inspections.Count(p=>p.Value.Any(v=>v.Value<0));
             if(mixed)Pair(width,ref y,"UN_Central_MixedAction".Translate(),"−10",Red);
@@ -146,40 +173,26 @@ namespace UNPeacekeepers
                 Label(width,ref y,UNContact.Instance?.RaidStatus(un)??"—",Red);
                 Label(width,ref y,UNContact.Instance?.RaidStrengthStatus(un)??"—");
             }
-            Section(width,ref y,"UN_Central_Access".Translate());
-            Permission(width,ref y,"UN_OrdinaryAssignments".Translate(),goodwill>=0,"0");
-            Permission(width,ref y,"UN_AdvancedAssignments".Translate(),goodwill>=50,"+50");
-            Permission(width,ref y,"UN_C_Aid".Translate(),goodwill>=75 && un.PlayerRelationKind==FactionRelationKind.Ally,"+75 · "+"UN_Central_Alliance".Translate());
-            Permission(width,ref y,"UN_Central_Elite".Translate(),goodwill>=80,"+80");
-            Permission(width,ref y,"UN_Central_Manufacturing".Translate(),Authorization.Granted,"+100 · "+"UN_Central_15Days".Translate());
-            if(goodwill==100 && !Authorization.Granted)
-                Label(width,ref y,"UN_DaysLine".Translate(UNQuestDisplay.DaysTime(Authorization.Instance?.ProgressDays??0f)),Amber);
-            if(Authorization.Granted)Label(width,ref y,"UN_Central_Permanent".Translate(),Green);
             Section(width,ref y,"UN_Central_Leadership".Translate());
             var ultimatum=UNUltimatum.Instance;
             if(ultimatum!=null)
             {
-                Label(width,ref y,ultimatum.StatusText,ultimatum.HasActive?Amber:Muted);
-                ActionButton(width,ref y,"UN_Central_SelectLeader".Translate(),ultimatum.SelectLeaderMenu);
+                // The live quest contains the full deadline and pickup progress; do not duplicate it here.
+                if(ultimatum.HasActive&&UNUltimatum.Active?.quest is Quest accountability&&UNQuestDisplay.CanOpen(accountability))
+                    ActionButton(width,ref y,accountability.name,()=>{Close();UNQuestDisplay.Open(accountability);},
+                        tooltip:"UNUI_OpenQuestHint".Translate());
+                else Label(width,ref y,ultimatum.StatusText,ultimatum.HasActive?Amber:Muted);
+                ActionButton(width,ref y,"UN_Central_SelectLeader".Translate(),ultimatum.SelectLeaderMenu,
+                    tooltip:"UNUI_LeaderHint".Translate());
             }
-            Section(width,ref y,"UN_Central_ActiveMissions".Translate());
-            Label(width,ref y,"UNUI_RadioRequired".Translate(),Blue);
-            var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
-                UNQuestDisplay.Owns(q)&&UNQuestDisplay.CanOpen(q)).ToList();
-            if(active.Count==0)Label(width,ref y,"UN_Central_NoMissions".Translate(),Muted);
-            foreach(var quest in active)
-                ActionButton(width,ref y,quest.name,()=>
-                {
-                    if(!UNQuestDisplay.CanOpen(quest))return;
-                    Close();
-                    UNQuestDisplay.Open(quest);
-                });
         }
-        private static void ActionButton(float width,ref float y,string label,Action action,bool primary=false)
+        private static void ActionButton(float width,ref float y,string label,Action action,bool primary=false,string tooltip=null)
         {
             float buttonWidth=Math.Min(420,width);
             float height=Math.Max(UNTheme.ButtonHeight,UNWidgets.Height(label,buttonWidth-16)+10);
-            if(UNWidgets.Button(new Rect(0,y,buttonWidth,height),label,primary:primary))action();
+            var button=new Rect(0,y,buttonWidth,height);
+            if(!string.IsNullOrEmpty(tooltip))TooltipHandler.TipRegion(button,tooltip);
+            if(UNWidgets.Button(button,label,primary:primary))action();
             y+=height+UNTheme.RowExtraGap;
         }
         private static string Status(int goodwill)
@@ -193,7 +206,8 @@ namespace UNPeacekeepers
         }
         private static void Scale(float width,ref float y,int goodwill)
         {
-            y+=10;float x=18,w=width-36;
+            if(width<150)return; // numeric status above remains readable at very small widths
+            y+=UNTheme.Gap;float x=18,w=width-36;
             Color[] colors={Red,Amber,Blue,Green};
             for(int i=0;i<4;i++)UNWidgets.Fill(new Rect(x+i*w/4,y,w/4-1,12),colors[i]);
             float position=x+(Mathf.Clamp(goodwill,-100,100)+100)/200f*w;
@@ -201,6 +215,7 @@ namespace UNPeacekeepers
             y+=21;
             for(int i=0;i<5;i++)
             {
+                if(width<250&&i%2!=0)continue;
                 float tickX=Mathf.Clamp(x+i*w/4-25,0,Math.Max(0,width-50));
                 UNWidgets.Label(new Rect(tickX,y,50,22),(i*50-100).ToString("+0;-0;0"),Muted,GameFont.Small,TextAnchor.UpperCenter);
             }
@@ -266,11 +281,14 @@ namespace UNPeacekeepers
         {
             foreach(string key in new[]{"UN029_PrisonRules","UN029_RecoveryRules","UN_Central_ActivityRules","UNCrime_Rules","UN_Central_AccessRules","UN_Central_InterventionRules"})
             {
+                bool first=true;
                 foreach(var line in key.Translate().ToString().Split('\n'))
                 {
                     if(string.IsNullOrWhiteSpace(line)){y+=7;continue;}
-                    if(!line.Contains("|")){Label(width,ref y,line);continue;}
+                    if(!line.Contains("|")){Label(width,ref y,line,first?Blue:UNTheme.Foreground);first=false;continue;}
+                    first=false;
                     var cells=line.Split('|');float x=0;
+                    if(width<340||cells.Length>3){Label(width,ref y,string.Join(" · ",cells));continue;}
                     float[] fractions=cells.Length==3?new[]{0.48f,0.22f,0.30f}:new[]{0.42f,0.58f};
                     float height=0;
                     for(int i=0;i<cells.Length;i++)height=Math.Max(height,UNWidgets.Height(cells[i],width*fractions[i]-16));

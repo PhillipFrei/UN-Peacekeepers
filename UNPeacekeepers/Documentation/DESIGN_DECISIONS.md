@@ -84,3 +84,6 @@ Native Questdetails mit getrennten dynamisch gemessenen Abschnitten, echten Fort
 
 ## AP 6 – Missionsabschluss und Belohnungen
 Dauerhafte beobachtete Gunststände pro Fraktion, getrennte Silberabrechnung und Versand, Kernstatus, individuelle native Abschlussberichte auf Basis des vor Cleanup gespeicherten Fortschritts. Keine nachträgliche Schätzung oder erneute Buchung alter Ergebnisse. Bestehende Belohnungsregeln, Idempotenzschutz und Ressourcen unverändert. Ingame-Abnahme offen.
+
+## AP 7 – UI-Vereinheitlichung
+Vier bestehende Reiter, Gunst und Berechtigungen im Vordergrund, kompakte aktive Questlinks, responsive schmale Tabellen. Native Funkoptionen und Sperrgründe, getrennte Erläuterungen der drei vorhandenen Benachrichtigungseinstellungen, native Tooltips und vorhandene Symbole. Keine Änderung von Einstellungen, Regeln, Gunstschwellen oder Ressourcen. Native Bedienbarkeit geht vor dekorativem Innenabstand. Ingame-Abnahme offen.

@@ -43,9 +43,10 @@ namespace UNPeacekeepers
         {
             var manager=UNMissionManager.Instance;
             var offers=Connected&&manager!=null?manager.Offers.ToList():null;
-            var node=new DiaNode(offers==null?"UNM_NeedPawn".Translate():
-                UNWidgets.AccentText("UNUI_RadioTitle".Translate())+"\n\n"+
-                (offers.Count==0?"UNM_Empty".Translate().ToString():"UNUI_MissionsOffers".Translate(offers.Count).ToString()));
+            var node=UNNativeDialog.Style(new DiaNode(offers==null?"UNM_NeedPawn".Translate():
+                UNQuestDisplay.Section("UNUI_RadioOffersTitle",
+                    (offers.Count==0?"UNM_Empty".Translate().ToString():"UNUI_MissionsOffers".Translate(offers.Count).ToString()))+
+                "\n\n"+"UNUI_RadioOfferHint".Translate()));
             if(offers!=null)
                 foreach(var quest in offers)
                     node.options.Add(new DiaOption(quest.name){linkLateBind=()=>Details(quest)});
@@ -62,7 +63,7 @@ namespace UNPeacekeepers
             var reward=quest.GetFirstPartOfType<UNMissionReward>();
             var objective=quest.GetFirstPartOfType<UNMissionObjective>();
             if(reward==null||objective==null)return Offers();
-            var node=new DiaNode(UNQuestDisplay.MissionText(objective,reward));
+            var node=UNNativeDialog.Style(new DiaNode(UNQuestDisplay.MissionText(objective,reward)));
             float displayedDifficulty=reward.difficulty;
             var accept=new DiaOption("UN_C_Accept".Translate())
             {
@@ -70,7 +71,8 @@ namespace UNPeacekeepers
                 linkLateBind=()=>quest.State==QuestState.NotYetAccepted?Details(quest):Offers()
             };
             var block=manager.AcceptBlock(quest,pawn,false);
-            if(block!=null)accept.Disable(block);
+            if(block!=null)accept.Disable(UNWidgets.ColorText(block,UNTheme.Critical)+"\n\n"+
+                "UNUI_OfferGoodwill".Translate(UNMissionPolicy.Threshold(reward.tier),faction.PlayerGoodwill));
             node.options.Add(accept);
             if(reward.optional)
                 node.options.Add(new DiaOption("UNM_SupplementDecline".Translate())

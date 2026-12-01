@@ -235,17 +235,21 @@ namespace UNPeacekeepers
                 // Retain the native communication dialog and the original greeting.
                 // This is reached through the actual radio negotiation, not the offline dashboard.
                 UNNativeDialog.Style(__result);
-                __result.text=UNWidgets.AccentText("UNUI_RadioTitle".Translate())+"\n"+
-                    "UNUI_RadioStatus".Translate(pawn?.LabelShortCap.ToString()??"—",f.PlayerGoodwill.ToString("+0;-0;0")).ToString()+
-                    "\n\n"+__result.text;
+                string greeting=__result.text;
+                __result.text=UNQuestDisplay.Section("UNUI_RadioTitle",
+                    "UNUI_RadioStatus".Translate(pawn?.LabelShortCap.ToString()??"—",
+                        UNWidgets.ColorText(f.PlayerGoodwill.ToString("+0;-0;0"),f.PlayerGoodwill<0?UNTheme.Warning:UNTheme.Info)))+
+                    "\n\n"+greeting+"\n\n"+UNQuestDisplay.Section("UNUI_RadioServices","UNUI_RadioServicesHint".Translate());
                 // Replace vanilla gift/trader/quest options for this faction only.
                 __result.options.Clear();
                 __result.options.Add(new DiaOption("UN_Central_Title".Translate()){resolveTree=true,action=()=>UNCentralWindow.Open()});
-                var aid=new DiaOption("UN_C_Aid".Translate()){resolveTree=true,action=()=>comp.RequestAid(f,pawn.Map)};
-                string block=comp.AidBlock(f,pawn.Map);
-                if(block!=null)aid.Disable(block+"\n"+"UNUI_RadioGoodwill".Translate(f.PlayerGoodwill.ToString("+0;-0;0")));
-                __result.options.Add(aid);
                 __result.options.Add(UNRadio.OfferOption(pawn,f,__result));
+                var aid=new DiaOption("UN_C_Aid".Translate()){resolveTree=true,action=()=>comp.RequestAid(f,pawn?.Map)};
+                string block=comp.AidBlock(f,pawn?.Map);
+                if(block!=null)aid.Disable(UNWidgets.ColorText(block,UNTheme.Critical)+"\n\n"+
+                    UNQuestDisplay.Section("UNUI_Requirements","UNUI_AidRequirements".Translate())+"\n"+
+                    "UNUI_RadioGoodwill".Translate(f.PlayerGoodwill.ToString("+0;-0;0")));
+                __result.options.Add(aid);
                 // Retain only already accepted 0.2.9 orders; never generate legacy offers.
                 var legacy=UNSupplyOrders.Active;
                 if(legacy!=null)__result.options.Add(UNSupplyOrders.Option(pawn,f,legacy.advanced));

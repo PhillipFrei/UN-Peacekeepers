@@ -72,7 +72,8 @@ namespace UNPeacekeepers
                 // Only reserve a decorative header if measured text and native actions have room.
                 if(!LetterWindows.TryGetValue(__instance,out var letter))
                 {
-                    rect=rect.ContractedBy(UNTheme.Padding);
+                    // Radio and linked native nodes may be longer than the original greeting.
+                    // Keep the full native content bounds rather than reducing scroll/action space.
                     return;
                 }
                 float contentWidth=rect.width-2*UNTheme.Padding;

@@ -139,3 +139,15 @@ for language in ('German','English'):
     for key,expected in {'UNN_RecordedBalance':{0,1,2},'UNN_RecordedUN':{0},'UNN_RecordedSupported':{0,1},'UNN_CoreDispatchStatus':{0},'UNN_ReportSuccessIntro':{0},'UNN_ReportFailureIntro':{0},'UNN_FinalArrest':{0},**{f'UNN_FinalKind{i}':{0} for i in range(1,6)}}.items():
         assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext(key))}==expected,(language,key)
 print('AP6 recorded settlement, outcome reports and translation argument contracts verified statically.')
+
+# AP7 visual hierarchy and native control safety; no gameplay settings changed.
+central=src('UNCentralWindow'); settings=src('UNSettings'); contact=src('UNContact')
+assert central.index('UN_Central_Access".Translate()')<central.index('UN_Central_ActiveMissions".Translate()')<central.index('UN_Central_Action".Translate()')
+assert 'width<340f' in central and 'TooltipHandler.TipRegion' in central and 'UNQuestDisplay.Open(quest)' in central
+assert all(k in settings for k in ('UNUI_SettingsOfferInfo','UNUI_SettingsLetterInfo','UNUI_SettingsProgressInfo','CheckGroupHeight','Widgets.CheckboxLabeled'))
+assert 'UNUI_RadioServices' in contact and 'UNUI_AidRequirements' in contact and 'UNUI_OfferGoodwill' in radio
+assert 'UNNativeDialog.Style(new DiaNode' in radio and 'UNUI_ActionStatus' in src('UNActionIcons')
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_UI.xml').getroot()
+    assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNUI_OfferGoodwill'))}=={0,1}
+print('AP7 dashboard hierarchy, native radio, settings descriptions and contextual tooltips verified statically.')

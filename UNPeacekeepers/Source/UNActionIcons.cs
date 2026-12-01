@@ -95,7 +95,9 @@ namespace UNPeacekeepers
             if(objective==null)return "";
             string hint=objective.kind==0?"UNUI_DeliveryHint".Translate().ToString():"UNUI_CustodyHint".Translate().ToString();
             var status=objective.HandoverHint(map);
-            return status.NullOrEmpty()?hint:hint+"\n\n"+status;
+            string title=objective.kind==0?"UNMS_Deliver".Translate():"UNMS_TakeCustody".Translate();
+            return UNWidgets.AccentText(title)+"\n"+hint+(status.NullOrEmpty()?"":"\n\n"+
+                UNQuestDisplay.Section("UNUI_ActionStatus",status));
         }
     }
 }

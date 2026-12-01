@@ -5,11 +5,11 @@
   <UNUI_CrimePoints>Crime points (ultimatum threshold)</UNUI_CrimePoints>
   <UNUI_Unlocked>Unlocked</UNUI_Unlocked>
   <UNUI_Locked>Locked</UNUI_Locked>
-  <UNUI_SettingsTitle>UN settings</UNUI_SettingsTitle>
+  <UNUI_SettingsTitle>UN Peacekeepers – Settings</UNUI_SettingsTitle>
   <UNUI_SettingsSubtitle>Difficulty, optional assignments and notifications</UNUI_SettingsSubtitle>
   <UNUI_DifficultyGroup>Peacekeeping operations</UNUI_DifficultyGroup>
   <UNUI_RadioTitle>United Nations radio contact</UNUI_RadioTitle>
-  <UNUI_RadioStatus>Negotiator: {0} · Current UN goodwill: {1}</UNUI_RadioStatus>
+  <UNUI_RadioStatus>Negotiator: {0}\nCurrent UN goodwill: {1}</UNUI_RadioStatus>
   <UNUI_MissionsTitle>UN operations overview</UNUI_MissionsTitle>
   <UNUI_MissionsActive>Active operations ({0})</UNUI_MissionsActive>
   <UNUI_MissionsOffers>Available assignments ({0})</UNUI_MissionsOffers>
@@ -33,4 +33,18 @@
   <UNUI_InterventionGroup>Military interventions</UNUI_InterventionGroup>
   <UNUI_RadioGoodwill>Current UN goodwill: {0}</UNUI_RadioGoodwill>
   <UNUI_NewOffers>UN: New assignments are available.</UNUI_NewOffers>
+  <UNUI_CentralMissionSummary>Operations overview</UNUI_CentralMissionSummary>
+  <UNUI_OpenQuestHint>Opens the active operation in the native quest log, including current deadlines, progress and conditions.</UNUI_OpenQuestHint>
+  <UNUI_LeaderHint>Designate a leader for possible surrender. A target already assigned to an active ultimatum or pending arrest cannot be changed.</UNUI_LeaderHint>
+  <UNUI_RadioServices>Diplomatic services</UNUI_RadioServices>
+  <UNUI_RadioServicesHint>Select an available mandate, review military assistance or open UN headquarters.</UNUI_RadioServicesHint>
+  <UNUI_Requirements>Requirements</UNUI_Requirements>
+  <UNUI_AidRequirements>At least +75 UN goodwill and an alliance; suitable home map, active common enemy, available reinforcements and suitable temperature.</UNUI_AidRequirements>
+  <UNUI_RadioOffersTitle>Available operational mandates</UNUI_RadioOffersTitle>
+  <UNUI_RadioOfferHint>Select an assignment to review its conditions, deadline and proposed reward. After acceptance, see the quest log.</UNUI_RadioOfferHint>
+  <UNUI_OfferGoodwill>Required UN goodwill: {0}\nCurrent UN goodwill: {1}</UNUI_OfferGoodwill>
+  <UNUI_SettingsOfferInfo>Controls whether new optional assignments are generated after successful main assignments. Existing offers remain.</UNUI_SettingsOfferInfo>
+  <UNUI_SettingsLetterInfo>Controls only choice letters for new optional offers. Open offers remain available through radio contact and the quest log.</UNUI_SettingsLetterInfo>
+  <UNUI_SettingsProgressInfo>Controls minor progress messages. Critical decisions, sanctions and completion letters remain enabled.</UNUI_SettingsProgressInfo>
+  <UNUI_ActionStatus>Current assignment status</UNUI_ActionStatus>
 </LanguageData>

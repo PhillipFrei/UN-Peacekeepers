@@ -69,12 +69,16 @@ namespace UNPeacekeepers
                 28+3*UNTheme.RowExtraGap+UNTheme.SectionGap;
 
         private static float CheckHeight(string label,float width)=>Math.Max(30,UNWidgets.Height(label,width-32));
+        private static float CheckGroupHeight(string label,string explanation,float width)
+            =>CheckHeight(label,width)+UNTheme.RowExtraGap+UNWidgets.Height(explanation,width)+UNTheme.RowExtraGap+UNTheme.ParagraphGap;
 
-        private static void Check(float width,ref float y,string label,ref bool value)
+        private static void Check(float width,ref float y,string label,string explanation,ref bool value)
         {
             float height=CheckHeight(label,width);
             Widgets.CheckboxLabeled(new Rect(0,y,width,height),label,ref value);
             y+=height+UNTheme.RowExtraGap;
+            Label(width,ref y,explanation,UNTheme.Muted);
+            y+=UNTheme.ParagraphGap;
         }
 
         public void Draw(Rect rect,UNSettings settings)
@@ -96,12 +100,14 @@ namespace UNPeacekeepers
                 string notices="UNN_SettingsTitle".Translate();
                 string offers="UNN_SettingsOffers".Translate(),letters="UNN_SettingsLetters".Translate(),progress="UNN_SettingsProgress".Translate();
                 string note="UNN_SettingsNoticeInfo".Translate();
+                string offerInfo="UNUI_SettingsOfferInfo".Translate(),letterInfo="UNUI_SettingsLetterInfo".Translate(),
+                    progressInfo="UNUI_SettingsProgressInfo".Translate();
                 string reset="UN_Settings_Reset".Translate();
                 float resetHeight=Math.Max(UNTheme.ButtonHeight,UNWidgets.Height(reset,width-12)+10);
                 float total=SliderHeight(width,missions,"UNM_Difficulty".Translate((UNMod.MissionDifficulty*100f).ToString("0")),difficultyInfo)+
                     SliderHeight(width,intervention,"UN_Settings_Strength".Translate((UNMod.Strength*100f).ToString("0")),attackInfo)+
-                    UNWidgets.Height(notices,width)+CheckHeight(offers,width)+CheckHeight(letters,width)+
-                    CheckHeight(progress,width)+UNWidgets.Height(note,width)+5*UNTheme.RowExtraGap+UNTheme.ParagraphGap+resetHeight;
+                    UNWidgets.Height(notices,width)+CheckGroupHeight(offers,offerInfo,width)+CheckGroupHeight(letters,letterInfo,width)+
+                    CheckGroupHeight(progress,progressInfo,width)+UNWidgets.Height(note,width)+2*UNTheme.RowExtraGap+UNTheme.ParagraphGap+resetHeight;
                 Widgets.BeginScrollView(viewport,ref scroll,new Rect(0,0,width,Math.Max(total,viewport.height)));
                 try
                 {
@@ -109,9 +115,9 @@ namespace UNPeacekeepers
                     settings.missionDifficulty=Slider(width,ref y,missions,"UNM_Difficulty",difficultyInfo,UNMod.MissionDifficulty);
                     settings.raidStrength=Slider(width,ref y,intervention,"UN_Settings_Strength",attackInfo,UNMod.Strength);
                     Label(width,ref y,notices,UNTheme.Info);
-                    Check(width,ref y,offers,ref settings.supplementalOffers);
-                    Check(width,ref y,letters,ref settings.supplementalLetters);
-                    Check(width,ref y,progress,ref settings.progressNotices);
+                    Check(width,ref y,offers,offerInfo,ref settings.supplementalOffers);
+                    Check(width,ref y,letters,letterInfo,ref settings.supplementalLetters);
+                    Check(width,ref y,progress,progressInfo,ref settings.progressNotices);
                     Label(width,ref y,note,UNTheme.Muted);
                     y+=UNTheme.ParagraphGap;
                     if(UNWidgets.Button(new Rect(0,y,width,resetHeight),reset))

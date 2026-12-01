@@ -128,3 +128,6 @@ Measured UN-only quest sections, evidence-based progress bars, individual medica
 
 ### AP 6 – Mission outcomes and rewards
 Native completion reports include individual final progress and persisted goodwill observations, silver settlement and dispatch status, and bonus core roll results. The quest log remains authoritative for live payment status. Missing historical values remain unknown; no repeat reward, no changed reward or mission rules. In-game verification remains open.
+
+### AP 7 – Unified UI
+Dashboard prioritizes goodwill, permissions and active quest links; narrow tables stack values. Native radio dialogue groups services and shows requirements and actual blocked reasons. Existing settings have individual explanations; no new settings. Native tooltips and existing icons remain. In-game layout and interaction checks remain open for AP8.

@@ -5,11 +5,11 @@
   <UNUI_CrimePoints>Verbrechenspunkte (Ultimatumsschwelle)</UNUI_CrimePoints>
   <UNUI_Unlocked>Freigeschaltet</UNUI_Unlocked>
   <UNUI_Locked>Gesperrt</UNUI_Locked>
-  <UNUI_SettingsTitle>UN-Einstellungen</UNUI_SettingsTitle>
+  <UNUI_SettingsTitle>UN Peacekeepers – Einstellungen</UNUI_SettingsTitle>
   <UNUI_SettingsSubtitle>Schwierigkeit, Zusatzaufträge und Benachrichtigungen</UNUI_SettingsSubtitle>
   <UNUI_DifficultyGroup>Friedenssicherungseinsätze</UNUI_DifficultyGroup>
   <UNUI_RadioTitle>Funkkontakt mit den Vereinten Nationen</UNUI_RadioTitle>
-  <UNUI_RadioStatus>Gesprächsführung: {0} · Aktuelle UN-Gunst: {1}</UNUI_RadioStatus>
+  <UNUI_RadioStatus>Gesprächsführung: {0}\nAktuelle UN-Gunst: {1}</UNUI_RadioStatus>
   <UNUI_MissionsTitle>UN-Einsatzübersicht</UNUI_MissionsTitle>
   <UNUI_MissionsActive>Laufende Einsätze ({0})</UNUI_MissionsActive>
   <UNUI_MissionsOffers>Verfügbare Aufträge ({0})</UNUI_MissionsOffers>
@@ -33,4 +33,18 @@
   <UNUI_InterventionGroup>Militärische Interventionen</UNUI_InterventionGroup>
   <UNUI_RadioGoodwill>Aktuelle UN-Gunst: {0}</UNUI_RadioGoodwill>
   <UNUI_NewOffers>UN: Neue Missionsangebote verfügbar.</UNUI_NewOffers>
+  <UNUI_CentralMissionSummary>Einsatzübersicht</UNUI_CentralMissionSummary>
+  <UNUI_OpenQuestHint>Öffnet den laufenden Einsatz direkt im nativen Questbuch. Dort stehen aktuelle Fristen, Fortschritt und Bedingungen.</UNUI_OpenQuestHint>
+  <UNUI_LeaderHint>Anführer für eine mögliche Auslieferung benennen. Eine bereits festgelegte Zielperson eines laufenden Ultimatums oder Festnahmeauftrags kann nicht geändert werden.</UNUI_LeaderHint>
+  <UNUI_RadioServices>Diplomatische Dienste</UNUI_RadioServices>
+  <UNUI_RadioServicesHint>Wähle ein verfügbares Mandat, prüfe die militärischen Unterstützungsmöglichkeiten oder öffne die UN-Zentrale.</UNUI_RadioServicesHint>
+  <UNUI_Requirements>Voraussetzungen</UNUI_Requirements>
+  <UNUI_AidRequirements>Mindestens +75 UN-Gunst und ein Bündnis; geeignete Heimatkarte, aktiver gemeinsamer Gegner, verfügbare Verstärkung und geeignete Temperatur.</UNUI_AidRequirements>
+  <UNUI_RadioOffersTitle>Verfügbare Einsatzmandate</UNUI_RadioOffersTitle>
+  <UNUI_RadioOfferHint>Wähle einen Auftrag, um Bedingungen, Frist und vorgesehene Belohnung zu prüfen. Nach Annahme findest du den Einsatz im Questbuch.</UNUI_RadioOfferHint>
+  <UNUI_OfferGoodwill>Erforderliche UN-Gunst: {0}\nAktuelle UN-Gunst: {1}</UNUI_OfferGoodwill>
+  <UNUI_SettingsOfferInfo>Steuert, ob nach erfolgreichen Hauptaufträgen neue freiwillige Zusatzaufträge erzeugt werden. Bereits bestehende Angebote bleiben erhalten.</UNUI_SettingsOfferInfo>
+  <UNUI_SettingsLetterInfo>Steuert nur die Entscheidungsbriefe für neue Zusatzangebote. Offene Angebote bleiben beim Funkkontakt und im Questbuch verfügbar.</UNUI_SettingsLetterInfo>
+  <UNUI_SettingsProgressInfo>Steuert unwichtige Fortschrittsmeldungen. Kritische Entscheidungen, Sanktionen und Abschlussbriefe bleiben aktiv.</UNUI_SettingsProgressInfo>
+  <UNUI_ActionStatus>Aktueller Auftragsstatus</UNUI_ActionStatus>
 </LanguageData>
