@@ -67,11 +67,11 @@ for name in defs:
         assert expected!=prior and current(name)==expected,name
     elif name=='UNPeacekeepers/Defs/WorldObjectDefs/UN_MissionSites.xml':
         prior=old(name)
-        expected=prior.replace(b'    <worldObjectClass>UNPeacekeepers.UNMissionSite</worldObjectClass>',b'    <worldObjectClass>UNPeacekeepers.UNMissionSite</worldObjectClass>\n    <texture>UN/MissionMarker</texture>\n    <expandingIcon>true</expandingIcon>\n    <expandingIconTexture>UN/MissionMarker</expandingIconTexture>')
+        expected=prior.replace(b'    <worldObjectClass>UNPeacekeepers.UNMissionSite</worldObjectClass>',b'    <worldObjectClass>UNPeacekeepers.UNMissionSite</worldObjectClass>\n    <texture>UN/MissionMarker</texture>\n    <expandingIcon>true</expandingIcon>\n    <expandingIconTexture>UN/MissionMarker</expandingIconTexture>\n    <mapGenerator MayRequire="EvilEyeGuy.CustomBaseFramework">CBF_Base_Faction</mapGenerator>')
         assert expected!=prior and current(name)==expected,name
     elif name=='UNPeacekeepers/Defs/SitePartDefs/UN_MissionCamp.xml':
         prior=old(name)
-        expected=prior.replace(b'World/WorldObjects/Sites/ItemStash',b'UN/MissionMarker').replace(b'World/WorldObjects/Expanding/Sites/ItemStash',b'UN/MissionMarker')
+        expected=prior.replace(b'World/WorldObjects/Sites/ItemStash',b'UN/MissionMarker').replace(b'World/WorldObjects/Expanding/Sites/ItemStash',b'UN/MissionMarker').replace(b'    <gravShipsCanLandOn>true</gravShipsCanLandOn>',b'    <gravShipsCanLandOn>true</gravShipsCanLandOn>\n    <modExtensions MayRequire="EvilEyeGuy.CustomBaseFramework">\n      <li Class="CustomBaseFramework.CBFSiteExtension">\n        <plan>CBF_Plan_City</plan>\n        <ruin>UN_CBF_UrbanRuin</ruin>\n      </li>\n    </modExtensions>')
         assert expected!=prior and current(name)==expected,name
     else:assert current(name)==old(name),name
 launcher_prior=subprocess.check_output(['git','show','152bddd7223edd12c853de253f3831a523c67f58:'+launcher],cwd=root)

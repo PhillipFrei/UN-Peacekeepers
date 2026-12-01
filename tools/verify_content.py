@@ -275,3 +275,22 @@ assert 'count=Math.Min(count,RemainingEnemySlots(map))' in sites and 'i<count&&R
 assert '.Take(maxCount).ToList()' in sites and 'maxCount<=0' in sites
 assert 'enemyBudget*0.1f,center+new IntVec3(-12,0,0)' in sites and 'enemyBudget*0.25f,center' in sites
 print('AP17 actual hostile spawn cap, leader, existing occupants and military fallback verified statically.')
+
+# AP18 optional CBF XML and independent non-destructive fallback.
+urban=src('UNUrban')
+cbf='EvilEyeGuy.CustomBaseFramework'
+assert world.find('mapGenerator').attrib['MayRequire']==cbf and world.findtext('mapGenerator')=='CBF_Base_Faction'
+ext=part.find('modExtensions')
+assert ext.attrib['MayRequire']==cbf and ext.find('li').attrib['Class']=='CustomBaseFramework.CBFSiteExtension'
+assert ext.findtext('li/plan')=='CBF_Plan_City' and ext.findtext('li/ruin')=='UN_CBF_UrbanRuin'
+ruin=ET.parse(mod/'Defs/SitePartDefs/UN_CBF_Optional.xml').getroot()[0]
+assert ruin.attrib['MayRequire']==cbf and ruin.findtext('occupation')=='None'
+assert cbf.lower() not in (mod/'About/About.xml').read_text().lower()
+assert 'map.Parent is UNMissionSite' in urban and '!map.IsPlayerHome' in urban
+assert 'UNUrban.Prepare(map)' in sites and 'UNUrban.TryHospital(map,center' in sites
+assert 'FreePlot(map,area)' in urban and 'ReachableFromEdge(map,area.CenterCell)' in urban
+assert 'UrbanScore(center,buildings)>=12' in urban and 'ThingCategory.Plant).ToList()' in urban
+assert 'void CreateHospital(' not in sites and 'ThingCategory.Building||t.def.category==ThingCategory.Plant' not in sites
+assert 'CellRect.CenteredOn(c,15,10)' in urban and 'Math.Min(12,beds)' in urban
+assert 'CustomBaseFramework.' not in urban
+print('AP18 optional framework definitions, independent urban fallback and non-destructive hospital verified statically.')

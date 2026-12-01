@@ -11,5 +11,11 @@
     <arrivedLetter>Consult the UN assignment. The handover point provides delivery, treatment and evacuation actions.</arrivedLetter>
     <arrivedLetterDef>NeutralEvent</arrivedLetterDef>
     <gravShipsCanLandOn>true</gravShipsCanLandOn>
+    <modExtensions MayRequire="EvilEyeGuy.CustomBaseFramework">
+      <li Class="CustomBaseFramework.CBFSiteExtension">
+        <plan>CBF_Plan_City</plan>
+        <ruin>UN_CBF_UrbanRuin</ruin>
+      </li>
+    </modExtensions>
   </SitePartDef>
 </Defs>

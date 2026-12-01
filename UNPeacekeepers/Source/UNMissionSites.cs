@@ -1353,7 +1353,8 @@ namespace UNPeacekeepers
             Rand.PushState(seed);
             try
             {
-                IntVec3 center=CellFinder.RandomClosewalkCellNear(map.Center,map,12);
+                IntVec3 center=UNUrban.Prepare(map);
+                if(!center.IsValid){Finish(false,UNMissionFailure.Technical);return;}
                 var board=ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("UN_MissionHandover"));board.SetFaction(Faction.OfPlayer);GenSpawn.Spawn(board,center,map);protectedThings.Add(board);ownedStructures.Add(board);
                 if(kind==0)return;
                 // The arrest target is itself a hostile pawn. Never exceed the cap
@@ -1382,7 +1383,7 @@ namespace UNPeacekeepers
                     {
                         foreach(var p in targets){p.SetFaction(Faction.OfPlayer);}
                         // Optional convenience ward; never evaluated as a quest requirement.
-                        CreateHospital(map,center,tier==0?6:12);
+                        UNUrban.TryHospital(map,center,tier==0?6:12,ownedStructures);
                     }
                     else LordMaker.MakeNewLord(supportedFaction,new LordJob_DefendPoint(center,6f,10f,true),map,targets);
                 }
@@ -1498,24 +1499,6 @@ namespace UNPeacekeepers
             var pawns=PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=faction,tile=map.Tile,points=points,generateFightersOnly=true,dontUseSingleUseRocketLaunchers=true},false).Take(maxCount).ToList();
             foreach(var pawn in pawns)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(center.InBounds(map)?center:map.Center,map,10),map);
             return pawns;
-        }
-        void CreateHospital(Map map,IntVec3 center,int beds)
-        {
-            // New temporary map only. Functional basic shelter; modded medical beds can substitute.
-            var area=CellRect.CenteredOn(center+new IntVec3(0,0,10),8,6).ClipInsideMap(map);
-            foreach(var c in area)
-            {
-                foreach(var t in c.GetThingList(map).Where(t=>t.def.category==ThingCategory.Building||t.def.category==ThingCategory.Plant).ToList())t.Destroy(DestroyMode.Vanish);
-                map.terrainGrid.SetTerrain(c,TerrainDefOf.Concrete);map.roofGrid.SetRoof(c,RoofDefOf.RoofConstructed);
-                if(c.x==area.minX||c.x==area.maxX||c.z==area.minZ||c.z==area.maxZ)
-                {
-                    var wall=ThingMaker.MakeThing(c==new IntVec3(area.CenterCell.x,0,area.minZ)?ThingDefOf.Door:ThingDefOf.Wall,ThingDefOf.WoodLog);wall.SetFaction(Faction.OfPlayer);GenSpawn.Spawn(wall,c,map);ownedStructures.Add(wall);
-                }
-            }
-            for(int i=0;i<beds;i++)
-            {
-                var bed=(Building_Bed)ThingMaker.MakeThing(ThingDefOf.Bed,ThingDefOf.WoodLog);bed.SetFaction(Faction.OfPlayer);bed.Medical=true;GenSpawn.Spawn(bed,new IntVec3(area.minX+2+(i%6)*2,0,area.minZ+2+(i/6)*4),map);ownedStructures.Add(bed);
-            }
         }
     }
     public sealed class CompProperties_UNHandover:CompProperties{public CompProperties_UNHandover(){compClass=typeof(CompUNHandover);}}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- All external types are omitted when CBF is not active. No mandatory dependency. -->
+  <CustomBaseFramework.RuinDef MayRequire="EvilEyeGuy.CustomBaseFramework">
+    <defName>UN_CBF_UrbanRuin</defName>
+    <label>UN urban operation</label>
+    <occupation>None</occupation>
+    <wallDemolition>0.04</wallDemolition>
+    <buildingDamage>0.05~0.18</buildingDamage>
+    <roofCollapse>0.04</roofCollapse>
+    <rubble>0.10</rubble>
+    <lootFactor>0.35</lootFactor>
+    <fires>0</fires>
+    <prisoners>0</prisoners>
+  </CustomBaseFramework.RuinDef>
+</Defs>
