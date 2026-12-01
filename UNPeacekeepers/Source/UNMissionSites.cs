@@ -264,6 +264,13 @@ namespace UNPeacekeepers
             foreach(var o in UNMissionSites.Active.Where(o=>o.destination==this).ToList())
             {
                 var current=o;
+                if(UNQuestDisplay.CanOpen(current.quest))
+                    yield return new Command_Action{
+                        defaultLabel="UNUI_WorldQuest".Translate(),
+                        defaultDesc="UNUI_OpenQuestHint".Translate(),
+                        icon=ContentFinder<Texture2D>.Get("UN/MissionMarker",false)??UNActionIcons.Radio,
+                        action=()=>{if(current.quest.State==QuestState.Ongoing&&UNQuestDisplay.CanOpen(current.quest))UNQuestDisplay.Open(current.quest);}
+                    };
                 if(HasMap && (o.kind==0||o.kind==2||o.kind==3))yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current,Map),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(Map)};
             }
             if(!Reserved)

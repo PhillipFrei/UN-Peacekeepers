@@ -3,6 +3,9 @@
   <WorldObjectDef ParentName="Site">
     <defName>UN_MissionSite</defName><label>UN operation site</label>
     <worldObjectClass>UNPeacekeepers.UNMissionSite</worldObjectClass>
+    <texture>UN/MissionMarker</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>UN/MissionMarker</expandingIconTexture>
     <description>A temporary humanitarian operation. Review the assignment before travelling. Player belongings are never removed automatically.</description>
   </WorldObjectDef>
 </Defs>

@@ -165,7 +165,7 @@ print('AP8 defensive fallbacks and release acceptance documentation verified sta
 approved=json.loads((mod/'Documentation/APPROVED_ASSETS_SHA256.json').read_text())
 ci_assets=json.loads((root/'tools/assets-sha256.json').read_text())
 emblem='Textures/UN/Emblem.png'
-assert len(approved)==len(ci_assets)==27 and set(approved)==set(ci_assets)
+assert len(approved)==len(ci_assets)==28 and set(approved)==set(ci_assets)
 assert approved[emblem]==ci_assets[emblem]=='8d49c9b03e8cbe9890201f93a19da05445664fd5ffd3928138fa2692930f8ea1'
 assert approved['Textures/UN/Icon.png']==ci_assets['Textures/UN/Icon.png']=='00583400bfa220b4d239e6d9a018aa17e6555a16bf1e3e8e712115417ae35013'
 assert len([n for n in approved if approved[n]!=ci_assets[n]])==20
@@ -242,3 +242,17 @@ assert 'Defense(victim)||priorLocalDefense' in crime
 assert crime.index('bool priorLocalDefense=intendedTarget')<crime.index('UNDefense.Observe(threatened,launcher)')
 assert 'priorLocalDefense:priorLocalDefense' in crime
 print('AP14 cross-package local defence accounting and persisted job ownership checked statically.')
+
+# AP15: both SitePartDef and WorldObjectDef specify the custom mission marker.
+marker='Textures/UN/MissionMarker.png'
+assert approved[marker]==ci_assets[marker]=='1176b5718c32d4d3e7eff17911832b47c3008f2ae0d346513ac7e78649b71e17'
+world=ET.parse(mod/'Defs/WorldObjectDefs/UN_MissionSites.xml').getroot().find('WorldObjectDef')
+part=ET.parse(mod/'Defs/SitePartDefs/UN_MissionCamp.xml').getroot().find('SitePartDef')
+assert world.findtext('defName')=='UN_MissionSite' and world.findtext('worldObjectClass')=='UNPeacekeepers.UNMissionSite'
+assert world.findtext('texture')==world.findtext('expandingIconTexture')=='UN/MissionMarker'
+assert world.findtext('expandingIcon')=='true'
+assert part.findtext('siteTexture')==part.findtext('expandingIconTexture')=='UN/MissionMarker'
+assert 'defaultLabel="UNUI_WorldQuest".Translate()' in sites
+assert 'current.quest.State==QuestState.Ongoing&&UNQuestDisplay.CanOpen(current.quest)' in sites
+assert 'UNQuestDisplay.Open(current.quest)' in sites
+print('AP15 world and site-part graphics, approved asset and scoped quest action verified statically.')

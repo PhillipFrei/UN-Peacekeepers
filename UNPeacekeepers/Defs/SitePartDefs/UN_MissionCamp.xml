@@ -3,8 +3,8 @@
   <SitePartDef>
     <defName>UN_MissionCamp</defName><label>UN operation</label>
     <description>A temporary UN operation site with a marked handover point.</description>
-    <siteTexture>World/WorldObjects/Sites/ItemStash</siteTexture>
-    <expandingIconTexture>World/WorldObjects/Expanding/Sites/ItemStash</expandingIconTexture>
+    <siteTexture>UN/MissionMarker</siteTexture>
+    <expandingIconTexture>UN/MissionMarker</expandingIconTexture>
     <considerEnteringAsAttack>false</considerEnteringAsAttack>
     <wantsThreatPoints>false</wantsThreatPoints><selectionWeight>0</selectionWeight>
     <forceExitAndRemoveMapCountdownDurationDays>-1</forceExitAndRemoveMapCountdownDurationDays>
