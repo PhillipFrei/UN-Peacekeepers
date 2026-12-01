@@ -34,3 +34,5 @@ Die ausgelieferte [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) enthält den vo
 AP9 genehmigt genau ein zusätzliches Asset (Emblem, 27 insgesamt); die ursprünglichen 26 Hashes und das 20-PNG-Overlay gelten unverändert. Der Finalizer akzeptiert AP8 als Overlay-Quelle und verifiziert das neue Emblem aus der CI-Basis. Keine anderen Grafiken ändern.
 
 AP15 genehmigt genau ein neues Weltkartenasset (28 insgesamt). Die vorherigen 27 Hashes, Preview und 20-PNG-Overlay bleiben exakt erhalten; Finalizer akzeptiert AP14 als Referenz. Kein neuer Weltgegenstand auf fremden Siedlungstiles.
+
+AP16 genehmigt genau einen zusätzlichen Dateipfad (About/ModIcon.png, byteidentisch mit AP9-Emblem; 29 insgesamt). Bisherige 28 Hashes, Preview und 20-PNG-Overlay unverändert. AP15 ist eine gültige Overlay-Quelle.

@@ -165,7 +165,7 @@ print('AP8 defensive fallbacks and release acceptance documentation verified sta
 approved=json.loads((mod/'Documentation/APPROVED_ASSETS_SHA256.json').read_text())
 ci_assets=json.loads((root/'tools/assets-sha256.json').read_text())
 emblem='Textures/UN/Emblem.png'
-assert len(approved)==len(ci_assets)==28 and set(approved)==set(ci_assets)
+assert len(approved)==len(ci_assets)==29 and set(approved)==set(ci_assets)
 assert approved[emblem]==ci_assets[emblem]=='8d49c9b03e8cbe9890201f93a19da05445664fd5ffd3928138fa2692930f8ea1'
 assert approved['Textures/UN/Icon.png']==ci_assets['Textures/UN/Icon.png']=='00583400bfa220b4d239e6d9a018aa17e6555a16bf1e3e8e712115417ae35013'
 assert len([n for n in approved if approved[n]!=ci_assets[n]])==20
@@ -256,3 +256,10 @@ assert 'defaultLabel="UNUI_WorldQuest".Translate()' in sites
 assert 'current.quest.State==QuestState.Ongoing&&UNQuestDisplay.CanOpen(current.quest)' in sites
 assert 'UNQuestDisplay.Open(current.quest)' in sites
 print('AP15 world and site-part graphics, approved asset and scoped quest action verified statically.')
+
+# AP16: native metadata loads About/ModIcon.png; reuse the exact approved AP9 graphic.
+mod_icon='About/ModIcon.png'
+assert approved[mod_icon]==ci_assets[mod_icon]==approved['Textures/UN/Emblem.png']
+assert (mod/mod_icon).read_bytes()==(mod/'Textures/UN/Emblem.png').read_bytes()
+assert not ET.parse(mod/'About/About.xml').findtext('modIconPath')
+print('AP16 native settings-list icon verified; no runtime patch needed.')

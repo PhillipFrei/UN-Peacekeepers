@@ -1,0 +1,8 @@
+# AP16 – Mod-Einstellungssymbol
+Natives RimWorld-Modsymbol `About/ModIcon.png` (128 × 128, transparenter Hintergrund, weißer Globus mit Olivenkranz). Byteidentische Kopie des in AP9 genehmigten `Textures/UN/Emblem.png`, SHA-256 `8d49c9b03e8cbe9890201f93a19da05445664fd5ffd3928138fa2692930f8ea1`. Kein neues grafisches Motiv und keine externe Vorlage; siehe EMBLEM_AP9.md. Nicht das offizielle UN-Siegel.
+
+API-Nachweis anhand der vom Nutzer bereitgestellten RimWorld-Referenz Assembly-CSharp.dll (SHA-256 6d06b881d59cb54d05b674e8631fa2e8b1629dc8b8dd294a5bcc928f1e5d2148): RimWorld.Dialog_Options.DoModOptions ruft ModContentPack.ModMetaData.Icon auf und zeichnet die Textur. Verse.ModMetaData.get_Icon prüft zunächst modIconPath, danach ModIconImagePath; get_ModIconImagePath kombiniert das Mod-Wurzelverzeichnis mit About/ModIcon.png. Bei fehlender Datei wird der generische ModIcon geladen. About/About.xml enthält keinen modIconPath. Der neue Dateipfad genügt; keine Harmony-Patches, keine C#- oder XML-Änderungen.
+
+29 geschützte Dateipfade (28 bisherige + neue byteidentische Kopie); 20 Originalgrafiken weiterhin über Finalizer wiederherstellen. Preview.png, Fraktionszeichen und AP15-Missionszeichen unverändert. Kein Eingriff in Spielmechanik, Einstellungen oder Spielstände.
+
+Ingame: RimWorld vollständig neu starten (Icon wird im Metadatenobjekt zwischengespeichert). Optionen → Mod-Einstellungen: UN Peacekeepers links mit Kranz statt Puzzle; anklicken und Schieberegler/Checkboxen prüfen. Andere Mods und Workshop-Titelbild unverändert. Tatsächliche Ingame-Darstellung noch nicht geprüft. AP17–19 separat; AP18 ausdrücklich Custom Base Framework.

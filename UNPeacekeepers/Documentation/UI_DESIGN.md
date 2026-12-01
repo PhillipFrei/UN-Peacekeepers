@@ -30,3 +30,6 @@ Nur der ausgewählte Reiter erzeugt ein lokales, read-only Darstellungsmodell. �
 
 ## AP15 – Missionssymbol
 Drei gelbe Comic-Ausrufezeichen mit dunkler Kontur und transparentem Hintergrund für temporäre UN-Einsatzorte. WorldObjectDef und SitePartDef verwenden dieselbe Grafik. Bei aktiven Orten native Aktion zum zugehörigen Questbuch-Eintrag, keine neue Annahmemöglichkeit. Bestehende fremde Siedlungen als Lieferziel behalten ihr Siedlungssymbol. Keine Veränderung der Missionsmechanik, sicheren Entfernung oder bestehenden Ressourcen; 28 genehmigte Assets. Ingame-Zoom, Auswahl und Abschluss offen. Siehe MISSION_MARKER_AP15.md. AP16–19 separat; AP18 berücksichtigt ausdrücklich Custom Base Framework.
+
+## AP16 – Mod-Einstellungssymbol
+Native Datei About/ModIcon.png, byteidentisch mit AP9-Emblem (128×128, weißer Globus/Olivenkranz, transparent). Referenz-DLL bestätigt Dialog_Options.DoModOptions → ModMetaData.Icon → About/ModIcon.png. Kein zusätzlicher Patch, keine Änderung an Einstellungen, About.xml, Preview oder Spielmechanik. 29 geschützte Dateipfade. Ingame nach vollständigem Neustart Mod-Einstellungsliste und native Auswahl prüfen. Siehe MOD_ICON_AP16.md. AP17–19 separat.
