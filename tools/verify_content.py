@@ -80,7 +80,7 @@ assert 'pending.Count>0||crimeEntries.Count>0' in notice
 assert 'g.Sum(e=>e.raw)' in notice and 'g.Sum(e=>e.delta)' in notice
 assert 'crimeEntries.Clear()' in notice and 'SignedChange' in notice
 assert 'UNN_PrisonPersonLine' in src('PrisonMonitor') and 'UNN_PrisonMixedLine' in src('PrisonMonitor')
-assert 'string original=letter.Text.RawText' in convention and 'UNNotice.SignedChange(after-before)' in convention
+assert 'string original=letter.Text.RawText' in convention and 'UNNotice.SignedChange(after.Value-before)' in convention
 contracts={'UNN_CrimeBody':set(range(6)),'UNN_CrimeGroup':set(range(4)),'UNN_PrisonPersonLine':set(range(4)),
  'UNN_PrisonAssessmentBody':set(range(5)),'UNN_PrisonMixedLine':set(range(3)),
  'UNN_InactivityBody':set(range(3)),'UNN_RecoveryBody':set(range(3)),'UNN_AccessBody':set(range(4)),
