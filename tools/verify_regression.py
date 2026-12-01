@@ -103,7 +103,7 @@ print(f'Regression verified: unchanged cleanup, {len(defs)} original definition 
 # Native military generation/scaling remains; the new floor supplements actual pawns.
 s=current(site).decode()
 for line in [
-    'var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0));enemies.AddRange(attackers);',
+    'var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0),RemainingEnemySlots(map));enemies.AddRange(attackers);',
     'if(generated||finished||quest.State!=QuestState.Ongoing)return;generated=true;',
     'UNMissionPolicy.MilitaryDeficit(kind,enemies.Count(p=>p!=null&&!p.Dead&&p.Spawned&&p.Map==map))',
     'public override bool QuestPartReserves(Faction faction)=>faction!=null&&faction==enemyFaction;',

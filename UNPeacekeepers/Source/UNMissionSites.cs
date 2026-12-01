@@ -1356,6 +1356,10 @@ namespace UNPeacekeepers
                 IntVec3 center=CellFinder.RandomClosewalkCellNear(map.Center,map,12);
                 var board=ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("UN_MissionHandover"));board.SetFaction(Faction.OfPlayer);GenSpawn.Spawn(board,center,map);protectedThings.Add(board);ownedStructures.Add(board);
                 if(kind==0)return;
+                // The arrest target is itself a hostile pawn. Never exceed the cap
+                // to insert it on an already full map supplied by another generator.
+                if(kind==6&&RemainingEnemySlots(map)==0)
+                {Finish(false,UNMissionFailure.Technical);return;}
                 if(kind!=6)
                 {
                     for(int i=0;i<patientCount;i++)
@@ -1395,13 +1399,14 @@ namespace UNPeacekeepers
                 else if(enemyFaction!=null)
                 {
                     float existing=enemies.Where(p=>p!=null).Sum(p=>p.kindDef.combatPower);
-                    var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0));enemies.AddRange(attackers);
+                    var attackers=Group(map,enemyFaction,Math.Max(0,enemyBudget-existing),center+new IntVec3(30,0,0),RemainingEnemySlots(map));enemies.AddRange(attackers);
                     // Count actual spawned pawns, including the reserved leader. Only
                     // fill the deficit on initial generation, never on load/revisit.
                     int missing=UNMissionPolicy.MilitaryDeficit(kind,enemies.Count(p=>p!=null&&!p.Dead&&p.Spawned&&p.Map==map));
                     SpawnFighters(map,center+new IntVec3(30,0,0),missing,enemyBudget);
                     var assaultTargets=targets.Where(p=>!enemies.Contains(p)).Cast<Thing>().Concat(protectedThings).ToList();
-                    LordMaker.MakeNewLord(enemyFaction,kind==3||kind==6?(LordJob)new LordJob_DefendPoint(center,15f,45f):(LordJob)new LordJob_AssaultThings(enemyFaction,assaultTargets),map,enemies);
+                    if(enemies.Count>0)
+                        LordMaker.MakeNewLord(enemyFaction,kind==3||kind==6?(LordJob)new LordJob_DefendPoint(center,15f,45f):(LordJob)new LordJob_AssaultThings(enemyFaction,assaultTargets),map,enemies);
                     var un=Authorization.GetUN();
                     if(un!=null){var force=Group(map,un,enemyBudget*0.1f,center+new IntVec3(-12,0,0));allies.AddRange(force);LordMaker.MakeNewLord(un,new LordJob_DefendPoint(center,12f,45f),map,force);}
                     if(kind==5){var defenders=Group(map,supportedFaction,enemyBudget*0.25f,center);allies.AddRange(defenders);LordMaker.MakeNewLord(supportedFaction,new LordJob_DefendPoint(center,15f,45f),map,defenders);}
@@ -1410,6 +1415,18 @@ namespace UNPeacekeepers
                 }
             }
             finally{Rand.PopState();}
+        }
+        // Count distinct actual live spawned hostiles plus the recorded mission roster,
+        // including the arrest leader. Do not recruit unrelated pre-existing hostiles
+        // into the mission's victory conditions, or remove pawns supplied by other mods.
+        int RemainingEnemySlots(Map map)
+        {
+            var existing=new HashSet<Pawn>(enemies.Where(p=>p!=null&&!p.Dead&&p.Spawned&&p.Map==map));
+            foreach(var p in map.mapPawns.AllPawnsSpawned)
+                if(p!=null&&!p.Dead&&p.Faction!=null&&
+                    (p.Faction==enemyFaction||p.Faction.HostileTo(Faction.OfPlayer)))
+                    existing.Add(p);
+            return UNMissionPolicy.EnemySlots(existing.Count);
         }
         void GenerateRescueGuards(Map map,IntVec3 center)
         {
@@ -1424,18 +1441,19 @@ namespace UNPeacekeepers
             // Hold a position away from the patients; the rescue remains possible on arrival.
             IntVec3 guardPoint=CellFinder.RandomClosewalkCellNear((center+new IntVec3(35,0,0)).InBounds(map)?center+new IntVec3(35,0,0):center,map,8);
             SpawnFighters(map,guardPoint,count,enemyBudget);
-            LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
+            if(enemies.Count>0)LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
             foreach(var pawn in enemies)map.attackTargetsCache.UpdateTarget(pawn);
         }
         void SpawnFighters(Map map,IntVec3 point,int count,float budget)
         {
+            count=Math.Min(count,RemainingEnemySlots(map));
             if(count<=0)return;
             var options=UNMissionSites.Fighters(enemyFaction.def).ToList();
             if(options.Count==0)throw new InvalidOperationException("Mission enemy has no human combat pawn kinds.");
             float perPawn=budget/(UNMissionPolicy.NeedsRescueGuards(kind)?count:Math.Max(6,count));
             var affordable=options.Where(o=>o.kind.combatPower<=perPawn).ToList();
             if(affordable.Count==0)affordable=options.Where(o=>o.kind.combatPower==options.Min(x=>x.kind.combatPower)).ToList();
-            for(int i=0;i<count;i++)
+            for(int i=0;i<count&&RemainingEnemySlots(map)>0;i++)
             {
                 var pawn=PawnGenerator.GeneratePawn(affordable.RandomElementByWeight(o=>Math.Max(.01f,o.selectionWeight)).kind,enemyFaction);
                 GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(point.InBounds(map)?point:map.Center,map,7),map);
@@ -1472,10 +1490,12 @@ namespace UNPeacekeepers
                 shuttle.ForceJob(ShipJobDefOf.Unload);shuttle.AddJob(ShipJobDefOf.FlyAway);
             }
         }
-        static List<Pawn> Group(Map map,Faction faction,float points,IntVec3 center)
+        static List<Pawn> Group(Map map,Faction faction,float points,IntVec3 center,int maxCount=int.MaxValue)
         {
-            if(points<=0||faction?.def.pawnGroupMakers==null)return new List<Pawn>();
-            var pawns=PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=faction,tile=map.Tile,points=points,generateFightersOnly=true,dontUseSingleUseRocketLaunchers=true},false).ToList();
+            if(points<=0||maxCount<=0||faction?.def.pawnGroupMakers==null)return new List<Pawn>();
+            // Native generation keeps its pawn-kind and difficulty selection. Bound
+            // the sequence before spawning; support groups keep their old budget.
+            var pawns=PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=faction,tile=map.Tile,points=points,generateFightersOnly=true,dontUseSingleUseRocketLaunchers=true},false).Take(maxCount).ToList();
             foreach(var pawn in pawns)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(center.InBounds(map)?center:map.Center,map,10),map);
             return pawns;
         }

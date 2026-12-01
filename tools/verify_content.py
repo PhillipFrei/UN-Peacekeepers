@@ -263,3 +263,15 @@ assert approved[mod_icon]==ci_assets[mod_icon]==approved['Textures/UN/Emblem.png
 assert (mod/mod_icon).read_bytes()==(mod/'Textures/UN/Emblem.png').read_bytes()
 assert not ET.parse(mod/'About/About.xml').findtext('modIconPath')
 print('AP16 native settings-list icon verified; no runtime patch needed.')
+
+# AP17: the cap is applied at all hostile spawn paths, not just storyteller points.
+policy=src('UNMissionPolicy')
+assert 'MaxMissionEnemies=150' in policy and 'Math.Min(MaxMissionEnemies,Math.Max(1,Math.Round(budget/75f' in policy
+assert 'new HashSet<Pawn>(enemies.Where' in sites and 'existing.Add(p)' in sites
+assert 'return UNMissionPolicy.EnemySlots(existing.Count)' in sites
+assert 'kind==6&&RemainingEnemySlots(map)==0' in sites
+assert 'center+new IntVec3(30,0,0),RemainingEnemySlots(map)' in sites
+assert 'count=Math.Min(count,RemainingEnemySlots(map))' in sites and 'i<count&&RemainingEnemySlots(map)>0' in sites
+assert '.Take(maxCount).ToList()' in sites and 'maxCount<=0' in sites
+assert 'enemyBudget*0.1f,center+new IntVec3(-12,0,0)' in sites and 'enemyBudget*0.25f,center' in sites
+print('AP17 actual hostile spawn cap, leader, existing occupants and military fallback verified statically.')

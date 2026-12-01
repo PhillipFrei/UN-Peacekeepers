@@ -7,7 +7,7 @@ Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zi
 • Einmalige Anfangsmission: Zehn UN-Soldaten bringen die Genfer Konvention. Unterschreiben: +20 Gunst; Ablehnen: −20. Ein nativer Dialog bietet die Entscheidung und einen Sprung zur Delegation. Entscheidung und Besuch werden gespeichert.
 • Sieben Missionsarten: Versorgung, medizinische Hilfe, Evakuierung, Gefangenenrettung, Schutz, Intervention und Festnahme feindlicher Anführer. Freiwillige Zusatzaufträge mit eigenen Bedingungen.
 • Medizinische Rettung und Evakuierung mit Gegnern ab dem ersten Besuch; am frühen Spielanfang bei Standardregler meist 3–5. Auswahl bevorzugt echte Feinde und feindliche Fraktionstypen, sonst isolierte temporäre menschliche Gegner ohne Kriegserklärung gegen bestehende neutrale Fraktionen.
-• Gefangenenrettung, Schutz, Intervention und Festnahme: mindestens sechs tatsächlich erzeugte Gegner einschließlich Anführer, auch bei niedrigster Schwierigkeit. Storyteller und Missionsregler skalieren weiter; kein erneutes Auffüllen beim Laden oder Wiederbesuch. Festnahmen benötigen weiterhin einen echten verfügbaren feindlichen Anführer.
+• Gefangenenrettung, Schutz, Intervention und Festnahme: mindestens sechs tatsächlich erzeugte Gegner einschließlich Anführer, auch bei niedrigster Schwierigkeit. Storyteller und Missionsregler skalieren weiter; höchstens 150 Gegner bei neu generierten UN-Einsatzorten (einschließlich vorhandener Gegner und Festnahmeziel); kein erneutes Auffüllen beim Laden oder Wiederbesuch. Festnahmen benötigen weiterhin einen echten verfügbaren feindlichen Anführer.
 • Gefangenenbewertung, Rehabilitation, Umweltverstöße und Ultimatum mit gezielter Festnahme. UN-Hilfe und Sanktionen richten sich nach den bestehenden Regeln.
 • Silber- und Gunstbelohnungen, seltene KI- und Techprof-Kerne bei berechtigten Einsätzen, Lieferungen per Landekapsel.
 • UN-Rüstung, Helm, Ladungsgewehr, Absolute Liberation und Schildemitter; Herstellungsfreigabe durch Bewährung.
@@ -18,6 +18,6 @@ Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zi
 
 RimWorld 1.6 | Benötigt Harmony und Vanilla Expanded Framework. Royalty für Shuttle-Einsätze, Biotech für Umweltmechaniken.
 
-Mac M3: fertig kompilierte verwaltete DLL; alle 26 genehmigten Assets und bestehende Paket-ID erhalten.
+Mac M3: fertig kompilierte verwaltete DLL; alle 29 genehmigten Dateipfade und bestehende Paket-ID erhalten.
 
 Alpha: Nicht alle geplanten Szenarien sind umgesetzt. Laufzeit-, Spielstand- und Modkompatibilitätstests stehen teilweise aus. Sichere deinen Spielstand vor Updates. Designreferenz: Documentation/; weitere Details: README.md.</description></ModMetaData>

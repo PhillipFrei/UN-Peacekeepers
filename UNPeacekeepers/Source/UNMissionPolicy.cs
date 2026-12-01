@@ -12,7 +12,12 @@ namespace UNPeacekeepers
         // 300 points / 75 = four early-game guards before the existing mission slider.
         public static float RescueGuardBudget(float threat,float difficulty)
             =>Math.Max(300f,Math.Max(0f,threat)*1.5f)*Math.Max(.25f,Math.Min(5f,difficulty));
-        public static int RescueGuardCount(float budget)=>(int)Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero));
+        public const int MaxMissionEnemies=150;
+        public static int EnemySlots(int existing)=>MaxMissionEnemies-Math.Min(MaxMissionEnemies,Math.Max(0,existing));
+        public static int LimitEnemySpawn(int requested,int existing)=>Math.Min(Math.Max(0,requested),EnemySlots(existing));
+        // Clamp before integer conversion: huge modded storyteller budgets cannot overflow.
+        public static int RescueGuardCount(float budget)=>float.IsNaN(budget)?1:
+            (int)Math.Min(MaxMissionEnemies,Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero)));
         // Persisted state: 0 waiting, 1 offered, 2 signed, 3 declined.
         public static bool ResolveConvention(ref int state,bool accept)
         {if(state!=1)return false;state=accept?2:3;return true;}

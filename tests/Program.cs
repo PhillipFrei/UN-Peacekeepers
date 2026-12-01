@@ -26,6 +26,19 @@ class Program
         Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,5f))==20,"Hard mission slider");
         Check(UNMissionPolicy.RescueGuardBudget(1000,1)==1500,"Storyteller scaling");
         Check(UNMissionPolicy.RescueGuardBudget(1000,2)==3000,"Slider applies once");
+        Check(UNMissionPolicy.MaxMissionEnemies==150,"Absolute mission enemy limit");
+        Check(UNMissionPolicy.RescueGuardCount(75*149)==149&&UNMissionPolicy.RescueGuardCount(75*150)==150&&UNMissionPolicy.RescueGuardCount(75*151)==150,"Medical cap boundary");
+        Check(UNMissionPolicy.RescueGuardCount(float.MaxValue)==150&&UNMissionPolicy.RescueGuardCount(float.PositiveInfinity)==150,"Extreme wealth saturates before integer conversion");
+        for(int existing=0;existing<=300;existing++)
+        for(int requested=0;requested<=300;requested++)
+        {
+            int accepted=UNMissionPolicy.LimitEnemySpawn(requested,existing);
+            Check(accepted==Math.Min(requested,Math.Max(0,150-existing)),"Remaining mission enemy slots");
+            int extra=UNMissionPolicy.LimitEnemySpawn(UNMissionPolicy.MilitaryDeficit(6,accepted),existing+accepted);
+            Check(existing>=150?accepted+extra==0:existing+accepted+extra<=150,"Native group and military fallback share one cap");
+        }
+        Check(UNMissionPolicy.EnemySlots(1)==149&&UNMissionPolicy.EnemySlots(149)==1&&UNMissionPolicy.EnemySlots(150)==0,"Leader and existing opponents count");
+        Check(UNMissionPolicy.EnemySlots(int.MaxValue)==0&&UNMissionPolicy.EnemySlots(int.MinValue)==150,"Safe slot bounds");
         // The floor is independent of budget/difficulty, based on actual spawned count.
         for(int kind=-1;kind<=7;kind++)
         for(int actual=0;actual<=100;actual++)
