@@ -47,4 +47,5 @@
   <UNUI_SettingsLetterInfo>Steuert nur die Entscheidungsbriefe für neue Zusatzangebote. Offene Angebote bleiben beim Funkkontakt und im Questbuch verfügbar.</UNUI_SettingsLetterInfo>
   <UNUI_SettingsProgressInfo>Steuert unwichtige Fortschrittsmeldungen. Kritische Entscheidungen, Sanktionen und Abschlussbriefe bleiben aktiv.</UNUI_SettingsProgressInfo>
   <UNUI_ActionStatus>Aktueller Auftragsstatus</UNUI_ActionStatus>
+  <UNUI_AccountabilityQuestHint>Ein Auslieferungsultimatum läuft. Die zugehörige Quest steht in der Liste der aktiven Einsätze.</UNUI_AccountabilityQuestHint>
 </LanguageData>

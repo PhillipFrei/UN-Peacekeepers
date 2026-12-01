@@ -47,4 +47,5 @@
   <UNUI_SettingsLetterInfo>Controls only choice letters for new optional offers. Open offers remain available through radio contact and the quest log.</UNUI_SettingsLetterInfo>
   <UNUI_SettingsProgressInfo>Controls minor progress messages. Critical decisions, sanctions and completion letters remain enabled.</UNUI_SettingsProgressInfo>
   <UNUI_ActionStatus>Current assignment status</UNUI_ActionStatus>
+  <UNUI_AccountabilityQuestHint>A surrender ultimatum is active. Its quest is listed under active operations.</UNUI_AccountabilityQuestHint>
 </LanguageData>

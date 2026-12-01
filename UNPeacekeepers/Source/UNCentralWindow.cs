@@ -178,9 +178,8 @@ namespace UNPeacekeepers
             if(ultimatum!=null)
             {
                 // The live quest contains the full deadline and pickup progress; do not duplicate it here.
-                if(ultimatum.HasActive&&UNUltimatum.Active?.quest is Quest accountability&&UNQuestDisplay.CanOpen(accountability))
-                    ActionButton(width,ref y,accountability.name,()=>{Close();UNQuestDisplay.Open(accountability);},
-                        tooltip:"UNUI_OpenQuestHint".Translate());
+                if(ultimatum.Active?.quest is Quest accountability&&UNQuestDisplay.CanOpen(accountability))
+                    Label(width,ref y,"UNUI_AccountabilityQuestHint".Translate(),Amber);
                 else Label(width,ref y,ultimatum.StatusText,ultimatum.HasActive?Amber:Muted);
                 ActionButton(width,ref y,"UN_Central_SelectLeader".Translate(),ultimatum.SelectLeaderMenu,
                     tooltip:"UNUI_LeaderHint".Translate());
