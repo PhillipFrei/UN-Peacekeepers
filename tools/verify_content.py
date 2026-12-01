@@ -191,3 +191,17 @@ assert 'GameFont.Medium,1.55f' in central and 'UNUI_CentralBasic' in central
 assert 'GameFont.Medium);' in quest_ui and 'UNWidgets.LayoutBody(block.body' in quest_ui
 assert 'Widgets.CheckboxLabeled(new Rect(0,y,width,height),"",ref value)' in settings
 print('AP10 scoped native renderer, actual rich-text style, native activation and measured typography verified statically.')
+
+# AP11: dashboard-only cached model/layout and visible row painting.
+central=src('UNCentralWindow'); prison=src('PrisonMonitor')
+assert 'Page[] pages=new Page[4]' in central and 'Time.realtimeSinceStartup' in central
+assert 'Event.current.type!=EventType.Repaint' in central and 'tab==3||now<old.nextRefresh' in central
+assert 'if(tab==0||tab==1)RefreshPrisonSnapshot(now)' in central and 'nextPrisonRefresh=now+2f' in central
+assert 'monitor.ExpectedAssessmentDelta' not in central and 'ForecastFromSnapshot(current,results,mixedNow)' in central
+assert 'inspections[p].Sum(x=>x.Value)' in prison and 'negativeSinceAssessment||mixed||inspections.Values.Any' in prison
+assert 'heights.Count>=4096' in central and 'Array.Clear(pages,0,pages.Length)' in central
+assert 'row.bounds.yMax>=visibleTop&&row.bounds.yMin<=visibleBottom' in central
+assert 'Math.Max(viewport.height,page.height)' in central and 'contentHeight=1000f' not in central
+assert 'quest.State!=QuestState.Ongoing||!UNQuestDisplay.CanOpen(quest)' in central
+assert 'Record(button,()=>' in central and 'finally{recording=null;}' in central
+print('AP11 dashboard snapshots, forecast reuse, bounded layout cache and visible row filtering verified statically.')

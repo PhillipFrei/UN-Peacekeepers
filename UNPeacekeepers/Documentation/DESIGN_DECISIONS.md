@@ -96,3 +96,6 @@ Das bisherige Schild bleibt als Originalasset erhalten. Ein eigenständiges wei�
 
 ## AP10 – visuelle Korrektur
 AP8-Ingame-Design nicht bestanden. Native UN-Inhalte in DoWindowContents statt nur bedingter DrawNode-Dekoration, Kopfzeile und Emblem, eigener Rich-Text-GUIStyle, Medium-Abschnitte, zentrierte native Inputflächen. Originale DiaOption.Activate-/OptOnGUI-Pfade beibehalten, keine neue Spielfunktion. Zentralen-Übersicht kompakter und kontrastreicher; Quest und Einstellungen konsistent. Kleine Fenster/API-Fehler nutzen native Darstellung. Keine globale Stiländerung, AP11–14 separat. Neue Screenshots zur Abnahme nötig.
+
+## AP11 – Dashboard-Performance
+Die Übersicht führte die teure Gefängnisprognose pro GUI-Durchlauf aus, der Verlauf maß bis zu 300 Texte wiederholt. Lokale tababhängige Echtzeit-Snapshots, wiederverwendete Inspektionen, begrenzter Höhen-Cache und nur sichtbare Zeichenoperationen lösen Datenbeschaffung und Layout vom Scrollen. Keine Änderungen an Spielregeln oder AP10-Design. Ingame-Leistungsmessung offen.

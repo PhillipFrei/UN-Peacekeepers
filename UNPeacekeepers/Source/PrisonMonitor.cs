@@ -95,6 +95,17 @@ namespace UNPeacekeepers
                 return Math.Max(-100,Math.Min(100,g+penalty+UNRules.Recovery(g,negative)))-g;
             }
         }
+        // Dashboard-only read path; reuse the already captured inspections instead of
+        // repeating Inspect for each eligible pawn and each recovery check.
+        internal int ForecastFromSnapshot(List<Pawn> prisoners,Dictionary<Pawn,List<KeyValuePair<string,int>>> inspections,bool mixed)
+        {
+            int tick=nextAssessment<0?Find.TickManager.TicksGame+Interval:nextAssessment;
+            var eligible=prisoners.Where(p=>due.TryGetValue(p.ThingID,out var grace)&&grace<=tick).ToList();
+            int penalty=eligible.Sum(p=>inspections[p].Sum(x=>x.Value))+UNRules.MixedHousingPenalty(eligible.Count(p=>IsMixed(p,prisoners)));
+            bool negative=negativeSinceAssessment||mixed||inspections.Values.Any(v=>v.Any(x=>x.Value<0));
+            int g=Authorization.GetUN()?.PlayerGoodwill??0;
+            return Math.Max(-100,Math.Min(100,g+penalty+UNRules.Recovery(g,negative)))-g;
+        }
         public string AssessmentStatus()
         {
             var prisoners=Prisoners();

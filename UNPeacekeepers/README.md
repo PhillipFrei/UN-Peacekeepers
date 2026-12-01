@@ -140,3 +140,6 @@ New original globe-and-olive-branch insignia for faction identity, native UN cho
 
 ### AP10 – Visual in-game correction
 AP8 screenshots revealed insufficient hierarchy and spacing. UN native NodeTree content now has a measured title/emblem, independent rich-text GUIStyle, larger headings, centered native input buttons and bounded scroll regions. Original DiaOption activation and special hyperlinks remain native. Dashboard, quest and settings typography share the same styles; no gameplay or asset changes. Actual screenshots/runtime verification pending. AP11–14 separate.
+
+### AP11 – Dashboard performance
+Tab-local read-only snapshots, real-time refresh while paused, reuse of prison inspections for the display forecast, bounded measurement cache and visible-only row painting. Native scroll view gets its actual content extent before drawing. No gameplay or AP10 style changes. Mac M3 in-game performance and responsiveness still require testing.

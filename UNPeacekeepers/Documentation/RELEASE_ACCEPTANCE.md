@@ -42,3 +42,9 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] Zentrale in 4 Reitern: Gunstzahl deutlich größer, weiße Grundtexte, mittige Reiter/Tasten, kompakte Wertezeilen; alle bisherigen Informationen und Links vorhanden.
 - [ ] Questbuch und Funk: alle sieben Typen, angebotene und aktive Quests, Zustände, Fortschrittsbalken, native Navigation, Rückkehr und Annahmesperre. Einstellungen beide Wege, Slider/Checkboxen/Reset; keine neuen Einstellungen. DE/EN, lange Namen, zwei UI-Skalierungen, Fremdmod-Dialoge unverändert. Andere Mods mit Patches an Dialog_NodeTree.DoWindowContents prüfen.
 - [ ] AP11 Scrollperformance separat, AP12–14 Kampf und Gesamtprüfung separat. CI/Referenz-DLL-Prüfung ist kein Ingame-Beleg.
+
+## AP11 – Performance-Abnahme (offen)
+- [ ] Auf dem Mac M3 denselben Testspielstand mit AP10 und AP11 (Kopien) verwenden; gleiche UI-Skalierung und Spielgeschwindigkeit. Übersicht, Gefängnis, Verlauf und Regelwerk jeweils bei Pause und 1×/3× durchgehend mit Mausrad/Trackpad und Scrollbalken bewegen. Ruckler, Reaktion, Scrollposition und Player.log vergleichen.
+- [ ] Viele Gefangene und bis zu 300 Verlaufseinträge: bei Scrollen dürfen keine wiederholten teuren Weltabfragen pro GUI-Event auftreten; keine fehlenden Zeilen oder abgeschnittenen Texte. Bei Pause Werte ändern (z.B. Bettzuweisung), Reiter wechseln und innerhalb weniger Sekunden aktualisierte Anzeige prüfen.
+- [ ] Gunst, Fristen, neue/abgeschlossene Aufträge, Prognose und Versandstatus stimmen nach dem Refresh mit den tatsächlichen Spielwerten überein. Questlinks und Anführerwahl bleiben funktionsfähig. Sprache/UI-Skalierung ändern, Fenster schließen/öffnen, Spielstand neu laden.
+- [ ] Keine Änderung an der tatsächlichen Bewertungslogik, Grafikressourcen oder AP10-Design; keine globalen Performance-Patches. Gemessene FPS/Framezeiten nur mit realem Ingame-Beleg angeben.
