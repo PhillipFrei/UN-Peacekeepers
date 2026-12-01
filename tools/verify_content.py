@@ -205,3 +205,16 @@ assert 'Math.Max(viewport.height,page.height)' in central and 'contentHeight=100
 assert 'quest.State!=QuestState.Ongoing||!UNQuestDisplay.CanOpen(quest)' in central
 assert 'Record(button,()=>' in central and 'finally{recording=null;}' in central
 print('AP11 dashboard snapshots, forecast reuse, bounded layout cache and visible row filtering verified statically.')
+
+# AP12 direct attack accounting and immediate native letter.
+crime=src('UNCrimeMonitor'); crime_policy=src('UNCrimePolicy')
+assert 'unDirectAttackOrders' in crime and 'LookMode.Value,LookMode.Deep' in crime
+assert 'UNContact.IsUN(priorFaction)||source?' in crime and 'UNCrimePolicy.NewUNAttack' in crime
+assert 'intendedTarget.Thing is Pawn target' in crime and 's.deliberate&&s.meleeOrder' in crime
+assert 'UNCrimePolicy.UNAttackPoints' in crime and 'ObserveExistingPenalty(points,reason)' in crime
+assert 'UNContact.ApplyPrisonGoodwill(un,-points,reason)' in crime and 'UNN_DirectAttackTitle' in crime
+assert 'UNAttackPenalty=50' in crime_policy
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_Notifications.xml').getroot()
+    assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNN_DirectAttackBody'))}==set(range(7))
+print('AP12 separate saved attack accounting, native immediate report and localization verified statically.')

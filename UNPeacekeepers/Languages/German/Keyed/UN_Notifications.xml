@@ -92,4 +92,6 @@
   <UNN_FinalKind3>Befreiungs- und Abreisebedingungen für alle {0} Zielpersonen erfüllt.</UNN_FinalKind3>
   <UNN_FinalKind4>Schutzmandat für {0} Zielpersonen abgeschlossen.</UNN_FinalKind4>
   <UNN_FinalKind5>Interventionsmandat für {0} Zielpersonen abgeschlossen.</UNN_FinalKind5>
+  <UNN_DirectAttackTitle>UN – Angriff auf UN-Personal</UNN_DirectAttackTitle>
+  <UNN_DirectAttackBody>Die Vereinten Nationen haben einen direkt zugeordneten Angriff auf eigenes Personal festgestellt.\n\n&lt;color=#FFE09A&gt;Angriff&lt;/color&gt;\nAngreifer: {0}\nZielperson: {1}\n\n&lt;color=#9DD6FF&gt;Diplomatische Auswirkungen&lt;/color&gt;\nRegelwert: −{2} UN-Gunst / +{2} Verbrechenspunkte\nTatsächliche Gunständerung: {3}\nUN-Gunst: {4} → {5}\nNicht verbrauchte Verbrechenspunkte: {6} / 100\n\n&lt;color=#9DD6FF&gt;Weiteres Vorgehen&lt;/color&gt;\nStelle die Angriffe ein. Ab −50 UN-Gunst können reguläre Interventionen folgen. Die bestehende Ultimatumregel bleibt maßgeblich.</UNN_DirectAttackBody>
 </LanguageData>

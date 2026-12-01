@@ -12,7 +12,7 @@
   <UNCrime_Recruit>Zwangsrekrutierung: {0}</UNCrime_Recruit>
   <UNCrime_Settlement>Unprovozierter Angriff auf eine friedliche Siedlung: {0}</UNCrime_Settlement>
   <UNCrime_Slavery>Versklavung: {0}</UNCrime_Slavery>
-  <UNCrime_UNAttack>Angriff auf UN-Hilfskräfte: {0}</UNCrime_UNAttack>
+  <UNCrime_UNAttack>Gezielter Angriff auf UN-Personal: {0}</UNCrime_UNAttack>
   <UNCrime_PollutionAssessment>Eigene verbleibende Verschmutzung: {0}</UNCrime_PollutionAssessment>
   <UNCrime_PollutionStatus>{0} eigene verschmutzte Felder ({1}); {2} Strafpunkte je Umweltprüfung. Giftmüllrest: {3}/5 Säcke.</UNCrime_PollutionStatus>
   <UNCrime_WasteDump>Giftmüll abgeladen: {0} Säcke</UNCrime_WasteDump>
@@ -31,5 +31,5 @@
   <UNCrime_UltimatumTitle>UN-Ultimatum zur Auslieferung</UNCrime_UltimatumTitle>
   <UNCrime_Experiment>Menschenexperiment an Gefangenem {0}: {1}</UNCrime_Experiment>
   <UNCrime_NegligentDeath>Fahrlässiger Gefangenentod: {0} ({1})</UNCrime_NegligentDeath>
-  <UNCrime_Rules>Zusätzliche Konventionsregeln: neutrale Aggression −50, verbündete/friedliche Siedlung −75, UN-Hilfskräfte −50; Zivilistentötung −30, Hinrichtung/kampfunfähiger Gegner −25; toxische Waffen −30. Organentnahme −20, Verstümmelung −15, Misshandlung −5, Zwangsrekrutierung −5, Versklavung −15, UN-Ausrüstung ohne Freigabe −10. Menschenexperimente an Gefangenen −20 (konfigurierte Aktionen); nachgewiesenes Verhungern −30. Nur belastbar zugeordnete Ereignisse werden erfasst. Umweltprüfung alle 3 Tage: eigener Anteil &gt;0 bis &lt;25 % −10, 25 bis &lt;75 % −20, ab75 % −50; je 5 abgeladene Säcke −1, je neuem eigenen Waffenfeld −1. Ultimatum nach 100 Strafpunkten in 10 Tagen; 3 Tage Auslieferungsfrist, +20 Erfolg/−20 Ablauf. Fehlende oder unzuverlässige Mod-Ereignisse sind nicht automatisch abgedeckt.</UNCrime_Rules>
+  <UNCrime_Rules>Zusätzliche Konventionsregeln: neutrale Aggression −50, verbündete/friedliche Siedlung −75, gezielte Angriffe auf UN-Personal je eigenständigem Angriffsbefehl mindestens −50 (Bündnis/friedliche Siedlung −75); automatische Abwehr gegen bereits feindliche UN ausgenommen; Zivilistentötung −30, Hinrichtung/kampfunfähiger Gegner −25; toxische Waffen −30. Organentnahme −20, Verstümmelung −15, Misshandlung −5, Zwangsrekrutierung −5, Versklavung −15, UN-Ausrüstung ohne Freigabe −10. Menschenexperimente an Gefangenen −20 (konfigurierte Aktionen); nachgewiesenes Verhungern −30. Nur belastbar zugeordnete Ereignisse werden erfasst. Umweltprüfung alle 3 Tage: eigener Anteil &gt;0 bis &lt;25 % −10, 25 bis &lt;75 % −20, ab75 % −50; je 5 abgeladene Säcke −1, je neuem eigenen Waffenfeld −1. Ultimatum nach 100 Strafpunkten in 10 Tagen; 3 Tage Auslieferungsfrist, +20 Erfolg/−20 Ablauf. Fehlende oder unzuverlässige Mod-Ereignisse sind nicht automatisch abgedeckt.</UNCrime_Rules>
 </LanguageData>

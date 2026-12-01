@@ -234,6 +234,18 @@ class Program
         Check(UNCrimePolicy.WastePenalty(ref wasteRemainder,4)==1&&wasteRemainder==3,"4 plus 4 waste packs");
         Check(UNCrimePolicy.InWindow(600000,1)&&!UNCrimePolicy.InWindow(600000,0),"Rolling ten-day crime boundary");
         Check(UNCrimePolicy.Aggression(true,true,false)==75,"Aggression uses highest tier once");
+        Check(UNCrimePolicy.UNAttackPoints(false,false)==50&&UNCrimePolicy.UNAttackPoints(true,false)==75&&UNCrimePolicy.UNAttackPoints(false,true)==75,"UN attack minimum and existing aggravating tiers");
+        Check(UNCrimePolicy.UNAttackQualifies(true,true,true,true,true,true),"Forced direct attack counts even during hostilities");
+        Check(!UNCrimePolicy.UNAttackQualifies(true,true,true,false,true,false),"Automatic defense against hostile UN excluded");
+        Check(!UNCrimePolicy.UNAttackQualifies(true,true,false,true,false,false),"Accidental impact not a direct attack");
+        Check(!UNCrimePolicy.UNAttackQualifies(true,false,true,true,false,false),"Other factions unchanged");
+        Check(!UNCrimePolicy.UNAttackQualifies(false,true,true,true,false,false),"Third party excluded");
+        Check(UNCrimePolicy.NewUNAttack(-1,5,-1,100),"First forced attack");
+        Check(!UNCrimePolicy.NewUNAttack(5,5,100,100000),"Same persistent order never double charged");
+        Check(UNCrimePolicy.NewUNAttack(5,6,100,101),"New order immediately counted");
+        Check(!UNCrimePolicy.NewUNAttack(5,-1,100,99999),"Unknown late action cannot overwrite explicit order");
+        Check(!UNCrimePolicy.NewUNAttack(-1,-1,100,279)&&UNCrimePolicy.NewUNAttack(-1,-1,100,280),"Jobless burst quiet interval");
+        Check(UNCrimePolicy.NewUNAttack(-1,6,100,101),"Explicit order after jobless attack");
         Check(!UNMissionPolicy.CoreEligible(0)&&UNMissionPolicy.CoreEligible(1)&&UNMissionPolicy.CoreEligible(2),"Core reward ranks");
         foreach(int tier in new[]{0,1,2})
         {

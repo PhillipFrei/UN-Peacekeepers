@@ -12,7 +12,7 @@
   <UNCrime_Recruit>Forced recruitment: {0}</UNCrime_Recruit>
   <UNCrime_Settlement>Unprovoked attack on a peaceful settlement: {0}</UNCrime_Settlement>
   <UNCrime_Slavery>Enslavement: {0}</UNCrime_Slavery>
-  <UNCrime_UNAttack>Attack on UN aid workers: {0}</UNCrime_UNAttack>
+  <UNCrime_UNAttack>Direct attack on UN personnel: {0}</UNCrime_UNAttack>
   <UNCrime_PollutionAssessment>Remaining attributable pollution: {0}</UNCrime_PollutionAssessment>
   <UNCrime_PollutionStatus>{0} attributable polluted cells ({1}); {2} penalty points per assessment. Waste remainder: {3}/5 packs.</UNCrime_PollutionStatus>
   <UNCrime_WasteDump>Waste dumped: {0} packs</UNCrime_WasteDump>
@@ -31,5 +31,5 @@
   <UNCrime_UltimatumTitle>UN surrender ultimatum</UNCrime_UltimatumTitle>
   <UNCrime_Experiment>Experiment on prisoner {0}: {1}</UNCrime_Experiment>
   <UNCrime_NegligentDeath>Negligent prisoner death: {0} ({1})</UNCrime_NegligentDeath>
-  <UNCrime_Rules>Additional convention rules: neutral aggression −50, allied/peaceful settlement −75, UN aid workers −50; civilian killing −30, execution/incapacitated opponent −25; toxic weapons −30. Organ harvest −20, mutilation −15, abuse −5, forced recruitment −5, enslavement −15, unauthorized UN equipment −10. Prisoner experiments −20 (configured actions); proven fatal starvation −30. Only reliably attributed events count. Environmental assessment every 3 days: own fraction &gt;0 to &lt;25% −10, 25 to &lt;75% −20, 75%+ −50; every 5 dumped packs −1, each newly polluted own weapon cell −1. Ultimatum after 100 crime points in 10 days; 3-day surrender deadline, +20 success/−20 expiry. Missing or unreliable mod events are not automatically covered.</UNCrime_Rules>
+  <UNCrime_Rules>Additional convention rules: neutral aggression −50, allied/peaceful settlement −75, direct attacks on UN personnel per independent attack order at least −50 (allied/peaceful settlement −75); automatic defense against already hostile UN excluded; civilian killing −30, execution/incapacitated opponent −25; toxic weapons −30. Organ harvest −20, mutilation −15, abuse −5, forced recruitment −5, enslavement −15, unauthorized UN equipment −10. Prisoner experiments −20 (configured actions); proven fatal starvation −30. Only reliably attributed events count. Environmental assessment every 3 days: own fraction &gt;0 to &lt;25% −10, 25 to &lt;75% −20, 75%+ −50; every 5 dumped packs −1, each newly polluted own weapon cell −1. Ultimatum after 100 crime points in 10 days; 3-day surrender deadline, +20 success/−20 expiry. Missing or unreliable mod events are not automatically covered.</UNCrime_Rules>
 </LanguageData>

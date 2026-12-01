@@ -48,3 +48,8 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] Viele Gefangene und bis zu 300 Verlaufseinträge: bei Scrollen dürfen keine wiederholten teuren Weltabfragen pro GUI-Event auftreten; keine fehlenden Zeilen oder abgeschnittenen Texte. Bei Pause Werte ändern (z.B. Bettzuweisung), Reiter wechseln und innerhalb weniger Sekunden aktualisierte Anzeige prüfen.
 - [ ] Gunst, Fristen, neue/abgeschlossene Aufträge, Prognose und Versandstatus stimmen nach dem Refresh mit den tatsächlichen Spielwerten überein. Questlinks und Anführerwahl bleiben funktionsfähig. Sprache/UI-Skalierung ändern, Fenster schließen/öffnen, Spielstand neu laden.
 - [ ] Keine Änderung an der tatsächlichen Bewertungslogik, Grafikressourcen oder AP10-Design; keine globalen Performance-Patches. Gemessene FPS/Framezeiten nur mit realem Ingame-Beleg angeben.
+
+## AP12 – Ingame-Abnahme (offen)
+- [ ] Delegation, Besucher, Verstärkung: gezielter Angriff per Schuss/Fehlschuss und Nahkampf, Gunst +20→−30→−80, −100-Grenze; verbündete UN −75. Ein Angriffsbefehl mit mehreren Projektilen nur einmal, neuer Befehl sofort erneut; speichern/laden während Angriff.
+- [ ] Fremdfraktion, zufälliger Treffer, automatisches Feuer gegen hostile UN, unabhängig bestrafte Konventionsverstöße; keine doppelte UN-Angriffsbuchung. Mod-Waffen separat prüfen.
+- [ ] Nativer kritischer Brief, Zielnavigation, Archiv, Verlauf, tatsächliche Gunst, neue Rohpunkte und bestehende Interventions-/Ultimatumgrenzen. UN-Gegenwehr erst AP13.

@@ -15,11 +15,17 @@ namespace UNPeacekeepers
         public bool consumed;
         public void ExposeData(){Scribe_Values.Look(ref tick,"tick");Scribe_Values.Look(ref points,"points");Scribe_Values.Look(ref consumed,"consumed");}
     }
+    public sealed class UNAttackRecord:IExposable
+    {
+        public int order=-1,lastTick=-1;
+        public void ExposeData(){Scribe_Values.Look(ref order,"order",-1);Scribe_Values.Look(ref lastTick,"lastTick",-1);}
+    }
     public sealed class UNCrimeMonitor:GameComponent
     {
         List<UNCrimeEvent> events=new List<UNCrimeEvent>();
         Dictionary<string,int> seen=new Dictionary<string,int>(), defense=new Dictionary<string,int>();
         HashSet<string> equipment=new HashSet<string>();
+        Dictionary<string,UNAttackRecord> unAttacks=new Dictionary<string,UNAttackRecord>();
         bool equipmentInitialized;
         int nextCheck;
         public UNCrimeMonitor(Game game){}
@@ -53,9 +59,10 @@ namespace UNPeacekeepers
             Scribe_Collections.Look(ref events,"unCrimeEvents",LookMode.Deep);
             Scribe_Collections.Look(ref seen,"unCrimeDedupe",LookMode.Value,LookMode.Value);
             Scribe_Collections.Look(ref defense,"unCrimeDefense",LookMode.Value,LookMode.Value);
+            Scribe_Collections.Look(ref unAttacks,"unDirectAttackOrders",LookMode.Value,LookMode.Deep);
             Scribe_Collections.Look(ref equipment,"unCrimeEquipment",LookMode.Value);
             Scribe_Values.Look(ref equipmentInitialized,"unCrimeEquipmentInitialized",false);
-            if(Scribe.mode==LoadSaveMode.PostLoadInit){events=events??new List<UNCrimeEvent>();seen=seen??new Dictionary<string,int>();defense=defense??new Dictionary<string,int>();equipment=equipment??new HashSet<string>();}
+            if(Scribe.mode==LoadSaveMode.PostLoadInit){events=events??new List<UNCrimeEvent>();seen=seen??new Dictionary<string,int>();defense=defense??new Dictionary<string,int>();equipment=equipment??new HashSet<string>();unAttacks=unAttacks??new Dictionary<string,UNAttackRecord>();}
         }
         public override void GameComponentTick()
         {
@@ -88,12 +95,51 @@ namespace UNPeacekeepers
         }
         internal void Aggression(Pawn victim,Thing source,Faction priorFaction,bool priorHostile,bool priorAlly,Map map)
         {
-            if(source?.Faction!=Faction.OfPlayer||priorFaction==null||priorFaction.IsPlayer||priorHostile||Defense(victim)||UNMissionSites.AuthorizedCombat(source,victim)||map==null)return;
+            // UN-personnel attacks use their own order-based accounting, never this map/day gate.
+            if(UNContact.IsUN(priorFaction)||source?.Faction!=Faction.OfPlayer||priorFaction==null||priorFaction.IsPlayer||priorHostile||Defense(victim)||UNMissionSites.AuthorizedCombat(source,victim)||map==null)return;
             string key="aggression:"+map.uniqueID+":"+priorFaction.loadID;
             if(!Once(key,60000))return;
             bool peaceful=map.Parent is Settlement && map.Parent.Faction==priorFaction;
             int points=UNCrimePolicy.Aggression(priorAlly,peaceful,UNContact.IsUN(priorFaction));
             RecordCrime(points,(UNContact.IsUN(priorFaction)?"UNCrime_UNAttack":peaceful?"UNCrime_Settlement":"UNCrime_Aggression").Translate(priorFaction.Name),target:UNNoticeTarget.ForThing(victim));
+        }
+        // Track the last attack order per source and target across saves. One ongoing
+        // order remains one offence regardless of burst count or time spent fighting.
+        // For a launcher without a job, group directly aimed shots by a short quiet gap.
+        internal void DirectUNAttack(Thing source,Pawn victim,bool forced,int order,bool priorHostile,bool priorAlly,Map map,Faction priorFaction=null)
+        {
+            var un=priorFaction??victim?.Faction;
+            if(Current.ProgramState!=ProgramState.Playing||!UNCrimePolicy.UNAttackQualifies(
+                source?.Faction==Faction.OfPlayer,UNContact.IsUN(un),true,forced,priorHostile,Defense(victim))||
+                un.defeated||un.deactivated||map==null)return;
+            int now=Find.TickManager.TicksGame;
+            string key=source.ThingID+":"+victim.ThingID;
+            if(!unAttacks.TryGetValue(key,out var record)||record==null)
+                unAttacks[key]=record=new UNAttackRecord();
+            bool fresh=UNCrimePolicy.NewUNAttack(record.order,order,record.lastTick,now);
+            // Jobless late damage/launches cannot erase the explicit order identity.
+            if(order>=0)record.order=order;
+            record.lastTick=now;
+            if(!fresh)return;
+            // Keep the existing allied / peaceful settlement +75 tier.
+            int points=UNCrimePolicy.UNAttackPoints(priorAlly,map.Parent is Settlement&&map.Parent.Faction==un);
+            string reason="UNCrime_UNAttack".Translate(victim.LabelShortCap);
+            ObserveExistingPenalty(points,reason);
+            int before=un.PlayerGoodwill;
+            int? after=null;
+            try
+            {
+                UNContact.ApplyPrisonGoodwill(un,-points,reason);
+                after=un.PlayerGoodwill;
+            }
+            catch(Exception ex){Log.Warning("[UN Peacekeepers] UN attack goodwill observation incomplete: "+ex);}
+            string body="UNN_DirectAttackBody".Translate(source.LabelCap,victim.LabelShortCap,points,
+                after.HasValue?UNNotice.SignedChange(after.Value-before):"UNN_ChangeUnknown".Translate().ToString(),
+                before,after?.ToString()??"UNN_ChangeUnknown".Translate().ToString(),
+                UNCrimeMonitor.Instance?.UnconsumedPoints??0);
+            UNNotice.EventLetter("UNN_DirectAttackTitle",body,LetterDefOf.ThreatBig,
+                UNNotice.Targets(new[]{UNNoticeTarget.ForThing(victim),UNNoticeTarget.ForThing(source)}
+                    .Where(t=>t!=null).Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)));
         }
         internal static bool Deliberate(Pawn attacker,Pawn victim)
         {
@@ -103,7 +149,7 @@ namespace UNPeacekeepers
         }
         internal sealed class DamageSnapshot
         {
-            public Pawn victim;public Thing source;public bool downed,prisoner,hostile,ally,deliberate,activeFighter;public Faction faction;public Map map;
+            public Pawn victim;public Thing source;public bool downed,prisoner,hostile,ally,deliberate,activeFighter,meleeOrder;public int order;public Faction faction;public Map map;
         }
         [ThreadStatic] static List<DamageSnapshot> damageStack;
         [HarmonyPatch(typeof(Thing),nameof(Thing.TakeDamage))]
@@ -113,7 +159,7 @@ namespace UNPeacekeepers
             {
                 __state=null;if(Current.ProgramState!=ProgramState.Playing||!(__instance is Pawn p)||!p.RaceProps.Humanlike||p.Dead||dinfo.Amount<=0||dinfo.Instigator==null)return;
                 var src=dinfo.Instigator;var attacker=src as Pawn;
-                __state=new DamageSnapshot{victim=p,source=src,downed=p.Downed,prisoner=p.IsPrisonerOfColony,faction=p.Faction,map=p.Map,ally=p.Faction?.PlayerRelationKind==FactionRelationKind.Ally,hostile=p.Faction?.HostileTo(Faction.OfPlayer)??false,deliberate=Deliberate(attacker,p),activeFighter=p.CurJob?.def==JobDefOf.AttackMelee||p.CurJob?.def==JobDefOf.AttackStatic||p.CurJob?.def==JobDefOf.Wait_Combat};
+                __state=new DamageSnapshot{victim=p,source=src,downed=p.Downed,prisoner=p.IsPrisonerOfColony,faction=p.Faction,map=p.Map,ally=p.Faction?.PlayerRelationKind==FactionRelationKind.Ally,hostile=p.Faction?.HostileTo(Faction.OfPlayer)??false,deliberate=Deliberate(attacker,p),meleeOrder=attacker?.CurJob?.def==JobDefOf.AttackMelee,order=attacker?.CurJob?.loadID??-1,activeFighter=p.CurJob?.def==JobDefOf.AttackMelee||p.CurJob?.def==JobDefOf.AttackStatic||p.CurJob?.def==JobDefOf.Wait_Combat};
                 if(damageStack==null)damageStack=new List<DamageSnapshot>();damageStack.Add(__state);
             }
             static void Postfix(DamageSnapshot __state,DamageWorker.DamageResult __result)
@@ -121,7 +167,9 @@ namespace UNPeacekeepers
                 if(__state==null||__result.totalDamageDealt<=0)return;
                 var s=__state;var m=Instance;if(m==null)return;
                 if(s.victim.Faction==Faction.OfPlayer && s.source is Pawn attacker && attacker.Faction!=Faction.OfPlayer)m.NoteDefense(attacker);
-                if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
+                if(UNContact.IsUN(s.faction)&&s.deliberate&&s.meleeOrder)
+                    m.DirectUNAttack(s.source,s.victim,true,s.order,s.hostile,s.ally,s.map,s.faction);
+                else if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
                 if(s.deliberate&&s.prisoner&&!s.victim.Dead)RecordCrime(5,"UNCrime_Abuse".Translate(s.victim.LabelShortCap),"abuse:"+s.victim.ThingID+":"+(Find.TickManager.TicksGame/60000),UNNoticeTarget.ForThing(s.victim));
             }
             static Exception Finalizer(Exception __exception,DamageSnapshot __state){if(__state!=null)damageStack?.Remove(__state);return __exception;}
@@ -180,8 +228,19 @@ namespace UNPeacekeepers
         [HarmonyPatch(typeof(Projectile),nameof(Projectile.Launch),new[]{typeof(Thing),typeof(UnityEngine.Vector3),typeof(LocalTargetInfo),typeof(LocalTargetInfo),typeof(ProjectileHitFlags),typeof(bool),typeof(Thing),typeof(ThingDef)})]
         static class ChemicalProjectile
         {
-            static void Postfix(Projectile __instance,Thing launcher)
-            {if(launcher?.Faction==Faction.OfPlayer&&__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID,UNNoticeTarget.ForThing(launcher));}
+            static void Postfix(Projectile __instance,Thing launcher,LocalTargetInfo intendedTarget)
+            {
+                if(launcher?.Faction!=Faction.OfPlayer)return;
+                if(intendedTarget.Thing is Pawn target&&UNContact.IsUN(target.Faction)&&!target.Dead)
+                {
+                    var pawn=launcher as Pawn;
+                    // intendedTarget is the aim, not the projectile's eventual accidental hit.
+                    bool forced=Deliberate(pawn,target);
+                    Instance?.DirectUNAttack(launcher,target,forced,forced?pawn.CurJob.loadID:-1,
+                        target.Faction.HostileTo(Faction.OfPlayer),target.Faction.PlayerRelationKind==FactionRelationKind.Ally,target.Map);
+                }
+                if(__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID,UNNoticeTarget.ForThing(launcher));
+            }
         }
     }
 }

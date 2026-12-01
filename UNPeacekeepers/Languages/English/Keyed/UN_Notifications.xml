@@ -92,4 +92,6 @@
   <UNN_FinalKind3>Rescue and departure conditions met for all {0} target persons.</UNN_FinalKind3>
   <UNN_FinalKind4>Protection mandate completed for {0} target persons.</UNN_FinalKind4>
   <UNN_FinalKind5>Intervention mandate completed for {0} target persons.</UNN_FinalKind5>
+  <UNN_DirectAttackTitle>UN – Attack on UN personnel</UNN_DirectAttackTitle>
+  <UNN_DirectAttackBody>The United Nations has identified a directly attributed attack on its personnel.\n\n&lt;color=#FFE09A&gt;Attack&lt;/color&gt;\nAttacker: {0}\nTarget: {1}\n\n&lt;color=#9DD6FF&gt;Diplomatic effects&lt;/color&gt;\nRule value: −{2} UN goodwill / +{2} crime points\nActual goodwill change: {3}\nUN goodwill: {4} → {5}\nUnconsumed crime points: {6} / 100\n\n&lt;color=#9DD6FF&gt;Next steps&lt;/color&gt;\nCease attacks. Regular interventions may follow at −50 UN goodwill or below. Existing ultimatum rules still apply.</UNN_DirectAttackBody>
 </LanguageData>
