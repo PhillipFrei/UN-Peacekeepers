@@ -23,15 +23,15 @@
     "ParagraphGap": 12,
     "SectionGap": 24,
     "ButtonGap": 8,
-    "ButtonMinHeight": 36
+    "ButtonMinHeight": 40
   },
   "typography": {
-    "windowTitle": "GameFont.Medium",
-    "sectionTitle": "GameFont.Small highlighted",
-    "body": "GameFont.Small",
-    "importantValue": "GameFont.Medium",
+    "windowTitle": "GameFont.Medium 1.12× in UN-owned headers",
+    "sectionTitle": "GameFont.Medium highlighted",
+    "body": "GameFont.Small, white, isolated richText GUIStyle",
+    "importantValue": "GameFont.Medium; central goodwill 1.55×",
     "essentialTiny": false
   },
   "contrastTarget": 4.5,
-  "note": "Primary, Border, Active, Disabled from existing theme retained as implementation defaults; do not color every control. Use native sizing where required. No fixed header height required."
+  "note": "Primary, Border, Active, Disabled from existing theme retained as implementation defaults; do not color every control. Use native sizing where required. No fixed header height required. AP10 uses measured native content with title/emblem, explicit centered labels and distinct scroll regions when needed; no global style mutation."
 }

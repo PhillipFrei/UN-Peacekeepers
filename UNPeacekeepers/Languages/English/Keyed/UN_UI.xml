@@ -48,4 +48,6 @@
   <UNUI_SettingsProgressInfo>Controls minor progress messages. Critical decisions, sanctions and completion letters remain enabled.</UNUI_SettingsProgressInfo>
   <UNUI_ActionStatus>Current assignment status</UNUI_ActionStatus>
   <UNUI_AccountabilityQuestHint>A surrender ultimatum is active. Its quest is listed under active operations.</UNUI_AccountabilityQuestHint>
+  <UNUI_CentralBasic>Ordinary UN assignments</UNUI_CentralBasic>
+  <UNUI_CentralAdvanced>Advanced UN assignments</UNUI_CentralAdvanced>
 </LanguageData>

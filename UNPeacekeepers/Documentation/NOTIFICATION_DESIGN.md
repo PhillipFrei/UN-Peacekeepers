@@ -72,3 +72,6 @@ Reguläre und freiwillige Mandate erhalten einen nativen Abschlussbrief mit dem 
 
 ## AP8 – Abschlussstand
 Die AP1–7-Abschnitte sind kumulativ, keine offenen Implementierungsaufträge. Laufzeitprüfungen bleiben gemäß RELEASE_ACCEPTANCE.md offen. Fehlerhafte Zielreferenzen werden isoliert; gültige Ziele und der Briefinhalt bleiben nach Möglichkeit erhalten. Bei einem Fehler in der Genfer Gunstmutation bleibt die Entscheidung endgültig und der Ergebnisbrief kennzeichnet die Gunst als nicht zuverlässig ermittelt; kein erneuter Buchungsversuch. Native Archivgrenzen gelten weiterhin.
+
+## AP10 – visuelle Korrektur
+Die in AP8 sichtbare unzureichende Darstellung ist Anlass der Neuanordnung der tatsächlichen UN-Inhalte. Der bisherige Header-Platztest entfällt: bei normalen Fenstern immer Titel/Emblem, eigene Rich-Text-GUIStyle-Kopie mit weißen Grundtexten und Medium-Abschnitten; echte native Entscheidungsausführung über DiaOption.Activate. Lange Texte und Optionen separat scrollbar, kurze Texte ohne unnötige Lücke vor Tasten. Native Prioritätssymbole, Archivierung, Fristen, gespeicherte Daten und Mechanik unverändert. Kein zweites Overlay. Ingame-Abnahme offen.

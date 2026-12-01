@@ -35,3 +35,10 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] UN-Zentrale, neuer und gespeicherter Genfer Brief sowie Zusatzauftragsbrief: richtiges Emblem. Emblem im Briefinhalt nur gemäß aktuellem Layout; AP10 behebt die im AP8-Screenshot sichtbaren Abstände und Schriftgrößen.
 - [ ] Native Standardbrief-Prioritätssymbole und funktionale Gizmos unverändert.
 - [ ] 26 bisherige Ressourcen + 1 neues Emblem; 20-PNG-Overlay weiterhin erforderlich. Alle Spielregeln unverändert. AP10–14 offen.
+
+## AP10 – erneute visuelle Ingame-Abnahme (offen)
+- [ ] Genfer Brief nach AP10 öffnen: Kranz im Fenster, sichtbarer großer Titel, drei Medium-Abschnitte, grünes +20/rotes −20, konsistente Innenabstände, vier lesbare zentrierte Aktionen ohne große Lücke. Unterzeichnen/Ablehnen/Aufschieben/Sprung und erneutes Öffnen aus Archiv unverändert.
+- [ ] Kurze und lange normale UN-Briefe und Zusatzaufträge: Titel, Emblem, Abschnitte, Farbwerte, native Aktionen, unabhängige Scrollbereiche bei Überlänge. Kleine Fenster fallen notfalls auf Vanilla zurück.
+- [ ] Zentrale in 4 Reitern: Gunstzahl deutlich größer, weiße Grundtexte, mittige Reiter/Tasten, kompakte Wertezeilen; alle bisherigen Informationen und Links vorhanden.
+- [ ] Questbuch und Funk: alle sieben Typen, angebotene und aktive Quests, Zustände, Fortschrittsbalken, native Navigation, Rückkehr und Annahmesperre. Einstellungen beide Wege, Slider/Checkboxen/Reset; keine neuen Einstellungen. DE/EN, lange Namen, zwei UI-Skalierungen, Fremdmod-Dialoge unverändert. Andere Mods mit Patches an Dialog_NodeTree.DoWindowContents prüfen.
+- [ ] AP11 Scrollperformance separat, AP12–14 Kampf und Gesamtprüfung separat. CI/Referenz-DLL-Prüfung ist kein Ingame-Beleg.

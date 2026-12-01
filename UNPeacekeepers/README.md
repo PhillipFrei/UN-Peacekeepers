@@ -137,3 +137,6 @@ See Documentation/RELEASE_ACCEPTANCE.md for the consolidated AP1–8 audit, open
 
 ### AP9 – Faction emblem
 New original globe-and-olive-branch insignia for faction identity, native UN choice letters and UNTheme. The original 26 assets, equipment, action icons and preview remain unchanged. The faction remains hidden. Existing native standard letter priority icons remain intact. 27 assets in the final manifest; use AP8 or later approved-assets package for finalization. See Documentation/EMBLEM_AP9.md. In-game verification pending; AP10–14 not part of this package.
+
+### AP10 – Visual in-game correction
+AP8 screenshots revealed insufficient hierarchy and spacing. UN native NodeTree content now has a measured title/emblem, independent rich-text GUIStyle, larger headings, centered native input buttons and bounded scroll regions. Original DiaOption activation and special hyperlinks remain native. Dashboard, quest and settings typography share the same styles; no gameplay or asset changes. Actual screenshots/runtime verification pending. AP11–14 separate.

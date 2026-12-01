@@ -93,3 +93,6 @@ AP1–7 kumulativ geprüft, defensive Fehlerisolation für ungültige Briefziele
 
 ## AP9 – UN-Fraktionszeichen
 Das bisherige Schild bleibt als Originalasset erhalten. Ein eigenständiges weißes Weltkugel-/Olivenkranz-Zeichen ersetzt es nur in allgemeinen Identitätsreferenzen. Fraktionsdefinition, beide UN-Entscheidungsbrief-Defs und UNTheme verwenden den neuen Pfad; bestehende Aktionsicons, Waffen, Schild, Rüstung und Preview bleiben unverändert. Keine Änderung der verborgenen Fraktion, Diplomatie oder Siedlungsgenerierung. AP10–14 bleiben offen.
+
+## AP10 – visuelle Korrektur
+AP8-Ingame-Design nicht bestanden. Native UN-Inhalte in DoWindowContents statt nur bedingter DrawNode-Dekoration, Kopfzeile und Emblem, eigener Rich-Text-GUIStyle, Medium-Abschnitte, zentrierte native Inputflächen. Originale DiaOption.Activate-/OptOnGUI-Pfade beibehalten, keine neue Spielfunktion. Zentralen-Übersicht kompakter und kontrastreicher; Quest und Einstellungen konsistent. Kleine Fenster/API-Fehler nutzen native Darstellung. Keine globale Stiländerung, AP11–14 separat. Neue Screenshots zur Abnahme nötig.

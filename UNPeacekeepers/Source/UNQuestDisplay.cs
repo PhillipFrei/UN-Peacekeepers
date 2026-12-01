@@ -61,37 +61,23 @@ namespace UNPeacekeepers
             {
                 if(!first)
                 {
-                    if(draw)UNWidgets.Fill(new Rect(left,y+UNTheme.SectionGap/2,width,1),UNTheme.SubtleBorder);
                     y+=UNTheme.SectionGap;
                 }
                 first=false;
                 if(!string.IsNullOrEmpty(block.title))
                 {
                     string heading=block.title.Translate();
-                    float h=UNWidgets.Height(heading,width);
-                    if(draw)UNWidgets.Label(new Rect(left,y,width,h),heading,UNTheme.Info);
+                    float h=UNWidgets.Height(heading,width,GameFont.Medium);
+                    if(draw)UNWidgets.Label(new Rect(left,y,width,h),heading,UNTheme.Info,GameFont.Medium);
                     y+=h+UNTheme.Gap;
                 }
-                // Plain rows and complete inline color spans can be wrapped independently.
-                // Preserve multiline rich-text spans as a single native label.
-                var rows=block.body.Split('\n');
-                if(rows.Any(row=>row.Contains("<color=")&&!row.Contains("</color>")))rows=new[]{block.body};
-                bool firstRow=true;
-                foreach(var row in rows)
-                {
-                    if(string.IsNullOrWhiteSpace(row)){y+=UNTheme.ParagraphGap;continue;}
-                    if(!firstRow)y+=UNTheme.RowExtraGap;
-                    firstRow=false;
-                    float h=UNWidgets.Height(row,width);
-                    if(draw)UNWidgets.Label(new Rect(left,y,width,h),row);
-                    y+=h;
-                }
+                y+=UNWidgets.LayoutBody(block.body,left,y,width,draw,UNTheme.RowExtraGap);
                 if(block.fraction.HasValue)
                 {
                     y+=UNTheme.Gap;
-                    if(draw)UNWidgets.Progress(new Rect(left,y,width,8),block.fraction.Value,
+                    if(draw)UNWidgets.Progress(new Rect(left,y,width,12),block.fraction.Value,
                         block.fraction.Value>=1f?UNTheme.Success:UNTheme.Info);
-                    y+=8;
+                    y+=12;
                 }
             }
             return y-top;

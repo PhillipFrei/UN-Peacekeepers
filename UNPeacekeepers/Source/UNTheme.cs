@@ -1,4 +1,6 @@
 using System;
+using System.Text.RegularExpressions;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -21,7 +23,7 @@ namespace UNPeacekeepers
         public static readonly Color Success=new Color32(169,233,185,255);
         public static readonly Color Warning=new Color32(255,224,154,255);
         public static readonly Color Critical=new Color32(255,192,195,255);
-        public const float Gap=8f, Padding=16f, ButtonHeight=36f, RowExtraGap=6f, ParagraphGap=12f, SectionGap=24f;
+        public const float Gap=8f, Padding=16f, ButtonHeight=40f, RowExtraGap=6f, ParagraphGap=12f, SectionGap=24f;
         private static Texture2D emblem;
         private static bool emblemLoaded;
         internal static Texture2D Emblem
@@ -64,42 +66,105 @@ namespace UNPeacekeepers
             Fill(new Rect(rect.x,rect.y,1,rect.height),color);
             Fill(new Rect(rect.xMax-1,rect.y,1,rect.height),color);
         }
-        public static float Height(string label,float width,GameFont font=GameFont.Small)
+        // Do not mutate RimWorld's shared Text.CurFontStyle. Its native labels can be
+        // tinted by the surrounding GUI and do not provide the required rich-text styling.
+        static readonly GUIStyle[] richStyles=new GUIStyle[3];
+        static readonly GUIStyle[] sourceStyles=new GUIStyle[3];
+        static readonly Regex headingPattern=new Regex(@"\A<color=#(?:9DD6FF|FFE09A)>([^<>\n]+)</color>\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex colorStart=new Regex(@"<color=",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static readonly Regex colorEnd=new Regex(@"</color>",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static GUIStyle RichStyle(GameFont font,TextAnchor anchor,Color color,float scale)
         {
-            using(new UNTheme.Scope()){Text.Font=font;return Text.CalcHeight(label,Math.Max(1f,width));}
+            Text.Font=font;
+            var native=Text.CurFontStyle;
+            int index=(int)font;
+            if(richStyles[index]==null||sourceStyles[index]!=native)
+            {
+                sourceStyles[index]=native;
+                richStyles[index]=new GUIStyle(native);
+            }
+            var style=richStyles[index];
+            style.font=native.font;
+            int size=native.fontSize>0?native.fontSize:(native.font!=null?native.font.fontSize:16);
+            style.fontSize=Math.Max(1,Mathf.RoundToInt(size*scale));
+            style.fontStyle=scale>1.1f?FontStyle.Bold:native.fontStyle;
+            style.richText=true;
+            style.wordWrap=true;
+            style.alignment=anchor;
+            style.normal.textColor=color;
+            return style;
         }
-        public static void Label(Rect rect,string label,Color? color=null,GameFont font=GameFont.Small,TextAnchor anchor=TextAnchor.UpperLeft)
+        static string Resolved(string text)=>((TaggedString)(text??"")).Resolve()??"";
+        public static float Height(string label,float width,GameFont font=GameFont.Small,float scale=1f)
         {
             using(new UNTheme.Scope())
-            {
-                Text.Font=font;Text.Anchor=anchor;GUI.color=color??UNTheme.Foreground;
-                Widgets.Label(rect,label);
-            }
+                return Mathf.Ceil(RichStyle(font,TextAnchor.UpperLeft,Color.white,scale)
+                    .CalcHeight(new GUIContent(Resolved(label)),Math.Max(1f,width)));
         }
-        // Native input and sounds remain in charge; only the UN-owned button surface is drawn here.
+        public static void Label(Rect rect,string label,Color? color=null,GameFont font=GameFont.Small,TextAnchor anchor=TextAnchor.UpperLeft,float scale=1f)
+        {
+            if(rect.width<=0||rect.height<=0)return;
+            using(new UNTheme.Scope())
+                GUI.Label(rect,Resolved(label),RichStyle(font,anchor,color??Color.white,scale));
+        }
+
+        // Measure and draw with identical font/style/line breaks. Only semantic full-line
+        // section tags become Medium headings. Never split a multiline color span.
+        internal static float LayoutBody(string text,float x,float y,float width,bool draw,float rowGap=UNTheme.RowExtraGap)
+        {
+            float top=y;string resolved=Resolved(text).Replace("\r\n","\n").Replace('\r','\n');
+            var rows=resolved.Split('\n');
+            if(rows.Length>1&&rows.Any(row=>colorStart.Matches(row).Count!=colorEnd.Matches(row).Count))
+            {
+                float h=Height(resolved,width);
+                if(draw)Label(new Rect(x,y,width,h),resolved);
+                return h;
+            }
+            bool first=true,blank=false,previousHeading=false;
+            foreach(string line in rows)
+            {
+                if(string.IsNullOrWhiteSpace(line)){blank=true;continue;}
+                bool heading=headingPattern.IsMatch(line.Trim());
+                if(!first)y+=heading?(blank?UNTheme.SectionGap:UNTheme.ParagraphGap):
+                    blank?UNTheme.ParagraphGap:previousHeading?UNTheme.Gap:rowGap;
+                var font=heading?GameFont.Medium:GameFont.Small;
+                float height=Height(line,width,font);
+                if(draw)Label(new Rect(x,y,width,height),line,null,font);
+                y+=height;first=false;blank=false;previousHeading=heading;
+            }
+            return y-top;
+        }
+
+        // Draw text ourselves (centred, high contrast, wrapped); use native input,
+        // hover sound and click handling on the same full rectangle.
         public static bool Button(Rect rect,string label,bool selected=false,bool primary=false,bool enabled=true)
         {
             using(new UNTheme.Scope())
             {
                 bool hovered=enabled&&Mouse.IsOver(rect);
                 Color fill=!enabled?UNTheme.Panel:selected||primary?UNTheme.Primary:UNTheme.Panel;
-                if(hovered)fill=Color.Lerp(fill,UNTheme.Info,0.03f);
+                if(hovered)fill=Color.Lerp(fill,UNTheme.Info,0.07f);
                 Fill(rect,fill);Frame(rect,selected||hovered?UNTheme.Active:UNTheme.Border);
                 if(selected)Fill(new Rect(rect.x+1,rect.yMax-3,Math.Max(0,rect.width-2),2),UNTheme.Active);
-                GUI.color=Color.white;
-                if(!enabled){Label(rect,label,UNTheme.Disabled,GameFont.Small,TextAnchor.MiddleCenter);return false;}
-                return Widgets.ButtonText(rect,label,false);
+                Label(new Rect(rect.x+6,rect.y+4,Math.Max(1,rect.width-12),Math.Max(1,rect.height-8)),
+                    label,enabled?Color.white:UNTheme.Disabled,GameFont.Small,TextAnchor.MiddleCenter);
+                return enabled&&Widgets.ButtonText(rect,"",false,true,true,TextAnchor.MiddleCenter);
             }
+        }
+        internal static float TitleHeight(float width,string title)
+        {
+            bool icon=width>=220&&UNTheme.Emblem!=null;
+            return Math.Max(icon?44:0,Height(title,width-(icon?44+UNTheme.Gap:0),GameFont.Medium,1.12f));
         }
         public static float Title(float x,float y,float width,string title)
         {
             var icon=width>=220?UNTheme.Emblem:null;
-            float offset=icon==null?0:36+UNTheme.Gap;
-            float textHeight=Height(title,width-offset,GameFont.Medium);
-            float height=Math.Max(offset==0?0:36,textHeight);
+            float offset=icon==null?0:44+UNTheme.Gap;
+            float textHeight=Height(title,width-offset,GameFont.Medium,1.12f);
+            float height=Math.Max(icon==null?0:44,textHeight);
             if(icon!=null)
-                using(new UNTheme.Scope())GUI.DrawTexture(new Rect(x,y,36,36),icon,ScaleMode.ScaleToFit);
-            Label(new Rect(x+offset,y+(height-textHeight)/2,width-offset,textHeight),title,Color.white,GameFont.Medium);
+                using(new UNTheme.Scope())GUI.DrawTexture(new Rect(x,y+(height-44)/2,44,44),icon,ScaleMode.ScaleToFit);
+            Label(new Rect(x+offset,y+(height-textHeight)/2,width-offset,textHeight),title,Color.white,GameFont.Medium,TextAnchor.UpperLeft,1.12f);
             return height;
         }
         public static string ColorText(string text,Color color)=>"<color=#"+ColorUtility.ToHtmlStringRGB(color)+">"+text+"</color>";

@@ -57,7 +57,7 @@ notice=src('UNNotice'); native=src('UNNativeDialog')
 assert all(marker in notice for marker in ('unOwnedLetterIds','unCriticalLetterIds','GetUniqueLoadID()','LegacyHeading','Instance?.Remember(letter,critical)','Find.Archive.Contains(letter)','Find.Archive.Add(letter)','=>body??""'))
 assert 'UNQuestDisplay.Owns(letter.quest)' not in notice
 assert 'openingLetter=UNNotice.Owns(__instance)?__instance:null' in native and 'LetterWindows.TryGetValue' in native
-assert 'nodeRoot.text=body' in native and 'bodyHeight+choiceReserve' in native
+assert 'nodeRoot.text=body' in native and 'UNWidgets.LayoutBody(body,0,0,scrollWidth,false)' in native
 assert 'unSupplementArchivedOutcome' in supplement and 'else ArchiveClosed();' in supplement and 'letter.ArchiveClosed();' in manager
 assert 'UNNotice.ArchiveOnce(this)' in supplement
 print('UI entry points verified: radio-only contracts, native quest redirects, scoped dialog palette and persistent delegation.')
@@ -176,3 +176,18 @@ assert ET.parse(mod/'Defs/LetterDefs/UN_Supplement.xml').findtext('LetterDef/ico
 assert 'ContentFinder<Texture2D>.Get("UN/Emblem",false)' in src('UNTheme')
 assert 'icon=UNActionIcons.Radio' in src('UNConsole')
 print('AP9 new faction and choice-letter emblem verified; original shield and action icons retained.')
+
+# AP10: real UN content layout, not merely a background/conditional decorative header.
+theme=src('UNTheme')
+assert 'style.richText=true' in theme and 'new GUIStyle(native)' in theme and 'GUI.Label(rect,Resolved(label)' in theme
+assert 'Widgets.ButtonText(rect,"",false,true,true,TextAnchor.MiddleCenter)' in theme
+assert 'nameof(Dialog_NodeTree.DoWindowContents)' in native and 'get_InitialSize' in native
+assert 'if(!Windows.TryGetValue(__instance,out _)' in native and 'letter.Label.Resolve()' in native
+assert 'UNWidgets.Title(left,y,width,title)' in native and 'ActivateOption.Invoke(row.option,null)' in native
+assert 'row.option.OptOnGUI(area,active)' in native and 'Time.realtimeSinceStartup>=___makeInteractiveAtTime' in native
+assert 'Widgets.BeginScrollView(bodyRect,ref ___scrollPosition' in native and 'Widgets.BeginScrollView(actionsRect,ref ___optsScrollPosition' in native
+assert 'bodyHeight+gap+optionsHeight<=available' in native and 'state.lastNode!=___curNode' in native
+assert 'GameFont.Medium,1.55f' in central and 'UNUI_CentralBasic' in central
+assert 'GameFont.Medium);' in quest_ui and 'UNWidgets.LayoutBody(block.body' in quest_ui
+assert 'Widgets.CheckboxLabeled(new Rect(0,y,width,height),"",ref value)' in settings
+print('AP10 scoped native renderer, actual rich-text style, native activation and measured typography verified statically.')

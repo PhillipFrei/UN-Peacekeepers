@@ -48,4 +48,6 @@
   <UNUI_SettingsProgressInfo>Steuert unwichtige Fortschrittsmeldungen. Kritische Entscheidungen, Sanktionen und Abschlussbriefe bleiben aktiv.</UNUI_SettingsProgressInfo>
   <UNUI_ActionStatus>Aktueller Auftragsstatus</UNUI_ActionStatus>
   <UNUI_AccountabilityQuestHint>Ein Auslieferungsultimatum läuft. Die zugehörige Quest steht in der Liste der aktiven Einsätze.</UNUI_AccountabilityQuestHint>
+  <UNUI_CentralBasic>Gewöhnliche UN-Aufträge</UNUI_CentralBasic>
+  <UNUI_CentralAdvanced>Fortgeschrittene UN-Aufträge</UNUI_CentralAdvanced>
 </LanguageData>
