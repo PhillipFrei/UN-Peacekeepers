@@ -55,6 +55,16 @@ for name in defs:
             'UN_PeacekeeperHelmet':({'Plasteel':150,'Uranium':150,'ComponentSpacer':3,'AIPersonaCore':1},15,52500,3000),
             'UN_ChargeRifle':({'Plasteel':160,'ComponentSpacer':8,'ComponentIndustrial':24},16,90000,6000),
         })
+    elif name=='UNPeacekeepers/Defs/FactionDefs/UN_Faction.xml':
+        # AP9 authorizes exactly two graphic path changes, nothing else.
+        prior=old(name)
+        expected=prior.replace(b'<factionIconPath>UN/Icon</factionIconPath>',b'<factionIconPath>UN/Emblem</factionIconPath>').replace(
+            b'<settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>',b'<settlementTexturePath>UN/Emblem</settlementTexturePath>')
+        assert expected!=prior and current(name)==expected,name
+    elif name=='UNPeacekeepers/Defs/LetterDefs/UN_Supplement.xml':
+        prior=old(name)
+        expected=prior.replace(b'    <arriveSound>LetterArrive</arriveSound>',b'    <arriveSound>LetterArrive</arriveSound>\n    <icon>UN/Emblem</icon>')
+        assert expected!=prior and current(name)==expected,name
     else:assert current(name)==old(name),name
 launcher_prior=subprocess.check_output(['git','show','152bddd7223edd12c853de253f3831a523c67f58:'+launcher],cwd=root)
 check_recipe_rebalance(launcher,launcher_prior,{
