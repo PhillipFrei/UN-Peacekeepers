@@ -4,7 +4,7 @@ Updated from live release/0.3.6-alpha HEAD `85412a0` with centralized quest comp
 
 ## Package 1 — live quest displays
 
-Uniform remaining time (game days, hours, minutes, rounded up), offer deadline or no fixed deadline, next-step text, persisted failure reasons, live active-first mission list in UN Central including old supply contracts and ultimatum. Existing saved failure reasons are unknown unless recorded; no retrospective assumptions. Mission deadlines, guest rules, reward amounts and map cleanup are retained. Enemy selection and military minimum strength are updated below. All six development packages are integrated. The CI-base requires finalization with the exact approved assets.
+Uniform remaining time (game days, hours, minutes, rounded up), offer deadline or no fixed deadline, next-step text, persisted failure reasons, direct links from UN Central to active quests, including old supply contracts and the ultimatum. Existing saved failure reasons are unknown unless recorded; no retrospective assumptions. Mission deadlines, guest rules, reward amounts and map cleanup are retained. Enemy selection and military minimum strength are updated below. All six development packages are integrated. The CI-base requires finalization with the exact approved assets.
 
 ## Package 2 — guest stay and evacuation
 
@@ -28,7 +28,7 @@ CI checks the v0.3.5 cleanup implementation byte-for-byte, stable definitions an
 
 ## Install
 
-Install only the finalized installable ZIP, not the CI-base archive. The repository still has the older 20 armor/helmet PNGs. For the current 26-asset build, `tools/finalize_approved.py` combines the CI-base with the hash-verified approved source ZIP. The delivered `UN_Peacekeepers_v0.3.6-alpha_Design-Overhaul.zip` is already finalized; users do not compile or overlay assets. The approved assets and all eight design documents must be included in the final ZIP. No game DLLs are shipped.
+Install only the finalized installable ZIP, not the CI-base archive. The repository still has the older 20 armor/helmet PNGs. For the current 26-asset build, `tools/finalize_approved.py` combines the CI-base with the hash-verified approved source ZIP. The delivered `UN_Peacekeepers_v0.3.6-alpha_Design-Overhaul.zip` is already finalized; users do not compile or overlay assets. The approved assets and the packaged design documents must be included in the final ZIP. No game DLLs are shipped.
 
 **Stable identity:** The archive always contains `UNPeacekeepers/`; keep `About/About.xml` packageId `local.geneva.unpeacekeepers` unchanged. Close RimWorld and replace the old local folder with the new one; keep backups outside Mods. If `About/PublishedFileId.txt` already exists, preserve it when replacing the folder. Do not install two copies simultaneously. Use a copy of your save for alpha testing.
 

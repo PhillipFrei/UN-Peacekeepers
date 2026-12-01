@@ -1,4 +1,6 @@
+using System.Linq;
 using System.Runtime.CompilerServices;
+using RimWorld;
 using HarmonyLib;
 using UnityEngine;
 using Verse;
@@ -21,14 +23,26 @@ namespace UNPeacekeepers
         [HarmonyPatch(typeof(ChoiceLetter),nameof(ChoiceLetter.OpenLetter))]
         private static class LetterScope
         {
-            private static void Prefix(ChoiceLetter __instance,out ChoiceLetter __state)
+            private static void Prefix(ChoiceLetter __instance,out (ChoiceLetter Previous,LookTargets Targets,Quest Quest,bool Filter) __state)
             {
-                __state=openingLetter;
+                bool filter=__instance is StandardLetter&&UNNotice.Owns(__instance);
+                __state=(openingLetter,__instance.lookTargets,__instance.quest,filter);
                 openingLetter=__instance;
+                if(!filter)return;
+                var available=__state.Targets?.targets.Where(target=>CameraJumper.CanJump(target)).ToList();
+                __instance.lookTargets=available?.Count>0?new LookTargets(available):LookTargets.Invalid;
+                if(!UNQuestDisplay.CanOpen(__instance.quest))__instance.quest=null;
             }
 
-            private static void Finalizer(ChoiceLetter __state)
-                =>openingLetter=__state;
+            private static void Finalizer(ChoiceLetter __instance,(ChoiceLetter Previous,LookTargets Targets,Quest Quest,bool Filter) __state)
+            {
+                if(__state.Filter)
+                {
+                    __instance.lookTargets=__state.Targets;
+                    __instance.quest=__state.Quest;
+                }
+                openingLetter=__state.Previous;
+            }
         }
 
         [HarmonyPatch(typeof(Dialog_NodeTree),MethodType.Constructor,

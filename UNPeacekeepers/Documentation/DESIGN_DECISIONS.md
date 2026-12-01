@@ -27,7 +27,7 @@ Stand 29.11.2026. Die nachstehende Übersicht trennt beschlossene Richtung, tats
 - Letzter bestätigter Build: https://github.com/PhillipFrei/UN-Peacekeepers/actions/runs/46216790694
 
 ## Keine bereits bestätigte Ingame-Abnahme
-Die ursprüngliche UI-Spezifikation und Chat-Vorschauen waren Entwürfe. Der Code implementiert sechs UI-Phasen, nicht jede denkbare eigene Oberfläche vollständig. Insbesondere native Rahmen, Auswahlmenüs und Schild-/Waffenaktionen bleiben bewusst nativ. Kleine Fenster, Textdarstellung, UI-Skalierung und Interaktion mit anderen Mods sind im laufenden Spiel noch zu prüfen. Dokumentationsintegration ist keine Beauftragung, diese offenen UI-Punkte jetzt umzusetzen.
+Historischer Stand vor dem Overhaul vom 1. Dezember 2026: Die früheren Entwürfe wurden in sechs UI-Phasen erprobt. Die laufende Abnahme folgt der unten genannten Spezifikation und der aktuellen Ingame-Testmatrix.
 
 ## Quellen
 Original `UI_DESIGNSPEZIFIKATION.md`, `UI_THEME_VORSCHLAG.json`, `IMPLEMENTIERUNG_UND_TESTS.md` aus dem Design-Übergabepaket; aktuelles Quellarchiv insbesondere `docs/UN-UI-design.md`, `Source/UNTheme.cs`, `Source/UNNotice.cs`, `Source/UNActionIcons.cs`, `Source/UNMissionManager.cs`; vorheriges und aktuelles `UEBERGABE.md`; finale Assetmanifest-Datei aus Paket 02. Quellen gelten als Standbelege, nicht als Ersatz für den jeweils aktuellen Code.
@@ -58,6 +58,6 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 - Vanilla-Bedingungen bleiben erhalten. Bei Hospitality werden nur die vorhandenen Besuchsbewertungen und Rekrutierungsgunst über den bestehenden UN-Gunstpfad freigegeben; alle anderen externen Änderungen bleiben gesperrt. Kein neues Save-Feld, keine Pflichtabhängigkeit.
 - Prüfen: Vanilla und Hospitality jeweils mit neutraler, verbündeter, feindlicher und deaktivierter UN; verzögerte Gästeerlaubnis; andere Fraktionen; Gästebett, Einkauf, Besuchsabschluss, Rekrutierung, Gunstjournal und Save/Load. Ingame-Abnahme ausstehend.
 
-## UI-Overhaul vom 1. Dezember 2026
+## Verbindlicher UI-Stand seit dem 1. Dezember 2026
 
 [DESIGN_MASTER.md](DESIGN_MASTER.md) ist die verbindliche UI-Referenz. Native Briefe und das Questbuch bündeln die Einsatzinformationen. Die Zentrale verlinkt laufende Einsätze. Die Annahme regulärer und freiwilliger Verträge benötigt den tatsächlichen Funkkontakt. Nutzungs- und Darstellungsdetails stehen in [UI_DESIGN.md](UI_DESIGN.md).
