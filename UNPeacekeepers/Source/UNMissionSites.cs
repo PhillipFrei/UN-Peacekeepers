@@ -339,6 +339,7 @@ namespace UNPeacekeepers
         private int requiredLimbIndex=-1;
         private string requiredBionic;
         private bool achieved;
+        private string finalProgressSnapshot; // presentation only, captured before cleanup
         public bool CanRewardSuccess=>achieved;
         public bool CompletionRequested=>finished;
         // Only durable proof, never the mere disappearance of a pawn, ship or world object.
@@ -529,33 +530,111 @@ namespace UNPeacekeepers
             (enemyFaction!=null?"\n"+"UNMS_Enemy".Translate(enemyFaction.Name,enemyBudget.ToString("0")):"\n"+"UNMS_Peaceful".Translate());
         public int RemainingTicks=>UNMissionPolicy.RemainingTicks(durationTicks,quest?.TicksSinceAccepted??0);
         // Read-only progress display. The rules remain in PollMission/ProcessGuests.
-        public override string DescriptionPart
+        public override string DescriptionPart=>quest==null?null:UNQuestDisplay.BlocksText(ProgressBlocks());
+
+        internal List<UNQuestDisplay.Block> ProgressBlocks()
         {
-            get
+            var blocks=new List<UNQuestDisplay.Block>();
+            if(quest==null)return blocks;
+            blocks.Add(new UNQuestDisplay.Block("UNUI_Progress",UNQuestDisplay.Header(quest,RemainingTicks)));
+            if(quest.State==QuestState.NotYetAccepted)
             {
-                if(quest==null)return null;
-                string header=UNQuestDisplay.Header(quest,RemainingTicks);
-                if(quest.State==QuestState.NotYetAccepted)return header+"\n"+UNQuestDisplay.Next("UNQ_NextAccept".Translate());
-                if(quest.State==QuestState.EndedFailed)
-                {
-                    var r=quest.GetFirstPartOfType<UNMissionReward>();
-                    return header+"\n"+UNQuestDisplay.Failed(r?.technicalRepair==true?UNMissionFailure.Technical:FailureReason);
-                }
-                if(quest.State!=QuestState.Ongoing)return header;
-                if(finished)return header+"\n"+(achieved?"UNQ_CompletionPending".Translate().ToString():UNQuestDisplay.Failed(FailureReason));
-                var lines=new List<string>{header};
-                if(kind==0)lines.Add(SupplySummary());
-                else
-                {
-                    var names=targets.Where(p=>p!=null).Select(p=>p.LabelShortCap.ToString()).ToList();
-                    if(names.Count>0)lines.Add("UNMS_NameTargets".Translate(string.Join(", ",names)));
-                    var military=kind==6?null:MilitarySummary();if(!military.NullOrEmpty())lines.Add(military);
-                    if(HasGuestPhase&&generated)lines.Add(GuestProgress());
-                }
-                lines.Add("");
-                lines.Add(UNQuestDisplay.Section("UNUI_NextStep",NextStep()));
-                return string.Join("\n",lines);
+                blocks.Add(new UNQuestDisplay.Block("UNUI_NextStep","UNQ_NextAccept".Translate()));
+                return blocks;
             }
+            if(quest.State==QuestState.EndedFailed)
+            {
+                var r=quest.GetFirstPartOfType<UNMissionReward>();
+                blocks.Add(new UNQuestDisplay.Block("UNUI_Result",UNQuestDisplay.Failed(
+                    r?.technicalRepair==true?UNMissionFailure.Technical:FailureReason)));
+            }
+            if(quest.State==QuestState.EndedSuccess||quest.State==QuestState.EndedFailed||finished)
+            {
+                if(finished&&quest.State==QuestState.Ongoing)
+                    blocks.Add(new UNQuestDisplay.Block("UNUI_Result",achieved?"UNQ_CompletionPending".Translate().ToString():UNQuestDisplay.Failed(FailureReason)));
+                if(!string.IsNullOrEmpty(finalProgressSnapshot))
+                    blocks.Add(new UNQuestDisplay.Block("UNQ_FinalSnapshot",finalProgressSnapshot));
+                else if(quest.EverAccepted)
+                {
+                    blocks.Add(new UNQuestDisplay.Block("UNQ_FinalSnapshot","UNQ_SnapshotUnavailable".Translate()));
+                    // Delivered quantities are durable evidence even in an older save.
+                    if(kind==0)blocks.Add(new UNQuestDisplay.Block("UNQ_SupplyProgress",SupplySummary()));
+                }
+                return blocks;
+            }
+            if(quest.State!=QuestState.Ongoing)return blocks;
+            blocks.AddRange(CurrentProgress());
+            blocks.Add(new UNQuestDisplay.Block("UNUI_NextStep",NextStep()));
+            return blocks;
+        }
+
+        List<UNQuestDisplay.Block> CurrentProgress()
+        {
+            var blocks=new List<UNQuestDisplay.Block>();
+            if(kind==0)
+            {
+                for(int i=0;i<goods.Count&&i<required.Count&&i<delivered.Count;i++)
+                    blocks.Add(new UNQuestDisplay.Block(i==0?"UNQ_SupplyProgress":null,
+                        "UNPAY_SupplyLine".Translate(goods[i]?.LabelCap.ToString()??"—",delivered[i],required[i],
+                            UNMissionPolicy.SupplyRemaining(required[i],delivered[i])),
+                        required[i]>0?(float?)((float)delivered[i]/required[i]):null));
+                return blocks;
+            }
+            if(!generated)
+            {
+                string text="UNQ_SiteNotVisited".Translate();
+                if(kind==6&&EliteTarget!=null)text+="\n"+"UNMS_NameTargets".Translate(EliteTarget.LabelShortCap);
+                blocks.Add(new UNQuestDisplay.Block("UNQ_OperationStatus",text));
+                return blocks;
+            }
+            if(kind==1||kind==2||kind==6)
+            {
+                // Observational only: include other mods' current hostile pawns, not a new win condition.
+                var field=destination?.Map;
+                string threat=field==null?"UNQ_FieldNotLoaded".Translate().ToString():
+                    "UNQ_FieldHostiles".Translate(field.mapPawns.AllPawnsSpawned.Count(p=>p!=null&&!p.Dead&&!p.Downed&&
+                        !p.IsPrisoner&&p.Faction!=null&&p.Faction.HostileTo(Faction.OfPlayer))).ToString();
+                blocks.Add(new UNQuestDisplay.Block("UNQ_FieldSituation",threat));
+            }
+            if(kind>=3&&kind<=5)
+            {
+                string military=MilitarySummary();
+                float? fraction=enemyRosterRecorded&&!enemyRosterUncertain&&enemyIds.Count>0?
+                    (float?)((float)enemyIds.Count(EnemyResolved)/enemyIds.Count):null;
+                blocks.Add(new UNQuestDisplay.Block("UNQ_OperationStatus",military,fraction));
+            }
+            if(kind==6)
+            {
+                blocks.Add(new UNQuestDisplay.Block("UNQ_TargetStatus",EliteStatus()));
+            }
+            if(HasGuestPhase)
+            {
+                float? fraction=patientCount>0?(float?)((float)(kind==1?
+                    departedGuests.Count+RemainingMedicalOrGuestTargets().Count(FieldRecovery):departedGuests.Count)/patientCount):null;
+                blocks.Add(new UNQuestDisplay.Block(kind==1?"UNQ_MedicalProgress":"UNQ_GuestProgress",GuestProgress(),fraction));
+                blocks.Add(new UNQuestDisplay.Block("UNQ_PersonStatus",GuestProgress(true)));
+            }
+            else if(DefenseMission)
+            {
+                var rows=targets.Where(p=>p!=null).Select(p=>p.LabelShortCap+": "+
+                    (p.Dead?"UNQ_PersonDead":p.Spawned&&p.Map==destination?.Map?"UNQ_PersonAtSite":"UNQ_PersonNotAtSite").Translate());
+                blocks.Add(new UNQuestDisplay.Block("UNQ_PersonStatus",string.Join("\n",rows)));
+                blocks.Add(new UNQuestDisplay.Block("UNQ_DefenseProgress",
+                    began<0?"UNMIL_DefenseNotStarted".Translate().ToString():
+                    "UNMIL_DefenseRemaining".Translate(UNQuestDisplay.Time(DefenseTicksLeft)).ToString(),
+                    began>=0&&defenceTicks>0?(float?)(1f-(float)DefenseTicksLeft/defenceTicks):null));
+            }
+            return blocks;
+        }
+
+        void CaptureProgressSnapshot()
+        {
+            if(!string.IsNullOrEmpty(finalProgressSnapshot)||quest?.EverAccepted!=true)return;
+            try
+            {
+                finalProgressSnapshot=UNQuestDisplay.BlocksText(CurrentProgress());
+            }
+            catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Quest progress snapshot unavailable: "+ex,83197025);}
         }
         public string SupplySummary()
         {
@@ -574,6 +653,7 @@ namespace UNPeacekeepers
             if(DefenseMission)
             {
                 if(!ProtectedPeopleSafe)return "UNMIL_NextProtectPeople".Translate();
+                if(!ProtectedStructureSafe)return "UNQ_NextProtectStructure".Translate();
                 if(!AllEnemiesResolved)return "UNMIL_NextEnemies".Translate();
                 return "UNMIL_NextHold".Translate();
             }
@@ -694,6 +774,7 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref nextGuestPickupAttempt,"unNextGuestPickupAttempt",0);
             Scribe_Values.Look(ref savedCollectionsMissing,"unSavedCollectionsMissing",false);
             Scribe_Values.Look(ref failureReason,"unFailureReason",0);
+            Scribe_Values.Look(ref finalProgressSnapshot,"unFinalProgressSnapshot");
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 // Older saves have no guest collections; defaults are safe. Core missing collections are not proof.
@@ -983,6 +1064,7 @@ namespace UNPeacekeepers
         {
             if(finished||quest.State!=QuestState.Ongoing)return;
             // Record the proven outcome. The game component ends the quest outside quest/signal callbacks.
+            CaptureProgressSnapshot();
             achieved=success;failureReason=success?0:(int)reason;finished=true;
         }
         public void DeliverCaravan(Caravan caravan)
@@ -1131,7 +1213,7 @@ namespace UNPeacekeepers
             }
             return string.Join("\n",lines);
         }
-        string GuestProgress()
+        string GuestProgress(bool persons=false)
         {
             int now=Find.TickManager.TicksGame;
             var remaining=RemainingMedicalOrGuestTargets();
@@ -1150,6 +1232,8 @@ namespace UNPeacekeepers
                     departedGuests.Count+guests.Count(p=>GuestCountdown(p,now)==0),departedGuests.Count,guestTotal).ToString());
                 var summary=GuestSummary();if(!summary.NullOrEmpty())lines.Add(summary);
             }
+            if(!persons)return string.Join("\n",lines);
+            lines.Clear();
             foreach(var pawn in targets.Where(p=>p!=null))
             {
                 string state;
@@ -1185,6 +1269,7 @@ namespace UNPeacekeepers
                 else state="UNG_ExitGrace".Translate(UNQuestDisplay.Time(UNMissionPolicy.ExitGraceRemaining(GuestSince(pawn),now)));
                 lines.Add(pawn.LabelShortCap+": "+state);
                 if(kind==1&&!GuestDeparted(pawn)&&!pawn.Dead)lines.Add("  "+MedicalTreatment(pawn));
+                lines.Add("");
             }
             return string.Join("\n",lines);
         }
@@ -1337,6 +1422,8 @@ namespace UNPeacekeepers
         }
         public override void Cleanup()
         {
+            // A direct external quest end can bypass Finish. Never reconstruct old completed saves here.
+            if(!finished&&quest?.EverAccepted==true&&quest.State==QuestState.Ongoing)CaptureProgressSnapshot();
             base.Cleanup();
             // Cancelled/failed stays must not strand non-player guests in a permanent stay lord.
             if(HasGuestPhase)foreach(var pawn in targets.Where(p=>p!=null&&!p.Dead&&!GuestDeparted(p)&&p.Spawned&&

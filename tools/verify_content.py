@@ -111,3 +111,18 @@ for language in ('German','English'):
         assert value is not None and {int(x) for x in re.findall(r'\{(\d+)\}',value)}==expected,(language,key)
         assert value.count('<color=')==value.count('</color>'),(language,key)
 print('AP4 native military letter scope, evidence-based outcomes and localization contracts verified statically.')
+
+# AP5: live read-only quest sections, measured native layout and durable final snapshots.
+sites=src('UNMissionSites'); supply=src('UNSupplyOrders')
+assert 'MissionBlocks(objective,reward)' in quest_ui and 'LayoutBlocks(blocks,0,0,width,false)' in quest_ui
+assert 'LayoutBlocks(blocks,left,curY,width,true)' in quest_ui and 'UNTheme.SectionGap' in quest_ui and 'UNTheme.RowExtraGap' in quest_ui
+assert 'UNWidgets.Progress' in quest_ui and 'if(!Owns(quest))return true;' in quest_ui
+assert 'unFinalProgressSnapshot' in sites and 'CaptureProgressSnapshot();\n            achieved=success' in sites
+assert 'UNQ_SnapshotUnavailable' in sites and 'if(kind==1||kind==2||kind==6)' in sites
+assert 'UNQ_FieldHostiles' in sites and 'field.mapPawns.AllPawnsSpawned.Count' in sites
+assert 'GuestProgress(true)' in sites and 'Count(FieldRecovery)' in sites
+assert 'ProgressBlocks()' in supply and 'unUltimatumResultName' in ultimatum
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_QuestDisplay.xml').getroot()
+    assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNQ_FieldHostiles'))}=={0}
+print('AP5 native quest layout, progress sections, final snapshot and observational enemy data verified statically.')

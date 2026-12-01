@@ -78,3 +78,6 @@ Strukturierte zweisprachige native Briefe, numerisch gespeicherte Verstoßmeldun
 
 ## AP 4 – Militärische Nachrichten
 Native, strukturierte Ultimatum-, Auslieferungs-, Festnahme- und Interventionsmitteilungen; tatsächlich beobachtete Gunst statt bloßer Nominalwerte, bestätigter Abtransport statt Vermutungen. Native Incident-Briefe nur im eindeutigen UN-Dispatch-Scope markieren, keine redundante Erfolgsmeldung. Neue persistente Beobachtungsflags dienen ausschließlich Berichten; alle Einsatzregeln und Balancing bleiben gleich. Ingame-Abnahme offen.
+
+## AP 5 – Questbuch und Missionsfortschritt
+Native Questdetails mit getrennten dynamisch gemessenen Abschnitten, echten Fortschrittsbalken und rein beobachtenden Gegnerzahlen bei Rettung/Festnahme. Fortschrittssnapshot vor Cleanup; unbekannte alte Abschlussstände nicht rekonstruieren. Bestehende Missionsbedingungen, Funkpflicht, Ziele und Abrechnung unverändert. Ingame-Abnahme ausstehend.

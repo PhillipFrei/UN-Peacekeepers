@@ -96,6 +96,7 @@ namespace UNPeacekeepers
             int? before=Authorization.GetUN()?.PlayerGoodwill;
             UNCrimeMonitor.RecordCrime(20,"UNCrime_UltimatumRefused".Translate(),"ultimatum:"+part.quest.id,UNNoticeTarget.ForThing(part.target));
             captureTarget=part.target;captureQuest=part.quest;capturePending=true;nextCaptureAttempt=Find.TickManager.TicksGame;
+            part.RecordResultName();
             part.quest.End(QuestEndOutcome.Fail);
             string failureBody="UNN_UltimatumFailedBody".Translate(
                 UNQuestDisplay.Failure(reason),
@@ -110,6 +111,7 @@ namespace UNPeacekeepers
             int? before=Authorization.GetUN()?.PlayerGoodwill;
             UNContact.ApplyPrisonGoodwill(Authorization.GetUN(),20,"UNCrime_UltimatumDelivered".Translate(part.target.LabelShortCap));
             int? after=Authorization.GetUN()?.PlayerGoodwill;
+            part.RecordResultName();
             part.quest.End(QuestEndOutcome.Success);
             if(selectedLeader==part.target)selectedLeader=null;
             // Only the verified departure path calls Surrender; boarding alone is not success.
@@ -158,6 +160,8 @@ namespace UNPeacekeepers
     public sealed class QuestPart_UNUltimatum:QuestPartActivable
     {
         public Pawn target;public int deadline,failureReason;public bool resolved,deadlineNoticeSent;
+        string resultName;
+        internal void RecordResultName()=>resultName=target?.LabelShortCap.ToString();
         TransportShip shuttle;int nextShuttle;bool satisfied;
         bool launchBoarded,launchBeforeDeadline;
         string PickupStatus()
@@ -176,17 +180,19 @@ namespace UNPeacekeepers
                 "UNMIL_UltimatumRequest".Translate().ToString();
         }
         string Tag=>"UNUltimatum"+quest.id;
-        public override string DescriptionPart
+        public override string DescriptionPart=>quest==null?null:UNQuestDisplay.BlocksText(ProgressBlocks());
+        internal List<UNQuestDisplay.Block> ProgressBlocks()
         {
-            get
-            {
-                if(quest==null)return null;
-                string header=UNQuestDisplay.Header(quest,UNMissionPolicy.TicksUntil(deadline,Find.TickManager.TicksGame));
-                if(quest.State==QuestState.EndedFailed)return header+"\n"+UNQuestDisplay.Failed((UNMissionFailure)failureReason);
-                if(quest.State!=QuestState.Ongoing)return header;
-                return header+"\n"+"UNQ_UltimatumTarget".Translate(target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString())+
-                    "\n"+UNQuestDisplay.Next(PickupStatus());
-            }
+            var blocks=new List<UNQuestDisplay.Block>();
+            if(quest==null)return blocks;
+            blocks.Add(new UNQuestDisplay.Block("UNUI_Progress",UNQuestDisplay.Header(quest,UNMissionPolicy.TicksUntil(deadline,Find.TickManager.TicksGame))));
+            if(quest.State==QuestState.EndedFailed)blocks.Add(new UNQuestDisplay.Block("UNUI_Result",UNQuestDisplay.Failed((UNMissionFailure)failureReason)));
+            string name=resultName??target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString();
+            blocks.Add(new UNQuestDisplay.Block("UNQ_TargetStatus","UNQ_UltimatumTarget".Translate(name)));
+            if(quest.State==QuestState.Ongoing)blocks.Add(new UNQuestDisplay.Block("UNUI_NextStep",PickupStatus()));
+            else if(quest.State==QuestState.EndedSuccess)
+                blocks.Add(new UNQuestDisplay.Block("UNUI_Result","UNQ_UltimatumCompleted".Translate()));
+            return blocks;
         }
         public override IEnumerable<GlobalTargetInfo> QuestLookTargets
         {
@@ -197,7 +203,7 @@ namespace UNPeacekeepers
                     yield return new GlobalTargetInfo(shuttle.shipThing);
             }
         }
-        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);}
+        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);Scribe_Values.Look(ref resultName,"unUltimatumResultName");}
         public override void QuestPartTick()
         {
             base.QuestPartTick();if(resolved)return;int now=Find.TickManager.TicksGame;

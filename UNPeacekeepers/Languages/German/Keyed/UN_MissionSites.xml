@@ -55,7 +55,7 @@
   <UNMS_ShuttleWaiting>UN-Abholshuttle: abreisefähige Personen steigen ein; nicht gehfähige Personen bei Bedarf an Bord tragen.</UNMS_ShuttleWaiting>
   <UNMS_CleanupReady>Geräumter Einsatzort: wird automatisch von der Weltkarte entfernt.</UNMS_CleanupReady>
   <UNMS_CleanupWaiting>Einsatz beendet. Entfernung wartet auf eigene Einheiten, Gefangene, andere aktive Questziele oder native Schutzbedingungen (z. B. ankommende Transporte).</UNMS_CleanupWaiting>
-  <UNMS_GuestProgress>Heimgebracht: {0}/{4} | Versorgt: {1}/{4} | Gästezeit beendet: {2}/{4} | Abgereist: {3}/{4}</UNMS_GuestProgress>
+  <UNMS_GuestProgress>Heimgebracht: {0}/{4}\nVersorgt: {1}/{4}\nGästezeit beendet: {2}/{4}\nAbgereist: {3}/{4}</UNMS_GuestProgress>
   <UNMS_GuestDeparted>Sicher abgereist</UNMS_GuestDeparted>
   <UNMS_GuestNeedsHome>Zur Heimatkarte bringen</UNMS_GuestNeedsHome>
   <UNMS_GuestLeaving>Abreise läuft / wartet auf sicheren Weg</UNMS_GuestLeaving>
@@ -70,7 +70,7 @@
   <UNMED_ImplantDone>Erforderliches Implantat eingesetzt: {0} – {1}</UNMED_ImplantDone>
   <UNMED_ImplantPending>Operation ausstehend: {0} – {1}</UNMED_ImplantPending>
   <UNMED_Recovered>Medizinische Anforderungen erfüllt</UNMED_Recovered>
-  <UNMED_Summary>Feldlazarett genesen: {0}/{1} | Heimversorgung: {2}/{3} (davon {4} sicher abgereist) | Andere/Transport: {5}</UNMED_Summary>
+  <UNMED_Summary>Feldlazarett genesen: {0}/{1}\nHeimversorgung: {2}/{3} (davon {4} sicher abgereist)\nAndere/Transport: {5}</UNMED_Summary>
   <UNMED_FieldReady>Vor Ort genesen – zählt bei vollständigem Questabschluss</UNMED_FieldReady>
   <UNMED_FieldTreatment>Behandlung am Einsatzort erforderlich</UNMED_FieldTreatment>
   <UNMED_FieldHeld>Am Einsatzort – aus Transport/Tragezustand entlassen</UNMED_FieldHeld>
@@ -80,10 +80,10 @@
   <UNMIL_DefenseNotStarted>Schutzzeit beginnt beim Betreten des Einsatzortes.</UNMIL_DefenseNotStarted>
   <UNMIL_DefenseRemaining>Verbleibende Schutzzeit: {0}</UNMIL_DefenseRemaining>
   <UNMIL_DefenseDone>Schutzzeit erfüllt; übrige Ziele müssen ebenfalls erfüllt sein.</UNMIL_DefenseDone>
-  <UNMIL_Protected>Zivilisten am Einsatzort: {0}/{1} | Übergabepunkt: {2}</UNMIL_Protected>
+  <UNMIL_Protected>Zivilisten am Einsatzort: {0}/{1}\nÜbergabepunkt: {2}</UNMIL_Protected>
   <UNMIL_Intact>intakt</UNMIL_Intact>
   <UNMIL_NotIntact>nicht intakt / nicht am Einsatzort</UNMIL_NotIntact>
-  <UNMIL_Enemies>Ausgeschaltete Gegner: {0}/{1} | Noch offen: {2}</UNMIL_Enemies>
+  <UNMIL_Enemies>Ausgeschaltete Gegner: {0}/{1}\nNoch offen: {2}</UNMIL_Enemies>
   <UNMIL_RosterUnknown>Gegnerliste nicht vollständig nachweisbar; fehlende Personen zählen nicht automatisch als besiegt.</UNMIL_RosterUnknown>
   <UNMIL_Rescued>Befreite Zielpersonen: {0}/{1}</UNMIL_Rescued>
   <UNMIL_NextProtectPeople>Alle zugewiesenen Zivilisten am Einsatzort schützen.</UNMIL_NextProtectPeople>

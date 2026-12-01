@@ -33,3 +33,6 @@ Live-Quellcode inventarisieren, insbesondere UNTheme, UNWidgets, UNNotice, UNCen
 
 ## AP 3 – Präzisierung der diplomatischen Berichte
 Sammelberichte unterscheiden Regel-/Rohpunkte, tatsächliche Gunständerung, Wiederholungszahl und aktuellen Stand. Gefängnisberichte unterscheiden individuelle Mängel und einmalige globale Abzüge. Die Genfer Entscheidung ergänzt den archivierten Originalbrief, ohne ihn zu ersetzen. Bei diplomatischen Schwellen und Herstellungsfreigaben sind Voraussetzungen und nächste Handlung getrennt. Bestehende Spielregeln bleiben unverändert. Siehe NOTIFICATION_DESIGN.md.
+
+## AP 5 – Präzisierung Questbuch
+Ein gemeinsames Blockmodell für native Questdetails und Funkvorschau; aktive Daten werden nur gelesen, nicht durch UI-Abruf verändert. Status/Frist, Auftrag, Fortschritt, Personen und nächster Schritt getrennt messen; Balken nur für echte Zählwerte oder Schutzdauer. Vor Einsatzabschluss eingefrorener Fortschritt bleibt nach Cleanup erhalten; keine nachträgliche Rekonstruktion historischer Ergebnisse. AP6 behandelt tatsächliche Belohnungsabrechnung und Abschlussmeldungen. Native Questnavigation und Funkpflicht unverändert.

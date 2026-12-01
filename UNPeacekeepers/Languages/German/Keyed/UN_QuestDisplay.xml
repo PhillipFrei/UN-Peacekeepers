@@ -73,4 +73,23 @@
   <UNG_PickupLetterTitle>UN-Abholshuttle angefordert</UNG_PickupLetterTitle>
   <UNG_PickupLetterBody>Für „{0}“ wurde ein Abholshuttle für {1} abreisefähige Gäste angefordert. Nicht gehfähige Personen bei Bedarf an Bord tragen.</UNG_PickupLetterBody>
   <UNG_ReasonUnverified>Shuttle mit nicht vollständig bestätigter Gästeliste oder Abreiseberechtigung abgeflogen. Keine Erfolgsbelohnung.</UNG_ReasonUnverified>
+  <UNUI_Result>Einsatzergebnis</UNUI_Result>
+  <UNQ_FinalSnapshot>Fortschritt bei Einsatzabschluss</UNQ_FinalSnapshot>
+  <UNQ_SnapshotUnavailable>Für diesen älteren Einsatz wurde kein vollständiger Abschlussstand gespeichert.</UNQ_SnapshotUnavailable>
+  <UNQ_SupplyProgress>Lieferfortschritt</UNQ_SupplyProgress>
+  <UNQ_OperationStatus>Einsatzfortschritt</UNQ_OperationStatus>
+  <UNQ_SiteNotVisited>Einsatzkarte noch nicht erzeugt. Tatsächliche Personen- und Gegnerzahlen sind noch nicht verfügbar.</UNQ_SiteNotVisited>
+  <UNQ_FieldSituation>Lage am Einsatzort</UNQ_FieldSituation>
+  <UNQ_FieldNotLoaded>Einsatzkarte nicht geladen. Aktuelle Gegnerzahl nicht verfügbar.</UNQ_FieldNotLoaded>
+  <UNQ_FieldHostiles>Aktuell auf der Einsatzkarte anwesende, nicht kampfunfähige feindliche Personen: {0} (Lageinformation, keine zusätzliche Abschlussbedingung).</UNQ_FieldHostiles>
+  <UNQ_TargetStatus>Zielperson</UNQ_TargetStatus>
+  <UNQ_MedicalProgress>Medizinische Versorgung</UNQ_MedicalProgress>
+  <UNQ_GuestProgress>Evakuierung, Aufenthalt und Abreise</UNQ_GuestProgress>
+  <UNQ_PersonStatus>Status der einzelnen Personen</UNQ_PersonStatus>
+  <UNQ_PersonDead>Verstorben</UNQ_PersonDead>
+  <UNQ_PersonAtSite>Lebend am Einsatzort</UNQ_PersonAtSite>
+  <UNQ_PersonNotAtSite>Nicht am Einsatzort bestätigt</UNQ_PersonNotAtSite>
+  <UNQ_DefenseProgress>Schutzdauer</UNQ_DefenseProgress>
+  <UNQ_NextProtectStructure>Den markierten Übergabepunkt schützen.</UNQ_NextProtectStructure>
+  <UNQ_UltimatumCompleted>Ultimatum erfolgreich abgeschlossen.</UNQ_UltimatumCompleted>
 </LanguageData>

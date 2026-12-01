@@ -84,17 +84,18 @@ namespace UNPeacekeepers
         public ThingDef Supply=>DefDatabase<ThingDef>.GetNamed(advanced?"MedicineIndustrial":"MealSurvivalPack");
         public static string Terms(bool advanced)=>"UN029_Terms".Translate(advanced?30:40,
             DefDatabase<ThingDef>.GetNamed(advanced?"MedicineIndustrial":"MealSurvivalPack").label,advanced?20:10).ToString();
-        public override string DescriptionPart
+        public override string DescriptionPart=>quest==null?null:UNQuestDisplay.BlocksText(ProgressBlocks());
+        internal List<UNQuestDisplay.Block> ProgressBlocks()
         {
-            get
-            {
-                if(quest==null)return null;
-                string header=UNQuestDisplay.Header(quest,UNMissionPolicy.RemainingTicks(600000,quest.TicksSinceAccepted));
-                if(quest.State==QuestState.EndedFailed)return header+"\n"+UNQuestDisplay.Failed((UNMissionFailure)failureReason);
-                if(quest.State==QuestState.Ongoing)
-                    return header+"\n"+"UNPAY_SupplyLine".Translate(Supply.LabelCap,progress.Delivered,Required,UNMissionPolicy.SupplyRemaining(Required,progress.Delivered))+"\n"+UNQuestDisplay.Next("UNQ_NextLegacySupply".Translate());
-                return header;
-            }
+            var blocks=new List<UNQuestDisplay.Block>();
+            if(quest==null)return blocks;
+            blocks.Add(new UNQuestDisplay.Block("UNUI_Progress",UNQuestDisplay.Header(quest,UNMissionPolicy.RemainingTicks(600000,quest.TicksSinceAccepted))));
+            if(quest.State==QuestState.EndedFailed)blocks.Add(new UNQuestDisplay.Block("UNUI_Result",UNQuestDisplay.Failed((UNMissionFailure)failureReason)));
+            if(quest.EverAccepted)
+                blocks.Add(new UNQuestDisplay.Block("UNQ_SupplyProgress","UNPAY_SupplyLine".Translate(Supply.LabelCap,progress.Delivered,Required,
+                    UNMissionPolicy.SupplyRemaining(Required,progress.Delivered)),(float)progress.Delivered/Required));
+            if(quest.State==QuestState.Ongoing)blocks.Add(new UNQuestDisplay.Block("UNUI_NextStep","UNQ_NextLegacySupply".Translate()));
+            return blocks;
         }
         public override IEnumerable<Faction> InvolvedFactions { get {var un=Authorization.GetUN();if(un!=null)yield return un;} }
         public override void ExposeData()

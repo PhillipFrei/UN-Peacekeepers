@@ -122,3 +122,6 @@ German/English reports separate observed goodwill, nominal points, grouped viola
 
 ### AP 4 – Military communications
 Structured DE/EN ultimatum and military reports, confirmed surrender completion letter, observed goodwill change, evidence-based arrest status. Native UN intervention and reinforcement letters are identified in the two explicit dispatch scopes and retain their original types, targets and actions. No duplicate success popup or gameplay changes. In-game incident attribution and save/reload verification remain open.
+
+### AP 5 – Native quest progress
+Measured UN-only quest sections, evidence-based progress bars, individual medical/guest status, observational hostile count and persistent progress snapshot before mission cleanup. Legacy supplies and ultimatum retain available result information. No new completion requirements or reward changes. AP6 handles financial settlement results. In-game rendering and save migration remain unverified.

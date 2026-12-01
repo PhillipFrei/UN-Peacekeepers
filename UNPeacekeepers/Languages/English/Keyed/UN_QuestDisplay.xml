@@ -73,4 +73,23 @@
   <UNG_PickupLetterTitle>UN pickup shuttle requested</UNG_PickupLetterTitle>
   <UNG_PickupLetterBody>A pickup shuttle has been requested for {1} ready guests for “{0}”. Carry immobile people aboard if needed.</UNG_PickupLetterBody>
   <UNG_ReasonUnverified>Shuttle departed without full passenger and eligibility confirmation. No success reward.</UNG_ReasonUnverified>
+  <UNUI_Result>Operational outcome</UNUI_Result>
+  <UNQ_FinalSnapshot>Progress at mission end</UNQ_FinalSnapshot>
+  <UNQ_SnapshotUnavailable>No complete final progress snapshot was recorded for this older assignment.</UNQ_SnapshotUnavailable>
+  <UNQ_SupplyProgress>Delivery progress</UNQ_SupplyProgress>
+  <UNQ_OperationStatus>Operational progress</UNQ_OperationStatus>
+  <UNQ_SiteNotVisited>Operation map not generated yet. Actual personnel and enemy counts are not yet available.</UNQ_SiteNotVisited>
+  <UNQ_FieldSituation>Situation at operation site</UNQ_FieldSituation>
+  <UNQ_FieldNotLoaded>Operation map not loaded. Current enemy count unavailable.</UNQ_FieldNotLoaded>
+  <UNQ_FieldHostiles>Hostile persons currently present and not downed on the operation map: {0} (situational information, not an additional completion requirement).</UNQ_FieldHostiles>
+  <UNQ_TargetStatus>Target person</UNQ_TargetStatus>
+  <UNQ_MedicalProgress>Medical care</UNQ_MedicalProgress>
+  <UNQ_GuestProgress>Evacuation, stay and departure</UNQ_GuestProgress>
+  <UNQ_PersonStatus>Individual status</UNQ_PersonStatus>
+  <UNQ_PersonDead>Deceased</UNQ_PersonDead>
+  <UNQ_PersonAtSite>Alive at site</UNQ_PersonAtSite>
+  <UNQ_PersonNotAtSite>Not confirmed at site</UNQ_PersonNotAtSite>
+  <UNQ_DefenseProgress>Protection duration</UNQ_DefenseProgress>
+  <UNQ_NextProtectStructure>Protect the marked handover point.</UNQ_NextProtectStructure>
+  <UNQ_UltimatumCompleted>Ultimatum completed successfully.</UNQ_UltimatumCompleted>
 </LanguageData>

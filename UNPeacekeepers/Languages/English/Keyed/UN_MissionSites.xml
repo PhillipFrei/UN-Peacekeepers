@@ -55,7 +55,7 @@
   <UNMS_ShuttleWaiting>UN pickup shuttle: eligible guests board; carry guests who cannot walk aboard if necessary.</UNMS_ShuttleWaiting>
   <UNMS_CleanupReady>Cleared operation site: will automatically disappear from the world map.</UNMS_CleanupReady>
   <UNMS_CleanupWaiting>Operation ended. Removal waits for player units, prisoners, other active quest targets or native safety checks (e.g. incoming transports).</UNMS_CleanupWaiting>
-  <UNMS_GuestProgress>Home: {0}/{4} | Treated: {1}/{4} | Stay complete: {2}/{4} | Departed: {3}/{4}</UNMS_GuestProgress>
+  <UNMS_GuestProgress>Home: {0}/{4}\nTreated: {1}/{4}\nStay complete: {2}/{4}\nDeparted: {3}/{4}</UNMS_GuestProgress>
   <UNMS_GuestDeparted>Departed safely</UNMS_GuestDeparted>
   <UNMS_GuestNeedsHome>Bring to the home map</UNMS_GuestNeedsHome>
   <UNMS_GuestLeaving>Departing / waiting for a safe route</UNMS_GuestLeaving>
@@ -70,7 +70,7 @@
   <UNMED_ImplantDone>Required implant installed: {0} – {1}</UNMED_ImplantDone>
   <UNMED_ImplantPending>Surgery pending: {0} – {1}</UNMED_ImplantPending>
   <UNMED_Recovered>Medical requirements met</UNMED_Recovered>
-  <UNMED_Summary>Field hospital recovered: {0}/{1} | Home treatment: {2}/{3} ({4} departed safely) | Elsewhere/in transit: {5}</UNMED_Summary>
+  <UNMED_Summary>Field hospital recovered: {0}/{1}\nHome treatment: {2}/{3} ({4} departed safely)\nElsewhere/in transit: {5}</UNMED_Summary>
   <UNMED_FieldReady>Recovered at the site – counts when all quest objectives are met</UNMED_FieldReady>
   <UNMED_FieldTreatment>Treatment required at the operation site</UNMED_FieldTreatment>
   <UNMED_FieldHeld>At the site – release from transport/carrying</UNMED_FieldHeld>
@@ -80,10 +80,10 @@
   <UNMIL_DefenseNotStarted>Defense timer starts on entering the site.</UNMIL_DefenseNotStarted>
   <UNMIL_DefenseRemaining>Defense time remaining: {0}</UNMIL_DefenseRemaining>
   <UNMIL_DefenseDone>Defense duration complete; other objectives still required.</UNMIL_DefenseDone>
-  <UNMIL_Protected>Civilians at site: {0}/{1} | Handover point: {2}</UNMIL_Protected>
+  <UNMIL_Protected>Civilians at site: {0}/{1}\nHandover point: {2}</UNMIL_Protected>
   <UNMIL_Intact>intact</UNMIL_Intact>
   <UNMIL_NotIntact>not intact / not at site</UNMIL_NotIntact>
-  <UNMIL_Enemies>Neutralized enemies: {0}/{1} | Remaining: {2}</UNMIL_Enemies>
+  <UNMIL_Enemies>Neutralized enemies: {0}/{1}\nRemaining: {2}</UNMIL_Enemies>
   <UNMIL_RosterUnknown>Enemy roster not fully verified; missing people do not count as defeated.</UNMIL_RosterUnknown>
   <UNMIL_Rescued>Released targets: {0}/{1}</UNMIL_Rescued>
   <UNMIL_NextProtectPeople>Protect every assigned civilian at the site.</UNMIL_NextProtectPeople>
