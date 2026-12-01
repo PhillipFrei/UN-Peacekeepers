@@ -72,4 +72,24 @@
   <UNN_ArrestCancelledBody>&lt;color=#9DD6FF&gt;Einsatz nicht begonnen&lt;/color&gt;\nDie Zielperson {0} ist vor Entsendung des Festnahmetrupps verstorben. Die vorbereitete Festnahme wurde eingestellt.</UNN_ArrestCancelledBody>
   <UNN_InterventionArrivalContext>&lt;color=#9DD6FF&gt;UN-Einsatzstatus&lt;/color&gt;\nUN-Gunst bei Einsatzbeginn: {0}\nBetroffene Kolonie: {1}\nPlanungsintervall für weitere Angriffe: {2}\nWeitere Angriffe hängen vom aktuellen diplomatischen Status und den Einsatzbedingungen ab.</UNN_InterventionArrivalContext>
   <UNN_AidArrivalContext>&lt;color=#9DD6FF&gt;UN-Unterstützungsmandat&lt;/color&gt;\nUnterstützte Kolonie: {0}\nErneute Anforderung frühestens nach: {1}\nWeitere Anfragen unterliegen den bestehenden Voraussetzungen.</UNN_AidArrivalContext>
+  <UNN_RecordedBalance>{0} ({1} → {2})</UNN_RecordedBalance>
+  <UNN_RecordedUN>Tatsächlich verbuchte UN-Gunst: {0}</UNN_RecordedUN>
+  <UNN_RecordedSupported>Tatsächlich verbuchte Gunst bei {0}: {1}</UNN_RecordedSupported>
+  <UNN_TechnicalNoPenalty>Für die technische Beendigung ist keine Gunststrafe vorgesehen.</UNN_TechnicalNoPenalty>
+  <UNN_ReportDiplomacy>Diplomatische Abrechnung</UNN_ReportDiplomacy>
+  <UNN_ReportPayment>Silber und Versandstatus</UNN_ReportPayment>
+  <UNN_ReportBonus>Sonderbelohnungen</UNN_ReportBonus>
+  <UNN_CoreUnknown>Historische Kernauslosung nicht nachweisbar.</UNN_CoreUnknown>
+  <UNN_CorePending>Kernauslosung noch nicht nachweisbar.</UNN_CorePending>
+  <UNN_CoreSent>Zusammen mit der Silberkapsel versandt; Empfang nicht nachgewiesen.</UNN_CoreSent>
+  <UNN_CoreDispatchStatus>Versandstatus der gemeinsamen Kapsel: {0}</UNN_CoreDispatchStatus>
+  <UNN_ReportSuccessIntro>Das Mandat „{0}“ wurde erfolgreich abgeschlossen.</UNN_ReportSuccessIntro>
+  <UNN_ReportFailureIntro>Das Mandat „{0}“ wurde ohne Erfolg beendet.</UNN_ReportFailureIntro>
+  <UNN_ReportSnapshotFooter>Dieser Bericht dokumentiert den Stand bei Erstellung. Aktuelle Versandinformationen stehen im Questbuch. Versand bedeutet nicht Empfang oder Einsammeln.</UNN_ReportSnapshotFooter>
+  <UNN_FinalArrest>Bestätigter Abtransport der Zielperson {0}.</UNN_FinalArrest>
+  <UNN_FinalKind1>Medizinische Abschlussbedingungen für alle {0} Zielpersonen erfüllt.</UNN_FinalKind1>
+  <UNN_FinalKind2>Sichere Abreise aller {0} zugewiesenen Personen bestätigt.</UNN_FinalKind2>
+  <UNN_FinalKind3>Befreiungs- und Abreisebedingungen für alle {0} Zielpersonen erfüllt.</UNN_FinalKind3>
+  <UNN_FinalKind4>Schutzmandat für {0} Zielpersonen abgeschlossen.</UNN_FinalKind4>
+  <UNN_FinalKind5>Interventionsmandat für {0} Zielpersonen abgeschlossen.</UNN_FinalKind5>
 </LanguageData>

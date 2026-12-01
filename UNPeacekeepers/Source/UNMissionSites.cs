@@ -340,6 +340,15 @@ namespace UNPeacekeepers
         private string requiredBionic;
         private bool achieved;
         private string finalProgressSnapshot; // presentation only, captured before cleanup
+        internal string RecordedResult
+        {
+            get
+            {
+                if(!string.IsNullOrEmpty(finalProgressSnapshot))return finalProgressSnapshot;
+                if(kind==0&&!string.IsNullOrEmpty(SupplySummary()))return SupplySummary();
+                return "UNQ_SnapshotUnavailable".Translate();
+            }
+        }
         public bool CanRewardSuccess=>achieved;
         public bool CompletionRequested=>finished;
         // Only durable proof, never the mere disappearance of a pawn, ship or world object.
@@ -627,12 +636,18 @@ namespace UNPeacekeepers
             return blocks;
         }
 
-        void CaptureProgressSnapshot()
+        void CaptureProgressSnapshot(bool? success=null)
         {
             if(!string.IsNullOrEmpty(finalProgressSnapshot)||quest?.EverAccepted!=true)return;
             try
             {
-                finalProgressSnapshot=UNQuestDisplay.BlocksText(CurrentProgress());
+                var blocks=CurrentProgress();
+                // Proven outcomes add a final statement; no live status is mistaken for actual departure.
+                if(success==true&&kind==6)blocks=new List<UNQuestDisplay.Block>{
+                    new UNQuestDisplay.Block("UNQ_TargetStatus","UNN_FinalArrest".Translate(EliteTarget?.LabelShortCap.ToString()??"—"))};
+                else if(success==true&&kind>=1&&kind<=5)
+                    blocks.Insert(0,new UNQuestDisplay.Block(null,("UNN_FinalKind"+kind).Translate(patientCount)));
+                finalProgressSnapshot=UNQuestDisplay.BlocksText(blocks);
             }
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Quest progress snapshot unavailable: "+ex,83197025);}
         }
@@ -1064,7 +1079,7 @@ namespace UNPeacekeepers
         {
             if(finished||quest.State!=QuestState.Ongoing)return;
             // Record the proven outcome. The game component ends the quest outside quest/signal callbacks.
-            CaptureProgressSnapshot();
+            CaptureProgressSnapshot(success);
             achieved=success;failureReason=success?0:(int)reason;finished=true;
         }
         public void DeliverCaravan(Caravan caravan)

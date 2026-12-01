@@ -117,7 +117,7 @@ sites=src('UNMissionSites'); supply=src('UNSupplyOrders')
 assert 'MissionBlocks(objective,reward)' in quest_ui and 'LayoutBlocks(blocks,0,0,width,false)' in quest_ui
 assert 'LayoutBlocks(blocks,left,curY,width,true)' in quest_ui and 'UNTheme.SectionGap' in quest_ui and 'UNTheme.RowExtraGap' in quest_ui
 assert 'UNWidgets.Progress' in quest_ui and 'if(!Owns(quest))return true;' in quest_ui
-assert 'unFinalProgressSnapshot' in sites and 'CaptureProgressSnapshot();\n            achieved=success' in sites
+assert 'unFinalProgressSnapshot' in sites and 'CaptureProgressSnapshot(success);\n            achieved=success' in sites
 assert 'UNQ_SnapshotUnavailable' in sites and 'if(kind==1||kind==2||kind==6)' in sites
 assert 'UNQ_FieldHostiles' in sites and 'field.mapPawns.AllPawnsSpawned.Count' in sites
 assert 'GuestProgress(true)' in sites and 'Count(FieldRecovery)' in sites
@@ -126,3 +126,16 @@ for language in ('German','English'):
     node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_QuestDisplay.xml').getroot()
     assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNQ_FieldHostiles'))}=={0}
 print('AP5 native quest layout, progress sections, final snapshot and observational enemy data verified statically.')
+
+# AP6 persistent settlement observations and individual archived reports.
+assert 'int.MinValue' in manager and 'unRecordedUNBefore' in manager and 'unRecordedSupportedAfter' in manager
+assert 'recordedUNBefore=un.PlayerGoodwill' in manager and 'recordedUNAfter=un.PlayerGoodwill' in manager
+assert 'recordedSupportedBefore=r.supported.PlayerGoodwill' in manager and 'recordedSupportedAfter=r.supported.PlayerGoodwill' in manager
+assert 'blocks.AddRange(reward.ReportBlocks())' in quest_ui and 'objective?.RecordedResult' in manager
+assert 'CompletionLetter(q,r,objective,true)' in manager and 'CompletionLetter(q,r,objective,false)' in manager
+assert 'UNN_FinalArrest' in sites and 'unRecordedSupplyBefore' in supply and 'unRecordedUltimatumBefore' in ultimatum
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_Notifications.xml').getroot()
+    for key,expected in {'UNN_RecordedBalance':{0,1,2},'UNN_RecordedUN':{0},'UNN_RecordedSupported':{0,1},'UNN_CoreDispatchStatus':{0},'UNN_ReportSuccessIntro':{0},'UNN_ReportFailureIntro':{0},'UNN_FinalArrest':{0},**{f'UNN_FinalKind{i}':{0} for i in range(1,6)}}.items():
+        assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext(key))}==expected,(language,key)
+print('AP6 recorded settlement, outcome reports and translation argument contracts verified statically.')

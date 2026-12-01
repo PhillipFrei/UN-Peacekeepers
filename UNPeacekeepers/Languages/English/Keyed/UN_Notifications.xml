@@ -72,4 +72,24 @@
   <UNN_ArrestCancelledBody>&lt;color=#9DD6FF&gt;Operation not deployed&lt;/color&gt;\nThe target {0} died before the arrest detail was deployed. The pending arrest was cancelled.</UNN_ArrestCancelledBody>
   <UNN_InterventionArrivalContext>&lt;color=#9DD6FF&gt;UN operational status&lt;/color&gt;\nUN goodwill at deployment: {0}\nAffected colony: {1}\nPlanning interval for further attacks: {2}\nFurther attacks depend on current diplomatic status and operational conditions.</UNN_InterventionArrivalContext>
   <UNN_AidArrivalContext>&lt;color=#9DD6FF&gt;UN support mandate&lt;/color&gt;\nSupported colony: {0}\nNext request no earlier than: {1}\nFurther requests remain subject to the existing requirements.</UNN_AidArrivalContext>
+  <UNN_RecordedBalance>{0} ({1} → {2})</UNN_RecordedBalance>
+  <UNN_RecordedUN>Actual recorded UN goodwill: {0}</UNN_RecordedUN>
+  <UNN_RecordedSupported>Actual recorded goodwill with {0}: {1}</UNN_RecordedSupported>
+  <UNN_TechnicalNoPenalty>No goodwill penalty is prescribed for technical closure.</UNN_TechnicalNoPenalty>
+  <UNN_ReportDiplomacy>Diplomatic settlement</UNN_ReportDiplomacy>
+  <UNN_ReportPayment>Silver and dispatch status</UNN_ReportPayment>
+  <UNN_ReportBonus>Bonus rewards</UNN_ReportBonus>
+  <UNN_CoreUnknown>Historical core roll cannot be verified.</UNN_CoreUnknown>
+  <UNN_CorePending>Core roll not yet verifiable.</UNN_CorePending>
+  <UNN_CoreSent>Dispatched with the silver pod; receipt not verified.</UNN_CoreSent>
+  <UNN_CoreDispatchStatus>Shared pod dispatch status: {0}</UNN_CoreDispatchStatus>
+  <UNN_ReportSuccessIntro>The mandate “{0}” has been completed successfully.</UNN_ReportSuccessIntro>
+  <UNN_ReportFailureIntro>The mandate “{0}” has ended without success.</UNN_ReportFailureIntro>
+  <UNN_ReportSnapshotFooter>This report records the status when issued. See the quest log for current dispatch information. Dispatch does not establish receipt or collection.</UNN_ReportSnapshotFooter>
+  <UNN_FinalArrest>Confirmed departure of target {0}.</UNN_FinalArrest>
+  <UNN_FinalKind1>Medical completion conditions met for all {0} target persons.</UNN_FinalKind1>
+  <UNN_FinalKind2>Safe departure confirmed for all {0} assigned persons.</UNN_FinalKind2>
+  <UNN_FinalKind3>Rescue and departure conditions met for all {0} target persons.</UNN_FinalKind3>
+  <UNN_FinalKind4>Protection mandate completed for {0} target persons.</UNN_FinalKind4>
+  <UNN_FinalKind5>Intervention mandate completed for {0} target persons.</UNN_FinalKind5>
 </LanguageData>

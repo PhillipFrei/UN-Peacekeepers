@@ -125,3 +125,6 @@ Structured DE/EN ultimatum and military reports, confirmed surrender completion 
 
 ### AP 5 – Native quest progress
 Measured UN-only quest sections, evidence-based progress bars, individual medical/guest status, observational hostile count and persistent progress snapshot before mission cleanup. Legacy supplies and ultimatum retain available result information. No new completion requirements or reward changes. AP6 handles financial settlement results. In-game rendering and save migration remain unverified.
+
+### AP 6 – Mission outcomes and rewards
+Native completion reports include individual final progress and persisted goodwill observations, silver settlement and dispatch status, and bonus core roll results. The quest log remains authoritative for live payment status. Missing historical values remain unknown; no repeat reward, no changed reward or mission rules. In-game verification remains open.

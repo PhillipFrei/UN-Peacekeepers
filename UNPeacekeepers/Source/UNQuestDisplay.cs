@@ -47,7 +47,7 @@ namespace UNPeacekeepers
         {
             var blocks=new List<Block>{new Block("UNUI_Brief",objective.OfferDescription)};
             blocks.AddRange(objective.ProgressBlocks());
-            blocks.Add(new Block("UNUI_Reward",reward.DescriptionPart));
+            blocks.AddRange(reward.ReportBlocks());
             return blocks;
         }
         internal static string MissionText(UNMissionObjective objective,UNMissionReward reward)

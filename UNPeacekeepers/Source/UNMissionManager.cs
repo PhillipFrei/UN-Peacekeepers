@@ -42,6 +42,17 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref coreMask,"unCoreMask",0);
         }
     }
+    // Read-only settlement observations. A missing historical value is never treated as zero.
+    internal static class UNSettlementReport
+    {
+        internal const int Unknown=int.MinValue;
+        internal static string Change(int before,int after)
+            =>before==Unknown||after==Unknown?"UNN_ChangeUnknown".Translate().ToString():
+                "UNN_RecordedBalance".Translate(UNNotice.SignedChange(after-before),before,after).ToString();
+        internal static string Observe(int? before,int? after)
+            =>Change(before??Unknown,after??Unknown);
+    }
+
     public sealed class UNMissionReward : QuestPart
     {
         public int tier, slot, silver;
@@ -54,12 +65,47 @@ namespace UNPeacekeepers
         public int parentId=-1;
         public int paymentTotal,paymentDispatched,offerClosedReason,coreMask;
         public bool coreRollDone;
+        public int recordedUNBefore=UNSettlementReport.Unknown,recordedUNAfter=UNSettlementReport.Unknown;
+        public int recordedSupportedBefore=UNSettlementReport.Unknown,recordedSupportedAfter=UNSettlementReport.Unknown;
+        public string recordedSupportedName;
         public override bool RequiresAccepter=>true;
-        public override string DescriptionPart=>"UNM_Reward".Translate(silver,UNMissionPolicy.Goodwill(tier),supported?.Name??"—",(difficulty*100).ToString("0")).ToString()+
+        public override string DescriptionPart=>quest?.EverAccepted==true&&
+            (quest.State==QuestState.EndedSuccess||quest.State==QuestState.EndedFailed)?
+            UNQuestDisplay.BlocksText(ReportBlocks()):OfferedReward;
+        string OfferedReward=>"UNM_Reward".Translate(silver,UNMissionPolicy.Goodwill(tier),supported?.Name??"—",(difficulty*100).ToString("0")).ToString()+
             (legacyRepairReported?"\n"+"UNM_RepairPaymentUnknown".Translate(quest?.name??"—").ToString():"")+
             (technicalRepair?"\n"+"UNM_RepairTechnical".Translate(quest?.name??"—").ToString():"")+
             "\n"+PaymentStatus+CoreStatus+
             (offerClosedReason==1?"\n"+"UNPAY_Declined".Translate().ToString():offerClosedReason==2?"\n"+"UNPAY_Expired".Translate().ToString():"");
+        internal string SilverAward=>paymentTotal>0&&paymentTotal>=silver?
+            "UNN_SilverAward".Translate(silver,paymentTotal-silver,paymentTotal).ToString():
+            "UNN_ChangeUnknown".Translate().ToString();
+        internal List<UNQuestDisplay.Block> ReportBlocks()
+        {
+            if(quest?.EverAccepted!=true||(quest.State!=QuestState.EndedSuccess&&quest.State!=QuestState.EndedFailed))
+                return new List<UNQuestDisplay.Block>{new UNQuestDisplay.Block("UNUI_Reward",OfferedReward)};
+            var blocks=new List<UNQuestDisplay.Block>();
+            bool success=quest.State==QuestState.EndedSuccess;
+            string diplomatic="UNN_RecordedUN".Translate(UNSettlementReport.Change(recordedUNBefore,recordedUNAfter));
+            if(success)diplomatic+="\n"+"UNN_RecordedSupported".Translate(recordedSupportedName??supported?.Name??"—",
+                UNSettlementReport.Change(recordedSupportedBefore,recordedSupportedAfter));
+            else if(technicalRepair)diplomatic+="\n"+"UNN_TechnicalNoPenalty".Translate();
+            blocks.Add(new UNQuestDisplay.Block("UNN_ReportDiplomacy",diplomatic));
+            string silverText=success?SilverAward+"\n"+PaymentStatus:PaymentStatus;
+            if(legacyRepairReported)silverText+="\n"+"UNM_RepairPaymentUnknown".Translate(quest.name);
+            blocks.Add(new UNQuestDisplay.Block("UNN_ReportPayment",silverText));
+            if(success&&UNMissionPolicy.CoreEligible(tier))
+            {
+                string core=!coreRollDone?(settled?"UNN_CoreUnknown":"UNN_CorePending").Translate().ToString():
+                    coreMask==0?"UNR_NoCore".Translate().ToString():
+                    "UNR_CoreAward".Translate(CoreNames(coreMask)).ToString()+"\n"+
+                    (paymentTotal>0&&paymentDispatched==paymentTotal?
+                        "UNN_CoreSent".Translate().ToString():"UNN_CoreDispatchStatus".Translate(PaymentStatus).ToString());
+                blocks.Add(new UNQuestDisplay.Block("UNN_ReportBonus",core));
+            }
+            return blocks;
+        }
+
         public static string CoreNames(int mask)
         {
             var names=new List<string>();
@@ -107,6 +153,11 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);
             Scribe_Values.Look(ref coreRollDone,"unCoreRollDone",false);
             Scribe_Values.Look(ref coreMask,"unCoreMask",0);
+            Scribe_Values.Look(ref recordedUNBefore,"unRecordedUNBefore",UNSettlementReport.Unknown);
+            Scribe_Values.Look(ref recordedUNAfter,"unRecordedUNAfter",UNSettlementReport.Unknown);
+            Scribe_Values.Look(ref recordedSupportedBefore,"unRecordedSupportedBefore",UNSettlementReport.Unknown);
+            Scribe_Values.Look(ref recordedSupportedAfter,"unRecordedSupportedAfter",UNSettlementReport.Unknown);
+            Scribe_Values.Look(ref recordedSupportedName,"unRecordedSupportedName");
         }
     }
     public sealed class UNMissionManager : GameComponent
@@ -439,20 +490,21 @@ namespace UNPeacekeepers
             if(r==null||!UNMissionPolicy.CanSettle(q.EverAccepted,r.settled,success,q.State==QuestState.EndedFailed,objective?.CanRewardSuccess==true))return;
             var un=Authorization.GetUN();
             bool unAvailable=un!=null&&!un.defeated&&!un.deactivated;
-            int? unBefore=unAvailable&&!r.unGoodwillAttempted?(int?)un.PlayerGoodwill:null;
-            int? supportedBefore=ValidSupported(r.supported)&&!r.supportedGoodwillAttempted?(int?)r.supported.PlayerGoodwill:null;
+            // Observations are taken inside each once-only mutation, not at a later quest poll.
             if(!success)
             {
                 if(!r.unGoodwillAttempted)
                 {
                     r.unGoodwillAttempted=true;
-                    if(unAvailable)TryRewardStep(q,"failure goodwill",()=>UNContact.ApplyPrisonGoodwill(un,-5,"UNM_Failed".Translate(q.name).ToString()+" — "+UNQuestDisplay.Failure(objective?.FailureReason??UNMissionFailure.Unknown)));
+                    if(unAvailable)TryRewardStep(q,"failure goodwill",()=>
+                    {
+                        r.recordedUNBefore=un.PlayerGoodwill;
+                        UNContact.ApplyPrisonGoodwill(un,-5,"UNM_Failed".Translate(q.name).ToString()+" — "+UNQuestDisplay.Failure(objective?.FailureReason??UNMissionFailure.Unknown));
+                        r.recordedUNAfter=un.PlayerGoodwill;
+                    });
                 }
                 r.settled=true;
-                TryRewardStep(q,"failure notice",()=>UNNotice.QuestLetter(q,"UNN_MissionFailedTitle",
-                    "UNN_MissionFailedBody".Translate(q.name,
-                        UNQuestDisplay.Failure(objective?.FailureReason??UNMissionFailure.Unknown),
-                        UNNotice.ObservedChange(unBefore,unAvailable?(int?)un.PlayerGoodwill:null)).ToString(),LetterDefOf.NegativeEvent));
+                TryRewardStep(q,"failure notice",()=>CompletionLetter(q,r,objective,false));
                 return;
             }
             int g=UNMissionPolicy.Goodwill(r.tier);
@@ -487,7 +539,12 @@ namespace UNPeacekeepers
             if(!r.unGoodwillAttempted)
             {
                 r.unGoodwillAttempted=true;
-                if(unAvailable)TryRewardStep(q,"UN goodwill",()=>UNContact.ApplyPrisonGoodwill(un,g,q.name));
+                if(unAvailable)TryRewardStep(q,"UN goodwill",()=>
+                {
+                    r.recordedUNBefore=un.PlayerGoodwill;
+                    UNContact.ApplyPrisonGoodwill(un,g,q.name);
+                    r.recordedUNAfter=un.PlayerGoodwill;
+                });
             }
             if(!r.supportedGoodwillAttempted)
             {
@@ -495,23 +552,33 @@ namespace UNPeacekeepers
                 if(ValidSupported(r.supported))TryRewardStep(q,"supported faction goodwill",()=>
                 {
                     var previous=exactRewardFaction;exactRewardFaction=r.supported;
-                    try{r.supported.TryAffectGoodwillWith(Faction.OfPlayer,g,true,true);}
+                    try
+                    {
+                        r.recordedSupportedName=r.supported.Name;
+                        r.recordedSupportedBefore=r.supported.PlayerGoodwill;
+                        r.supported.TryAffectGoodwillWith(Faction.OfPlayer,g,true,true);
+                        r.recordedSupportedAfter=r.supported.PlayerGoodwill;
+                    }
                     finally{exactRewardFaction=previous;}
                 });
             }
             r.settled=true;
             TryRewardStep(q,"silver delivery",DeliverParcels);
-            TryRewardStep(q,"success notice",()=>
-            {
-                string award=r.paymentTotal>0&&r.paymentTotal>=r.silver?
-                    "UNN_SilverAward".Translate(r.silver,r.paymentTotal-r.silver,r.paymentTotal).ToString():
-                    "UNN_ChangeUnknown".Translate().ToString();
-                UNNotice.QuestLetter(q,"UNN_MissionSuccessTitle","UNN_MissionSuccessBody".Translate(q.name,
-                    UNNotice.ObservedChange(unBefore,unAvailable?(int?)un.PlayerGoodwill:null),
-                    r.supported?.Name??"—",UNNotice.ObservedChange(supportedBefore,ValidSupported(r.supported)?(int?)r.supported.PlayerGoodwill:null),
-                    award,r.PaymentStatus).ToString()+r.CoreStatus,LetterDefOf.PositiveEvent);
-            });
+            TryRewardStep(q,"success notice",()=>CompletionLetter(q,r,objective,true));
             TryRewardStep(q,"supplemental offer",()=>OfferSupplement(q,r,objective));
+        }
+        static void CompletionLetter(Quest q,UNMissionReward r,UNMissionObjective objective,bool success)
+        {
+            string intro=(success?"UNN_ReportSuccessIntro":"UNN_ReportFailureIntro").Translate(q.name);
+            string body=intro;
+            if(!success)body+="\n\n"+UNQuestDisplay.Section("UNUI_Result",
+                UNQuestDisplay.Failed(objective?.FailureReason??UNMissionFailure.Unknown));
+            body+="\n\n"+UNQuestDisplay.Section("UNQ_FinalSnapshot",
+                objective?.RecordedResult??"UNQ_SnapshotUnavailable".Translate().ToString());
+            body+="\n\n"+UNQuestDisplay.BlocksText(r.ReportBlocks());
+            body+="\n\n"+"UNN_ReportSnapshotFooter".Translate();
+            UNNotice.QuestLetter(q,success?"UNN_MissionSuccessTitle":"UNN_MissionFailedTitle",
+                body,success?LetterDefOf.PositiveEvent:LetterDefOf.NegativeEvent);
         }
         static void TryRewardStep(Quest q,string step,Action action)
         {

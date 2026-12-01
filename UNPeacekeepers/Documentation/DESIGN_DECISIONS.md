@@ -81,3 +81,6 @@ Native, strukturierte Ultimatum-, Auslieferungs-, Festnahme- und Interventionsmi
 
 ## AP 5 – Questbuch und Missionsfortschritt
 Native Questdetails mit getrennten dynamisch gemessenen Abschnitten, echten Fortschrittsbalken und rein beobachtenden Gegnerzahlen bei Rettung/Festnahme. Fortschrittssnapshot vor Cleanup; unbekannte alte Abschlussstände nicht rekonstruieren. Bestehende Missionsbedingungen, Funkpflicht, Ziele und Abrechnung unverändert. Ingame-Abnahme ausstehend.
+
+## AP 6 – Missionsabschluss und Belohnungen
+Dauerhafte beobachtete Gunststände pro Fraktion, getrennte Silberabrechnung und Versand, Kernstatus, individuelle native Abschlussberichte auf Basis des vor Cleanup gespeicherten Fortschritts. Keine nachträgliche Schätzung oder erneute Buchung alter Ergebnisse. Bestehende Belohnungsregeln, Idempotenzschutz und Ressourcen unverändert. Ingame-Abnahme offen.
