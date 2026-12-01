@@ -237,6 +237,9 @@ class Program
         Check(UNCrimePolicy.UNAttackPoints(false,false)==50&&UNCrimePolicy.UNAttackPoints(true,false)==75&&UNCrimePolicy.UNAttackPoints(false,true)==75,"UN attack minimum and existing aggravating tiers");
         Check(UNCrimePolicy.UNAttackQualifies(true,true,true,true,true,true),"Forced direct attack counts even during hostilities");
         Check(!UNCrimePolicy.UNAttackQualifies(true,true,true,false,true,false),"Automatic defense against hostile UN excluded");
+        Check(UNCrimePolicy.UNAttackQualifies(true,true,true,false,false,false),"Initial uncommanded aimed attack on neutral UN");
+        Check(!UNCrimePolicy.UNAttackQualifies(true,true,true,false,false,true),"Automatic counterfire during local UN defence excluded");
+        Check(UNCrimePolicy.UNAttackQualifies(true,true,true,true,false,true),"Explicit new order during local UN defence still counted");
         Check(!UNCrimePolicy.UNAttackQualifies(true,true,false,true,false,false),"Accidental impact not a direct attack");
         Check(!UNCrimePolicy.UNAttackQualifies(true,false,true,true,false,false),"Other factions unchanged");
         Check(!UNCrimePolicy.UNAttackQualifies(false,true,true,true,false,false),"Third party excluded");

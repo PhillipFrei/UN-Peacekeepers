@@ -39,7 +39,8 @@ namespace UNPeacekeepers
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 orders=orders??new List<UNDefenseOrder>();
-                orders.RemoveAll(o=>o?.defender==null||o.attacker==null);
+                // A missing attacker still needs cleanup of its persisted owned job.
+                orders.RemoveAll(o=>o?.defender==null);
                 byPawn.Clear();
                 foreach(var o in orders)byPawn[o.defender]=o;
             }
@@ -155,7 +156,7 @@ namespace UNPeacekeepers
             if(p==null)return;
             byPawn.Remove(p);
             // Never interrupt an unrelated native job (e.g. medical aid, departure, capture).
-            if(p.Spawned&&!p.Dead&&!p.Downed&&order.jobId>=0&&p.CurJob?.loadID==order.jobId)
+            if(p.Spawned&&!p.Dead&&p.jobs!=null&&order.jobId>=0&&p.CurJob?.loadID==order.jobId)
                 p.jobs.EndCurrentJob(JobCondition.InterruptForced);
         }
 
@@ -178,7 +179,10 @@ namespace UNPeacekeepers
                 var enemy=current.targetA.Thing??p.mindState?.enemyTarget;
                 if(enemy!=null&&!enemy.Destroyed&&enemy.Spawned&&enemy.Map==p.Map&&
                     (!(enemy is Pawn ep)||!ep.Dead&&!ep.Downed&&!ep.IsPrisoner)&&
-                    (enemy==target||enemy.Faction!=null&&p.Faction.HostileTo(enemy.Faction)))return;
+                    (enemy.Faction!=null&&p.Faction.HostileTo(enemy.Faction)||
+                     enemy==target&&current.def!=JobDefOf.Wait_Combat))return;
+                // Wait_Combat may be a passive native guard duty while faction-neutral.
+                // Do not mistake its enemyTarget for an actual firing or melee order.
             }
             var verb=p.TryGetAttackVerb(target,false);
             if(verb==null)return;
@@ -210,8 +214,11 @@ namespace UNPeacekeepers
             if(job==null)return;
             job.expiryInterval=360;
             job.checkOverrideOnExpire=false;
-            order.jobId=job.loadID;
+            order.jobId=-1;
             p.jobs.StartJob(job,JobCondition.InterruptForced);
+            // Capture the ID of the actual installed job, including allocators that
+            // assign it during StartJob. Never claim a different replacement job.
+            if(ReferenceEquals(p.CurJob,job))order.jobId=p.CurJob.loadID;
         }
     }
 }

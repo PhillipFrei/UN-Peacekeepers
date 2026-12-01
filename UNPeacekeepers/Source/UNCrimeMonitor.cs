@@ -106,11 +106,11 @@ namespace UNPeacekeepers
         // Track the last attack order per source and target across saves. One ongoing
         // order remains one offence regardless of burst count or time spent fighting.
         // For a launcher without a job, group directly aimed shots by a short quiet gap.
-        internal void DirectUNAttack(Thing source,Pawn victim,bool forced,int order,bool priorHostile,bool priorAlly,Map map,Faction priorFaction=null)
+        internal void DirectUNAttack(Thing source,Pawn victim,bool forced,int order,bool priorHostile,bool priorAlly,Map map,Faction priorFaction=null,bool priorLocalDefense=false)
         {
             var un=priorFaction??victim?.Faction;
             if(Current.ProgramState!=ProgramState.Playing||!UNCrimePolicy.UNAttackQualifies(
-                source?.Faction==Faction.OfPlayer,UNContact.IsUN(un),true,forced,priorHostile,Defense(victim))||
+                source?.Faction==Faction.OfPlayer,UNContact.IsUN(un),true,forced,priorHostile,Defense(victim)||priorLocalDefense)||
                 un.defeated||un.deactivated||map==null)return;
             int now=Find.TickManager.TicksGame;
             string key=source.ThingID+":"+victim.ThingID;
@@ -236,6 +236,10 @@ namespace UNPeacekeepers
         {
             static void Postfix(Projectile __instance,Thing launcher,LocalTargetInfo intendedTarget)
             {
+                // Snapshot *before* this shot creates a local defensive order. Otherwise
+                // the initiating shot could incorrectly become exempt from AP12.
+                bool priorLocalDefense=intendedTarget.Thing is Pawn priorTarget&&
+                    UNDefense.Instance?.LocalHostility(priorTarget,launcher)==true;
                 // An incoming aimed shot starts defensive readiness even if it misses.
                 if(intendedTarget.Thing is Pawn threatened&&UNContact.IsUN(threatened.Faction)&&!threatened.Dead)
                     UNDefense.Observe(threatened,launcher);
@@ -246,7 +250,7 @@ namespace UNPeacekeepers
                     // intendedTarget is the aim, not the projectile's eventual accidental hit.
                     bool forced=Deliberate(pawn,target);
                     Instance?.DirectUNAttack(launcher,target,forced,forced?pawn.CurJob.loadID:-1,
-                        target.Faction.HostileTo(Faction.OfPlayer),target.Faction.PlayerRelationKind==FactionRelationKind.Ally,target.Map);
+                        target.Faction.HostileTo(Faction.OfPlayer),target.Faction.PlayerRelationKind==FactionRelationKind.Ally,target.Map,priorLocalDefense:priorLocalDefense);
                 }
                 if(__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID,UNNoticeTarget.ForThing(launcher));
             }

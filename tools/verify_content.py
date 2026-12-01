@@ -234,3 +234,11 @@ assert 'UNDefense.Instance?.Engaged(pawn)==true' in convention
 print('AP13 local defensive scope, native jobs, expiry, persistent references and AP12 separation verified statically.')
 
 assert 's.defensePosition,s.defenseLord,s.prisoner' in crime and 'if(newEngagement)nextCheck=0' in defense
+
+# AP14: preserve orphaned defensive records until their actual owned jobs are cleaned.
+assert 'orders.RemoveAll(o=>o?.defender==null);' in defense
+assert 'ReferenceEquals(p.CurJob,job)' in defense and 'current.def!=JobDefOf.Wait_Combat' in defense
+assert 'Defense(victim)||priorLocalDefense' in crime
+assert crime.index('bool priorLocalDefense=intendedTarget')<crime.index('UNDefense.Observe(threatened,launcher)')
+assert 'priorLocalDefense:priorLocalDefense' in crime
+print('AP14 cross-package local defence accounting and persisted job ownership checked statically.')

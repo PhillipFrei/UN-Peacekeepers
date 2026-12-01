@@ -61,3 +61,6 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] Lange Gefechte, mehrere Angreifer, blockierte Schusslinie, keine erreichbare Position, Fremdmod-Waffen/Kampfmod; Player.log auf Fehler, tatsächliche Jobwahl und Verzögerung prüfen. Kein automatischer Ingame-Nachweis durch CI.
 
 - [ ] Tödlicher erster Treffer: überlebende Angehörige desselben Lords reagieren anhand der vor dem Treffer erfassten Gruppenreferenz. Wiederholte Treffer verlängern den Zustand ohne erneute Sofortprüfung aller Jobs.
+
+## AP14 – Gesamtprüfung und Abnahme
+AP9–13 zusammen mit den bisherigen AP1–8-Regressionsprüfungen betrachtet. AP12/13-Schnittstelle: lokale Feindschaft vor dem aktuellen Projektil erfassen; kein falscher neuer diplomatischer Abzug für automatische Gegenwehr, aber ausdrückliche Angriffe weiterhin strafbar. Fehlende Angreiferreferenz nach Laden lässt die gezielte Jobbereinigung zu, tatsächliche Job-ID nach Installation erfassen, neutrale Wait_Combat-Wache nicht als aktiven Angriff werten. Keine weiteren Gameplay-, Grafik- oder Designänderungen. Konsolidierte Ingame-Testmatrix: AP14_ACCEPTANCE.md. Alle Laufzeittests bleiben bis zu dokumentierter Spielausführung offen; Paket aus genehmigten 27 Assets finalisieren.
