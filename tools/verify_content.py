@@ -313,3 +313,15 @@ assert 'CanReachMapEdge(c,TraverseParms.For(TraverseMode.PassDoors))' in urban
 for project in mod.rglob('*.csproj'):
     assert 'CustomBaseFramework' not in project.read_text()
 print('AP18 no-CBF XML path and indexed urban candidate selection checked statically.')
+
+# AP19: newly hostile nominal support counts; dense urban fallback and hospital access.
+assert 'SupportSpawnLimit(bool hostile,int remainingSlots)' in policy
+assert 'SupportSlots(map,un)' in sites and 'SupportSlots(map,supportedFaction)' in sites
+assert 'faction==enemyFaction||faction.HostileTo(Faction.OfPlayer)' in sites
+assert 'if(force.Count>0)LordMaker' in sites and 'if(defenders.Count>0)LordMaker' in sites
+assert 'FindCenter(map,index,3,1)' in urban and 'FindCenter(map,index,1,1)' in urban
+assert 'map.reachability.CanReach(center,door,PathEndMode.OnCell,TraverseParms.For(TraverseMode.PassDoors))' in urban
+# The final installer's original asset and workshop-preview rules remain strict.
+assert len(approved)==29 and approved['About/ModIcon.png']==approved['Textures/UN/Emblem.png']
+assert not any(cbf.lower() in (p.read_text().lower()) for p in mod.rglob('*.csproj'))
+print('AP19 cross-package cap and urban-access invariants verified statically.')

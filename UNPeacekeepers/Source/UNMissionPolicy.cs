@@ -15,6 +15,10 @@ namespace UNPeacekeepers
         public const int MaxMissionEnemies=150;
         public static int EnemySlots(int existing)=>MaxMissionEnemies-Math.Min(MaxMissionEnemies,Math.Max(0,existing));
         public static int LimitEnemySpawn(int requested,int existing)=>Math.Min(Math.Max(0,requested),EnemySlots(existing));
+        // A nominal support faction may have become hostile between offer and arrival.
+        // Do not impose the enemy cap on actual friendly reinforcements.
+        public static int SupportSpawnLimit(bool hostile,int remainingSlots)
+            =>hostile?Math.Max(0,Math.Min(MaxMissionEnemies,remainingSlots)):int.MaxValue;
         // Clamp before integer conversion: huge modded storyteller budgets cannot overflow.
         public static int RescueGuardCount(float budget)=>float.IsNaN(budget)?1:
             (int)Math.Min(MaxMissionEnemies,Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero)));

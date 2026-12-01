@@ -39,6 +39,15 @@ class Program
         }
         Check(UNMissionPolicy.EnemySlots(1)==149&&UNMissionPolicy.EnemySlots(149)==1&&UNMissionPolicy.EnemySlots(150)==0,"Leader and existing opponents count");
         Check(UNMissionPolicy.EnemySlots(int.MaxValue)==0&&UNMissionPolicy.EnemySlots(int.MinValue)==150,"Safe slot bounds");
+        for(int existing=0;existing<=300;existing++)
+        {
+            int slots=UNMissionPolicy.EnemySlots(existing);
+            Check(UNMissionPolicy.SupportSpawnLimit(false,slots)==int.MaxValue,"Friendly support retains original scaling");
+            Check(UNMissionPolicy.SupportSpawnLimit(true,slots)==slots,"Hostile support consumes only remaining enemy slots");
+            int first=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,slots));
+            int second=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,UNMissionPolicy.EnemySlots(existing+first)));
+            Check(existing>=150?first+second==0:existing+first+second<=150,"Sequential hostile support respects cap");
+        }
         // The floor is independent of budget/difficulty, based on actual spawned count.
         for(int kind=-1;kind<=7;kind++)
         for(int actual=0;actual<=100;actual++)

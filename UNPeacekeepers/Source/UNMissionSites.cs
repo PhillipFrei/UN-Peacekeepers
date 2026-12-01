@@ -1409,8 +1409,18 @@ namespace UNPeacekeepers
                     if(enemies.Count>0)
                         LordMaker.MakeNewLord(enemyFaction,kind==3||kind==6?(LordJob)new LordJob_DefendPoint(center,15f,45f):(LordJob)new LordJob_AssaultThings(enemyFaction,assaultTargets),map,enemies);
                     var un=Authorization.GetUN();
-                    if(un!=null){var force=Group(map,un,enemyBudget*0.1f,center+new IntVec3(-12,0,0));allies.AddRange(force);LordMaker.MakeNewLord(un,new LordJob_DefendPoint(center,12f,45f),map,force);}
-                    if(kind==5){var defenders=Group(map,supportedFaction,enemyBudget*0.25f,center);allies.AddRange(defenders);LordMaker.MakeNewLord(supportedFaction,new LordJob_DefendPoint(center,15f,45f),map,defenders);}
+                    if(un!=null)
+                    {
+                        var force=Group(map,un,enemyBudget*0.1f,center+new IntVec3(-12,0,0),SupportSlots(map,un));
+                        allies.AddRange(force);
+                        if(force.Count>0)LordMaker.MakeNewLord(un,new LordJob_DefendPoint(center,12f,45f),map,force);
+                    }
+                    if(kind==5)
+                    {
+                        var defenders=Group(map,supportedFaction,enemyBudget*0.25f,center,SupportSlots(map,supportedFaction));
+                        allies.AddRange(defenders);
+                        if(defenders.Count>0)LordMaker.MakeNewLord(supportedFaction,new LordJob_DefendPoint(center,15f,45f),map,defenders);
+                    }
                     foreach(var p in enemies.Concat(allies))map.attackTargetsCache.UpdateTarget(p);
                     UpdateEnemyRoster();
                 }
@@ -1428,6 +1438,11 @@ namespace UNPeacekeepers
                     (p.Faction==enemyFaction||p.Faction.HostileTo(Faction.OfPlayer)))
                     existing.Add(p);
             return UNMissionPolicy.EnemySlots(existing.Count);
+        }
+        int SupportSlots(Map map,Faction faction)
+        {
+            bool hostile=faction!=null&&(faction==enemyFaction||faction.HostileTo(Faction.OfPlayer));
+            return UNMissionPolicy.SupportSpawnLimit(hostile,hostile?RemainingEnemySlots(map):0);
         }
         void GenerateRescueGuards(Map map,IntVec3 center)
         {

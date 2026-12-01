@@ -60,12 +60,12 @@ namespace UNPeacekeepers
             }
         }
 
-        static IntVec3 FindCenter(Map map,UrbanIndex index,int size)
+        static IntVec3 FindCenter(Map map,UrbanIndex index,int size,int stride=3)
         {
             var candidates=new List<(IntVec3 cell,int urban,float distance)>();
             int margin=Math.Max(5,size/2+2);
-            for(int z=margin;z<map.Size.z-margin;z+=3)
-            for(int x=margin;x<map.Size.x-margin;x+=3)
+            for(int z=margin;z<map.Size.z-margin;z+=stride)
+            for(int x=margin;x<map.Size.x-margin;x+=stride)
             {
                 var c=new IntVec3(x,0,z);
                 if(!FreePlot(map,CellRect.CenteredOn(c,size,size)))continue;
@@ -92,6 +92,9 @@ namespace UNPeacekeepers
             }
             if(!center.IsValid)center=FindCenter(map,index,3);
             if(!center.IsValid)center=FindCenter(map,index,1);
+            // On a very dense city the stride-3 sampling can miss narrow openings.
+            if(!center.IsValid)center=FindCenter(map,index,3,1);
+            if(!center.IsValid)center=FindCenter(map,index,1,1);
             if(!center.IsValid)return center;
 
             // An existing urban area is authoritative, regardless of which mod built it.
@@ -172,6 +175,9 @@ namespace UNPeacekeepers
                 var area=CellRect.CenteredOn(c,15,10);
                 var door=new IntVec3(area.CenterCell.x,0,area.minZ-1);
                 if(!door.InBounds(map)||!door.Standable(map)||!ReachableFromEdge(map,door))continue;
+                // The building must not surround the plaza, and the entrance must
+                // be on the same accessible network as the actual handover point.
+                if(!map.reachability.CanReach(center,door,PathEndMode.OnCell,TraverseParms.For(TraverseMode.PassDoors)))continue;
                 BuildShell(map,area,false,Faction.OfPlayer,owned);
                 for(int i=0;i<Math.Min(12,beds);i++)
                 {

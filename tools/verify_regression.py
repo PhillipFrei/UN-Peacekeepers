@@ -117,8 +117,14 @@ for line in [
 # Preserve the native budget and support lines exactly against the inspected live base.
 live=subprocess.check_output(['git','show','85412a0be826324e5edd951995ef27d721b0c878:'+site],cwd=root).decode()
 for line in live.splitlines():
-    if any(marker in line for marker in ['o.enemyBudget=StorytellerUtility', 'enemyBudget*0.1f', 'enemyBudget*0.25f']):
+    if 'o.enemyBudget=StorytellerUtility' in line:
         assert line in s,line
+# AP19: only hostility-dependent caps and empty-group guards were added to support.
+assert 'Group(map,un,enemyBudget*0.1f,center+new IntVec3(-12,0,0),SupportSlots(map,un))' in s
+assert 'Group(map,supportedFaction,enemyBudget*0.25f,center,SupportSlots(map,supportedFaction))' in s
+assert 'allies.AddRange(force)' in s and 'allies.AddRange(defenders)' in s
+assert 'if(force.Count>0)LordMaker.MakeNewLord(un,new LordJob_DefendPoint(center,12f,45f),map,force)' in s
+assert 'if(defenders.Count>0)LordMaker.MakeNewLord(supportedFaction,new LordJob_DefendPoint(center,15f,45f),map,defenders)' in s
 assert 'TryAffectGoodwillWith' not in s
 selection=s[s.index('internal static Faction RescueEnemy'):s.index('public static bool Supports')]
 assert selection.count('.SetRelation(')==2 and selection.count('isolated.SetRelation(')==2
