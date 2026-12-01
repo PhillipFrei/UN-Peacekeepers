@@ -62,18 +62,28 @@ namespace UNPeacekeepers
         {
             if(Current.ProgramState!=ProgramState.Playing||victim==null||!UNContact.IsUN(victim.Faction)||
                 victim.IsPrisoner||!Threat(attacker)||victim.Map==null||victim.Map!=attacker.Map)return;
-            try{Instance?.Register(victim,attacker);}
+            ObserveDamage(victim,attacker,victim.Faction,victim.Map,victim.Position,victim.GetLord(),victim.IsPrisoner);
+        }
+
+        // Lethal hits can despawn the victim and remove its lord membership before
+        // the damage postfix. Use the actual pre-hit location and group.
+        internal static void ObserveDamage(Pawn victim,Thing attacker,Faction faction,Map map,IntVec3 position,Lord lord,bool prisoner)
+        {
+            if(Current.ProgramState!=ProgramState.Playing||victim==null||!UNContact.IsUN(faction)||
+                prisoner||!Threat(attacker)||map==null||map!=attacker.Map)return;
+            try{Instance?.Register(victim,attacker,position,lord);}
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Defensive engagement unavailable: "+ex,83197061);}
         }
 
-        void Register(Pawn victim,Thing attacker)
+        void Register(Pawn victim,Thing attacker,IntVec3 position,Lord lord)
         {
             int now=Find.TickManager.TicksGame;
-            var members=victim.GetLord()?.ownedPawns?.ToList()??new List<Pawn>();
+            var members=lord?.ownedPawns?.ToList()??new List<Pawn>();
+            bool newEngagement=false;
             if(!members.Contains(victim))members.Add(victim);
             foreach(var p in members)
             {
-                if(!Ready(p)||p.Map!=attacker.Map||!p.Position.InHorDistOf(victim.Position,65f))continue;
+                if(!Ready(p)||p.Map!=attacker.Map||!p.Position.InHorDistOf(position,65f))continue;
                 // Do not interrupt a native abduction already carrying its target.
                 if(p.carryTracker?.CarriedThing is Pawn||p.CurJob?.def==JobDefOf.Kidnap)continue;
                 if(!byPawn.TryGetValue(p,out var order))
@@ -84,11 +94,12 @@ namespace UNPeacekeepers
                 // Do not thrash jobs if several opponents shoot in the same interval.
                 // Keep a valid current threat for a group member, except the directly attacked pawn.
                 if(order.attacker!=attacker&&Active(order,now)&&p!=victim)continue;
+                if(order.attacker!=attacker||!Active(order,now))newEngagement=true;
                 order.attacker=attacker;
                 order.expires=now+UNRules.DefenseEngagementTicks;
             }
             // On the next game tick, not inside damage or projectile code.
-            nextCheck=0;
+            if(newEngagement)nextCheck=0;
         }
 
         internal bool LocalHostility(Pawn defender,Thing attacker)
@@ -165,8 +176,9 @@ namespace UNPeacekeepers
                 // Regular intervention and reinforcement AI already fighting a valid
                 // enemy remains authoritative; never replace a working combat order.
                 var enemy=current.targetA.Thing??p.mindState?.enemyTarget;
-                if(Threat(enemy)&&enemy.Map==p.Map&&
-                    (enemy==target||p.Faction.HostileTo(enemy.Faction)))return;
+                if(enemy!=null&&!enemy.Destroyed&&enemy.Spawned&&enemy.Map==p.Map&&
+                    (!(enemy is Pawn ep)||!ep.Dead&&!ep.Downed&&!ep.IsPrisoner)&&
+                    (enemy==target||enemy.Faction!=null&&p.Faction.HostileTo(enemy.Faction)))return;
             }
             var verb=p.TryGetAttackVerb(target,false);
             if(verb==null)return;

@@ -222,13 +222,15 @@ print('AP12 separate saved attack accounting, native immediate report and locali
 # AP13: temporary local defensive reaction, independent of the diplomatic rule.
 defense=src('UNDefense')
 assert 'unLocalDefenseOrders' in defense and 'Scribe_References.Look(ref attacker' in defense
-assert 'victim.GetLord()?.ownedPawns' in defense and 'UNRules.DefenseActive' in defense
+assert 'lord?.ownedPawns' in defense and 'UNRules.DefenseActive' in defense
 assert 'order.attacker==attacker' in defense and 'typeof(GenHostility)' in defense
 assert 'p.jobs.StartJob(job,JobCondition.InterruptForced)' in defense and 'CastPositionFinder.TryFindCastPosition' in defense
 assert 'JobDefOf.AttackStatic' in defense and 'JobDefOf.AttackMelee' in defense
 assert 'order.jobId>=0&&p.CurJob?.loadID==order.jobId' in defense and 'byPawn.Remove(p)' in defense
 assert 'JobDefOf.Kidnap' in defense and 'verb is Verb_UNLiberation' in defense
 assert 'TryAffectGoodwillWith' not in defense and 'SetRelation' not in defense and 'LordMaker' not in defense
-assert 'UNDefense.Observe(threatened,launcher)' in crime and 'UNDefense.Observe(s.victim,s.source)' in crime
+assert 'UNDefense.Observe(threatened,launcher)' in crime and 'UNDefense.ObserveDamage(s.victim,s.source,s.faction,s.map' in crime
 assert 'UNDefense.Instance?.Engaged(pawn)==true' in convention
 print('AP13 local defensive scope, native jobs, expiry, persistent references and AP12 separation verified statically.')
+
+assert 's.defensePosition,s.defenseLord,s.prisoner' in crime and 'if(newEngagement)nextCheck=0' in defense

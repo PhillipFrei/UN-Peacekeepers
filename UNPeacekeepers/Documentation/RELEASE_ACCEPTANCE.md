@@ -59,3 +59,5 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] Besucher (Vanilla/Hospitality), Verstärkung, Intervention, Festnahme: Angriff auf eigene Gruppe löst Abwehr aus; native funktionierende Kampfaufträge und Gefangenentransport werden nicht überschrieben; keine Änderung von Missionsbedingungen. Keine absichtliche zusätzliche Flächenwaffenanwendung durch lokalen Override.
 - [ ] Gegner kampfunfähig/Tod/Karte verlassen, Save/Load mitten im Kampf, Bedrohung endet; nur eigene temporäre Jobs beenden, ursprüngliche Duties/Genfer Abreise fortsetzen. Neutrale andere Fraktionen und andere Gruppen nicht automatisch feindlich.
 - [ ] Lange Gefechte, mehrere Angreifer, blockierte Schusslinie, keine erreichbare Position, Fremdmod-Waffen/Kampfmod; Player.log auf Fehler, tatsächliche Jobwahl und Verzögerung prüfen. Kein automatischer Ingame-Nachweis durch CI.
+
+- [ ] Tödlicher erster Treffer: überlebende Angehörige desselben Lords reagieren anhand der vor dem Treffer erfassten Gruppenreferenz. Wiederholte Treffer verlängern den Zustand ohne erneute Sofortprüfung aller Jobs.

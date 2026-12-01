@@ -149,7 +149,7 @@ namespace UNPeacekeepers
         }
         internal sealed class DamageSnapshot
         {
-            public Pawn victim;public Thing source;public bool downed,prisoner,hostile,ally,deliberate,activeFighter,meleeOrder;public int order;public Faction faction;public Map map;
+            public Pawn victim;public Thing source;public bool downed,prisoner,hostile,ally,deliberate,activeFighter,meleeOrder;public int order;public Faction faction;public Map map;public IntVec3 defensePosition;public Lord defenseLord;
         }
         [ThreadStatic] static List<DamageSnapshot> damageStack;
         [HarmonyPatch(typeof(Thing),nameof(Thing.TakeDamage))]
@@ -160,6 +160,8 @@ namespace UNPeacekeepers
                 __state=null;if(Current.ProgramState!=ProgramState.Playing||!(__instance is Pawn p)||!p.RaceProps.Humanlike||p.Dead||dinfo.Amount<=0||dinfo.Instigator==null)return;
                 var src=dinfo.Instigator;var attacker=src as Pawn;
                 __state=new DamageSnapshot{victim=p,source=src,downed=p.Downed,prisoner=p.IsPrisonerOfColony,faction=p.Faction,map=p.Map,ally=p.Faction?.PlayerRelationKind==FactionRelationKind.Ally,hostile=p.Faction?.HostileTo(Faction.OfPlayer)??false,deliberate=Deliberate(attacker,p),meleeOrder=attacker?.CurJob?.def==JobDefOf.AttackMelee,order=attacker?.CurJob?.loadID??-1,activeFighter=p.CurJob?.def==JobDefOf.AttackMelee||p.CurJob?.def==JobDefOf.AttackStatic||p.CurJob?.def==JobDefOf.Wait_Combat};
+                if(UNContact.IsUN(__state.faction))
+                {__state.defensePosition=p.Position;__state.defenseLord=p.GetLord();}
                 if(damageStack==null)damageStack=new List<DamageSnapshot>();damageStack.Add(__state);
             }
             static void Postfix(DamageSnapshot __state,DamageWorker.DamageResult __result)
@@ -169,7 +171,8 @@ namespace UNPeacekeepers
                 if(s.victim.Faction==Faction.OfPlayer && s.source is Pawn attacker && attacker.Faction!=Faction.OfPlayer)m.NoteDefense(attacker);
                 // Actual incoming harm, including melee and attributable mod weapons.
                 // This is self-defence only; AP12 diplomatic accounting stays independent.
-                if(UNContact.IsUN(s.faction)&&s.victim.Spawned)UNDefense.Observe(s.victim,s.source);
+                if(UNContact.IsUN(s.faction))UNDefense.ObserveDamage(s.victim,s.source,s.faction,s.map,
+                    s.defensePosition,s.defenseLord,s.prisoner);
                 if(UNContact.IsUN(s.faction)&&s.deliberate&&s.meleeOrder)
                     m.DirectUNAttack(s.source,s.victim,true,s.order,s.hostile,s.ally,s.map,s.faction);
                 else if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
