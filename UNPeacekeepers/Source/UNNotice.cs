@@ -33,11 +33,19 @@ namespace UNPeacekeepers
         }
         internal GlobalTargetInfo? Resolve()
         {
-            if(thing!=null&&!thing.Destroyed&&(!(thing is Pawn p)||!p.Dead)&&CameraJumper.CanJump(thing))
-                return new GlobalTargetInfo(thing);
-            if(map!=null&&Find.Maps.Contains(map)&&cell.IsValid&&cell.InBounds(map))
-                return new GlobalTargetInfo(cell,map);
-            if(tile!=PlanetTile.Invalid)return new GlobalTargetInfo(tile);
+            try
+            {
+                if(thing!=null&&!thing.Destroyed&&(!(thing is Pawn p)||!p.Dead)&&CameraJumper.CanJump(thing))
+                    return new GlobalTargetInfo(thing);
+            }
+            catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Incident person target unavailable: "+ex,83197031);}
+            try
+            {
+                if(map!=null&&Find.Maps.Contains(map)&&cell.IsValid&&cell.InBounds(map))
+                    return new GlobalTargetInfo(cell,map);
+                if(tile!=PlanetTile.Invalid)return new GlobalTargetInfo(tile);
+            }
+            catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Incident location unavailable: "+ex,83197032);}
             return null;
         }
         public void ExposeData()
@@ -198,8 +206,18 @@ namespace UNPeacekeepers
 
         internal static LookTargets Targets(IEnumerable<GlobalTargetInfo> candidates)
         {
-            var valid=candidates?.Where(t=>CameraJumper.CanJump(t)).Distinct().ToList();
-            return valid?.Count>0?new LookTargets(valid):LookTargets.Invalid;
+            var valid=new List<GlobalTargetInfo>();
+            if(candidates!=null)
+            {
+                try
+                {
+                    foreach(var t in candidates)
+                        try{if(CameraJumper.CanJump(t)&&!valid.Contains(t))valid.Add(t);}
+                        catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Skipped invalid letter target: "+ex,83197033);}
+                }
+                catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Letter target enumeration incomplete: "+ex,83197034);}
+            }
+            return valid.Count>0?new LookTargets(valid):LookTargets.Invalid;
         }
         internal static LookTargets People(IEnumerable<Pawn> people,Thing additional=null)
         {
@@ -211,7 +229,10 @@ namespace UNPeacekeepers
         internal static LookTargets QuestTargets(Quest quest,LookTargets original=null)
         {
             var targets=original?.targets??Enumerable.Empty<GlobalTargetInfo>();
-            return Targets(targets.Concat(quest?.QuestLookTargets??Enumerable.Empty<GlobalTargetInfo>()));
+            IEnumerable<GlobalTargetInfo> questTargets=null;
+            try{questTargets=quest?.QuestLookTargets;}
+            catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Quest targets unavailable: "+ex,83197035);}
+            return Targets(targets.Concat(questTargets??Enumerable.Empty<GlobalTargetInfo>()));
         }
 
         private static void SendReport(string title,string body,LetterDef def,LookTargets targets,bool critical,Quest quest=null)

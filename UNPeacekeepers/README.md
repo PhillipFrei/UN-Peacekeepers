@@ -106,7 +106,7 @@ Download the finalized ZIP, extract its `UNPeacekeepers` folder into RimWorld's 
 
 The binding UI specification is [DESIGN_MASTER.md](Documentation/DESIGN_MASTER.md). See the [UI inventory](Documentation/UI_DESIGN.md) and [in-game test matrix](https://github.com/PhillipFrei/UN-Peacekeepers/blob/release/0.3.6-alpha/docs/v0.3.6-ingame-checklist.md).
 
-On Steam for Mac, open RimWorld → Properties → Installed Files → Browse. Replace the existing local mod folder with `UNPeacekeepers` from the final ZIP in `Mods`. If Steam opens a folder containing only the application bundle, use Finder → Show Package Contents and locate the existing RimWorld `Mods` directory. Enable Harmony, Vanilla Expanded Framework and UN Peacekeepers in the game. Check the SHA256 alongside the ZIP with `shasum -a 256 -c UN_Peacekeepers_v0.3.6-alpha_Design-Overhaul.zip.sha256`.
+On Steam for Mac, open RimWorld → Properties → Installed Files → Browse. Replace the existing local mod folder with `UNPeacekeepers` from the final ZIP in `Mods`. If Steam opens a folder containing only the application bundle, use Finder → Show Package Contents and locate the existing RimWorld `Mods` directory. Enable Harmony, Vanilla Expanded Framework and UN Peacekeepers in the game. Check the SHA256 alongside the ZIP with `shasum -a 256 -c UN_Peacekeepers_v0.3.6-alpha_AP8_Final.zip.sha256`.
 
 ### Geneva Convention decision letter correction
 The ten-person initial delegation now uses a persistent native ChoiceLetter with the approved UN emblem, a live jump action and postpone/sign/decline options. Actual goodwill delta and final decision remain in the native archive. Unanswered legacy encounters are recovered (including prior aborted state 4 when UN becomes available); answered encounters are never repeated. A sealed base no longer prevents a safe map-edge delegation. Gameplay values remain +20/-20 within existing goodwill bounds. Engine testing remains required.
@@ -124,10 +124,13 @@ German/English reports separate observed goodwill, nominal points, grouped viola
 Structured DE/EN ultimatum and military reports, confirmed surrender completion letter, observed goodwill change, evidence-based arrest status. Native UN intervention and reinforcement letters are identified in the two explicit dispatch scopes and retain their original types, targets and actions. No duplicate success popup or gameplay changes. In-game incident attribution and save/reload verification remain open.
 
 ### AP 5 – Native quest progress
-Measured UN-only quest sections, evidence-based progress bars, individual medical/guest status, observational hostile count and persistent progress snapshot before mission cleanup. Legacy supplies and ultimatum retain available result information. No new completion requirements or reward changes. AP6 handles financial settlement results. In-game rendering and save migration remain unverified.
+Measured UN-only quest sections, evidence-based progress bars, individual medical/guest status, observational hostile count and persistent progress snapshot before mission cleanup. Legacy supplies and ultimatum retain available result information. No new completion requirements or reward changes. AP6 adds financial settlement results. In-game rendering and save migration remain unverified.
 
 ### AP 6 – Mission outcomes and rewards
 Native completion reports include individual final progress and persisted goodwill observations, silver settlement and dispatch status, and bonus core roll results. The quest log remains authoritative for live payment status. Missing historical values remain unknown; no repeat reward, no changed reward or mission rules. In-game verification remains open.
 
 ### AP 7 – Unified UI
-Dashboard prioritizes goodwill, permissions and active quest links; narrow tables stack values. Native radio dialogue groups services and shows requirements and actual blocked reasons. Existing settings have individual explanations; no new settings. Native tooltips and existing icons remain. In-game layout and interaction checks remain open for AP8.
+Dashboard prioritizes goodwill, permissions and active quest links; narrow tables stack values. Native radio dialogue groups services and shows requirements and actual blocked reasons. Existing settings have individual explanations; no new settings. Native tooltips and existing icons remain. In-game layout and interaction checks remain open.
+
+### AP 8 – Final technical acceptance
+See Documentation/RELEASE_ACCEPTANCE.md for the consolidated AP1–8 audit, open engine tests and limitations. Invalid letter targets and ambiguous Geneva goodwill observation are isolated without changing game rules or retrying the decision. The CI base requires the approved asset finalization step. The final package is an alpha test build, not a runtime-certified or published Workshop release.

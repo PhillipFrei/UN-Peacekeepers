@@ -68,7 +68,7 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 ## AP 1 – Zentrales Nachrichtensystem
 - Native Brief-IDs und kritische Priorität im Spielstand persistieren; alte Berichtsüberschriften nur beim Anzeigen erkennen. Keine generische Einsatzbericht-Zeile mehr; keine globale UI-Anpassung. Native Priorität und Symbole unverändert.
 - Vorhandenes UN-Emblem im nativen Inhaltsbereich wichtiger Briefe nur bei sicherem Platz; native Bedienung und Scrollen gehen vor exakten Abständen. Standardbriefe und geschlossene Entscheidungen einmalig im nativen Archiv sichern, Zusatzangebotsinhalt nicht beim erneuten Öffnen überschreiben.
-- AP 2–6 (konkrete Zielverknüpfungen, Ereignisberichte, Questfortschritt/Belohnungen) noch offen; keine Gameplay-Änderung. Ingame-Abnahme ausstehend.
+- AP 2–6 waren zu diesem historischen Zeitpunkt noch offen (siehe folgende Abschnitte); keine Gameplay-Änderung. Ingame-Abnahme ausstehend.
 
 ## AP 2 – Sprungziele und Aktionen
 Native LookTargets und Questverknüpfungen durchgängig aus vorhandenen Ereignisreferenzen; gespeicherte Sammelziele, tatsächliche Umweltorte, Gefängnisziele, Ultimatum/Festnahme/Shuttle und Belohnungs-Questlink. Keine künstlichen Karten-/Personenziele, keine Replay-Aktionen oder Änderung der Spielregeln. Native Navigation und Archiv bleiben maßgeblich; UI-Laufzeittest ausstehend.
@@ -87,3 +87,6 @@ Dauerhafte beobachtete Gunststände pro Fraktion, getrennte Silberabrechnung und
 
 ## AP 7 – UI-Vereinheitlichung
 Vier bestehende Reiter, Gunst und Berechtigungen im Vordergrund, kompakte aktive Questlinks, responsive schmale Tabellen. Native Funkoptionen und Sperrgründe, getrennte Erläuterungen der drei vorhandenen Benachrichtigungseinstellungen, native Tooltips und vorhandene Symbole. Keine Änderung von Einstellungen, Regeln, Gunstschwellen oder Ressourcen. Native Bedienbarkeit geht vor dekorativem Innenabstand. Ingame-Abnahme offen.
+
+## AP8 – Gesamtprüfung
+AP1–7 kumulativ geprüft, defensive Fehlerisolation für ungültige Briefziele und Genfer Gunstbeobachtung ergänzt, verbindliche Abnahme dokumentiert. Keine Änderung von Regeln, Balancing oder Ressourcen. Repository-Assets und freigegebene Overlay-Dateien bleiben bis ausdrücklicher Genehmigung getrennt. Ingame-Abnahme ausstehend; siehe RELEASE_ACCEPTANCE.md.

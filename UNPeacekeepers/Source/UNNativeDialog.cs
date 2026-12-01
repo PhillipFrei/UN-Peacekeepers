@@ -30,8 +30,18 @@ namespace UNPeacekeepers
                 __state=(openingLetter,__instance.lookTargets,__instance.quest,filter);
                 openingLetter=UNNotice.Owns(__instance)?__instance:null;
                 if(!filter)return;
-                __instance.lookTargets=UNNotice.QuestTargets(__instance.quest,__state.Targets);
-                if(!UNQuestDisplay.CanOpen(__instance.quest))__instance.quest=null;
+                try{__instance.lookTargets=UNNotice.QuestTargets(__instance.quest,__state.Targets);}
+                catch(System.Exception ex)
+                {
+                    __instance.lookTargets=LookTargets.Invalid;
+                    Log.WarningOnce("[UN Peacekeepers] Native letter navigation unavailable: "+ex,83197036);
+                }
+                try{if(!UNQuestDisplay.CanOpen(__instance.quest))__instance.quest=null;}
+                catch(System.Exception ex)
+                {
+                    __instance.quest=null;
+                    Log.WarningOnce("[UN Peacekeepers] Native letter quest link unavailable: "+ex,83197037);
+                }
             }
 
             private static void Finalizer(ChoiceLetter __instance,(ChoiceLetter Previous,LookTargets Targets,Quest Quest,bool Filter) __state)

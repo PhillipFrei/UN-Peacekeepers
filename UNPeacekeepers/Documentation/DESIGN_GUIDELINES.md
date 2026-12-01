@@ -9,3 +9,5 @@ Verbindliche Spezifikation vom 1. Dezember 2026 in [DESIGN_MASTER.md](DESIGN_MAS
 - Ausrüstung und freigegebene Ressourcen siehe [EQUIPMENT_DESIGN.md](EQUIPMENT_DESIGN.md) und [APPROVED_ASSETS_SHA256.json](APPROVED_ASSETS_SHA256.json).
 
 Oberflächeninventar und Implementierungsorte in [UI_DESIGN.md](UI_DESIGN.md). Regeln für Briefe in [NOTIFICATION_DESIGN.md](NOTIFICATION_DESIGN.md). Abnahme und offene Spieltests in [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) und `docs/v0.3.6-ingame-checklist.md`.
+
+Die konsolidierte Abnahme nach AP1–8 steht in [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Native Fenstermaße und Archivgrenzen haben Vorrang. Mockups sind Zielbilder, keine Ingame-Belege. Das Genfer Ereignis verwendet einen nativen Brief mit UN-Emblem, nicht einen automatisch überlagerten Dialog.

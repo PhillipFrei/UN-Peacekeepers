@@ -21,4 +21,5 @@ Die Vereinten Nationen überwachen die Einhaltung der humanitären Grundsätze u
   <UNGC_Jump>Zur Delegation springen</UNGC_Jump>
   <UNGC_OutcomeTitle>Entscheidung der Kolonie</UNGC_OutcomeTitle>
   <UNGC_ObservedChange>Tatsächliche Gunständerung: {0} ({1} → {2}).</UNGC_ObservedChange>
+  <UNGC_OutcomeUnknown>Die Entscheidung wurde gespeichert. Die tatsächliche Gunständerung konnte nicht zuverlässig ermittelt werden. Die Buchung wird nicht automatisch wiederholt.</UNGC_OutcomeUnknown>
 </LanguageData>

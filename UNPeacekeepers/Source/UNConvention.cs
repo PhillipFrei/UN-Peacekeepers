@@ -101,16 +101,27 @@ namespace UNPeacekeepers
             int before=un.PlayerGoodwill;
             if(!UNMissionPolicy.ResolveConvention(ref state,accept))return false;
             // Same sanctioned mutation path and exact-score patches as mission rewards.
-            UNContact.ApplyPrisonGoodwill(un,accept?20:-20,(accept?"UNGC_Signed":"UNGC_Declined").Translate());
-            int after=un.PlayerGoodwill;
+            int? after=null;
+            try
+            {
+                UNContact.ApplyPrisonGoodwill(un,accept?20:-20,(accept?"UNGC_Signed":"UNGC_Declined").Translate());
+                after=un.PlayerGoodwill;
+            }
+            catch(Exception ex)
+            {
+                // A hook can throw after mutation. Decision is already final; never replay it.
+                Log.Warning("[UN Peacekeepers] Geneva goodwill observation incomplete: "+ex);
+            }
             // Keep the offer as delivered; do not reconstruct historic conditions on a language change.
             string original=letter.Text.RawText;
             if(string.IsNullOrEmpty(original))original=UNConventionLetter.Brief();
+            string change=after.HasValue?
+                "UNGC_ObservedChange".Translate(UNNotice.SignedChange(after.Value-before),before,after.Value).ToString():
+                "UNGC_OutcomeUnknown".Translate().ToString();
             letter.Text=original+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",
-                (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_ObservedChange".Translate(UNNotice.SignedChange(after-before),before,after));
-            Find.LetterStack.RemoveLetter(letter);
-            UNNotice.ArchiveOnce(letter);
-            TrySendHome();
+                (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+change);
+            try{Find.LetterStack.RemoveLetter(letter);}
+            finally{UNNotice.ArchiveOnce(letter);TrySendHome();}
             return true;
         }
         void TrySendHome()

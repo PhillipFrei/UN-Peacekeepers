@@ -1,0 +1,30 @@
+# AP 8 – Technische Gesamtprüfung und Laufzeitabnahme
+Version 0.3.6 Alpha / RimWorld 1.6. Basis für die statische Abschlussprüfung: ac6f5f5373c6fbf4dd6cfc3ce30635db5b1b6b5b (AP7). Kein neuer Spielmechanik-Auftrag, keine Veröffentlichung auf Steam.
+
+## Verbindlicher Soll- und Ist-Abgleich
+| Paket | Implementierungsnachweis (Quellcode) | Laufzeit |
+|---|---|---|
+| AP1 | UNNotice, UNNativeDialog: gespeicherte Briefkennung, native Standard-/Entscheidungsbriefe, Archiv, semantische Farben, alter Text bleibt erhalten | offen |
+| AP2 | UNNoticeTarget, UNCrimeMonitor, PrisonMonitor, UNPollutionMonitor, UNUltimatum, UNMissionSites, UNMissionManager: echte Ziele, gespeicherte Batches, Questverweise, Filter | offen |
+| AP3 | UNNotice, UNConvention, UNContact, PrisonMonitor, Authorization, DE/EN: reale Gunstwerte, Sammelberichte, Freigaben, Rehabilitation | offen |
+| AP4 | UNUltimatum, UNMilitaryNotice, UNContact: Auslieferung, Festnahmestatus, native Incident-Zuordnung ohne Doppelbrief | offen |
+| AP5 | UNQuestDisplay, UNMissionSites, UNSupplyOrders, UNUltimatum: native Questdetails, sieben reguläre Typen, Zusatzauftrag, Altversorgung, Ultimatum, Snapshots | offen |
+| AP6 | UNMissionManager, UNMissionSites: tatsächliche Einzelbuchungen, Silberledger, Bonuskerne, Abschlussberichte | offen |
+| AP7 | UNCentralWindow, UNRadio, UNContact, UNSettings, UNActionIcons: vier Reiter, Funkpflicht, bestehende Schalter und Symbole, Tooltips | offen |
+| AP8 | Zusätzliche Fehlerisolation bei Briefzielen und Genfer Gunstbeobachtung; aktualisierte Dokumentation und Paketprüfungen | offen |
+
+Die letzte Prüfung verglich die GitHub-Änderungen gegenüber 48830873c9fdf7351bbc530565f37930db44df31: vor AP8 wurden an Defs nur der neue Genfer LetterDef ergänzt; keine Ausrüstungs-/Balancing-Defs, Paket-ID, Mechanik-Policy oder Texturen geändert. Alle bisherigen AP-Prüfungen bleiben in tools/verify_content.py. Die CI umfasst außerdem Regeln/Regression, Kompilierung und Basis-ZIP-Prüfung. Das CI-Basisarchiv ist NICHT der freigegebene Installationsstand: 20 ältere PNGs müssen mit den verifizierten genehmigten Dateien ersetzt werden (26-Asset-Manifest, Preview und neue DLL beibehalten). Details in DEVELOPMENT_RULES und tools/finalize_approved.py. Der tatsächlich erfolgreiche AP8-Run und finale ZIP-Hash sind im Auslieferungsbericht nachzuhalten; diese Datei behauptet keinen noch ausstehenden Run als bestanden.
+
+## Ingame-Abnahme (alle Punkte offen, Mac M3)
+- [ ] Neue Spielwelt: UN verfügbar, zehn Delegierte nach Wartezeit, Briefsymbol UN-Emblem, Sprung, später entscheiden, speichern/laden, Unterzeichnen oder Ablehnen; einmalige tatsächliche Gunst, Archivtext. Auch alter offener Zustand und vorübergehend fehlende Fraktion, geschlossene Basis, Abreise nach einem Tag.
+- [ ] Native Standardbriefe und Entscheidungen bei kurzen/längeren Texten, 2 UI-Skalierungen, DE/EN, native Archivhistorie, fremde/Vanilla-Briefe unverändert. Kein zweites Overlay. Emblem im Inhalt nur bei ausreichend Platz.
+- [ ] Batches für Verstoßarten, Wiederholungen, 1 Stunde, alte offene Texte, Ziele gültig/zerstört, Gefängnis und Umwelt, Gunstgrenzen, Freischaltungen/Rehabilitation. Keine Doppelmeldungen bei Save/Load.
+- [ ] Ultimatum erfüllt/abgelaufen, Shuttle vor/nach Frist; Festnahme bestätigt/nicht bestätigt/Tod; Intervention an/aus, Verstärkung verfügbar/gesperrt, native Incident-Zuordnung. Bei nicht eindeutig zuordenbarem Brief bleibt Vanilla erhalten.
+- [ ] Alle sieben Missionsarten: Lieferung, Medizin, Evakuierung, Befreiung, Schutz, Intervention, Elite-Festnahme; Ziele, Fortschritt, Frist, Sprung, Abschluss, Fehler, Abbruch, Karte entladen, Save/Load, kein doppelter Abschluss. Zusatzauftrag, Altversorgung und Ultimatum separat.
+- [ ] Funk: tatsächlicher Kolonist, Strom, Interaktionszelle, gesperrte Annahme aus Questbuch/Archiv, Angebotswechsel. Zentrale offline nur Übersicht und aktive Questlinks; vier Reiter.
+- [ ] Gunst an Grenzen, unterstützte Fraktion, Silberbasis + Überlauf, Bonuskerne, Blockierung und unsichere Zustellung, native Landekapsel und Questlink. Keine erneute Buchung nach Laden; Versand bedeutet nicht Empfang.
+- [ ] Beide Einstellungswege, alle drei Schalter unabhängig, Defaults, 25–500%-Regler; Schrift, Scrollen, lange Namen, Tooltips, Symbole, Tab-Wechsel. Waffen und Schilde unverändert.
+- [ ] Vollständige Nutzer-Modliste inklusive optionaler Hospitality-Integration, rote Fehler in Player.log prüfen. Altes Spiel nur als Kopie testen.
+- [ ] Testbelege pro Fall: Spielstand, Screenshot, Beobachtung und Log; keine Freigabe als im Spiel getestet ohne diese Belege.
+
+Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist.md. Dieses Dokument ist auch im installierten Mod verfügbar. Native Archiv-Aufbewahrungsgrenzen, native UI-Metriken und nicht nachweisbare historische Daten bleiben ausdrücklich Einschränkungen. Kein Downgrade eines mit neuer DLL gespeicherten Teststands.

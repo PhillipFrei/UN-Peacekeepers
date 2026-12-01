@@ -17,7 +17,7 @@ Bei UI-Arbeit [DESIGN_MASTER.md](DESIGN_MASTER.md) anwenden und vorhandene Klass
 - [ ] RimWorld 1.6, Mac M3, keine unnötigen nativen Abhängigkeiten; Save-Kopie für Ingame-Tests.
 
 ## Auslieferung
-GitHub-CI verwenden, nicht den Nutzer kompilieren lassen. Dokumentationsordner muss in jeder installierbaren ZIP enthalten sein. Vorhandenes `tools/package.py` nimmt alle Dateien unter `UNPeacekeepers/` außer `Source/` und `.pdb` bereits mit; eine explizite Vollständigkeitsprüfung für die Dokumente hinzufügen. Keine Dokumentationsdateien in Defs/ oder Languages/ legen. Dokumentation in Markdown/JSON benötigt keine DLL-Integration und keine neuen Defs.
+GitHub-CI verwenden, nicht den Nutzer kompilieren lassen. Dokumentationsordner muss in jeder installierbaren ZIP enthalten sein. Vorhandenes `tools/package.py` nimmt alle Dateien unter `UNPeacekeepers/` außer `Source/` und `.pdb` bereits mit; die explizite Vollständigkeitsprüfung in tools/package.py umfasst die Designdokumente und RELEASE_ACCEPTANCE.md. Keine Dokumentationsdateien in Defs/ oder Languages/ legen. Dokumentation in Markdown/JSON benötigt keine DLL-Integration und keine neuen Defs.
 
 Die CI-Base enthält ältere Rüstungs-/Helm-PNGs. Bis zur ausdrücklich genehmigten Synchronisierung im Repository exakt das freigegebene Overlay/den geprüften Finalizer aus Übergabepaket 02 verwenden. Deren Korrektur der 20 PNGs darf die Dokumentation oder die neue DLL nicht verändern. Nicht das veraltete 24-Asset-Skript für den 26-Asset-Stand nutzen. Bei später genehmigten Änderungen Referenzmanifest und Prüfungen aktualisieren, nicht alte Hashes stillschweigend ignorieren.
 
@@ -27,3 +27,6 @@ Build und statische Prüfung sind kein Ingame-Test. Installierbare ZIP, Buildlin
 Bei jeder Änderung Kontrast regulärer Texte auf ihren tatsächlichen Hintergründen einschließlich Hover prüfen (Ziel 4,5:1); Statusfarben nicht als einziges Signal. Aktive Schaltflächen behalten weiße Beschriftung. Normale Textgrößen statt Tiny für notwendige Daten. Native Fenster und Fremdmods nicht global umgestalten. Der explizit freigegebene Liberation-Reichweiten-/Zeitwechsel ist von der Regel gegen ungefragte Mechanikänderungen ausgenommen.
 
 Funkannahme mit einem bestehenden Spielstand prüfen, einschließlich Entfernung, Stromverlust und Wechsel der Konsole. Ein zweiter Test prüft die Delegation vor der Entscheidung, nach dem Sprung und nach erneutem Laden. Die vollständige Laufzeitmatrix steht in `docs/v0.3.6-ingame-checklist.md`.
+
+## AP8-Abschluss
+Die ausgelieferte [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) enthält den vollständigen Abnahmeplan. Statische Prüfergebnisse und die endgültige ZIP-Prüfsumme müssen aus dem tatsächlich erfolgreichen GitHub-Run bzw. dem finalisierten Paket belegt werden. Eine Ingame-Freigabe bleibt bis zur dokumentierten Laufzeitprüfung offen. Keine Synchronisierung der 20 genehmigten PNGs ins Repository ohne ausdrückliche Genehmigung.

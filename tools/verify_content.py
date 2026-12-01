@@ -151,3 +151,12 @@ for language in ('German','English'):
     node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_UI.xml').getroot()
     assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNUI_OfferGoodwill'))}=={0,1}
 print('AP7 dashboard hierarchy, native radio, settings descriptions and contextual tooltips verified statically.')
+
+# AP8: final native fallback and documentation coverage. Static checks do not execute RimWorld.
+assert 'int? after=null' in convention and 'UNGC_OutcomeUnknown' in convention and 'after.HasValue' in convention
+assert 'finally{UNNotice.ArchiveOnce(letter);TrySendHome();}' in convention
+assert 'Skipped invalid letter target' in notice and 'Quest targets unavailable' in notice
+assert 'Native letter navigation unavailable' in native and '__instance.lookTargets=LookTargets.Invalid' in native
+for name in ('DESIGN_MASTER.md','DESIGN_GUIDELINES.md','DEVELOPMENT_RULES.md','DESIGN_DECISIONS.md','NOTIFICATION_DESIGN.md','UI_DESIGN.md','RELEASE_ACCEPTANCE.md'):
+    assert (mod/'Documentation'/name).is_file(),name
+print('AP8 defensive fallbacks and release acceptance documentation verified statically.')
