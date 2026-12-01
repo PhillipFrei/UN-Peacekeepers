@@ -65,7 +65,7 @@ namespace UNPeacekeepers
             if(before<50&&after>=50)unlocks.Add("UNN_AccessAdvanced".Translate());
             if(before<75&&after>=75)unlocks.Add("UNN_AccessAid".Translate());
             if(before<80&&after>=80)unlocks.Add("UNN_AccessElite".Translate());
-            if(unlocks.Count>0)UNNotice.EventLetter("UNN_AccessTitle","UNN_AccessBody".Translate(after,string.Join("\n",unlocks)).ToString(),LetterDefOf.PositiveEvent);
+            if(unlocks.Count>0)UNNotice.EventLetter("UNN_AccessTitle","UNN_AccessBody".Translate(after,string.Join("\n",unlocks),UNNotice.SignedChange(after-before),before).ToString(),LetterDefOf.PositiveEvent);
         }
         public void LogEvent(string text)=>Add(text);
         private void Add(string text)

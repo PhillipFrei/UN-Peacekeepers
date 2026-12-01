@@ -48,6 +48,20 @@ namespace UNPeacekeepers
         }
     }
 
+    // Persist numeric facts, not a preformatted line, for each new batch entry.
+    // The old string list remains a read-compatible migration path.
+    public sealed class UNNoticeCrimeEntry : IExposable
+    {
+        public string reason;
+        public int raw,delta;
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref reason,"reason");
+            Scribe_Values.Look(ref raw,"raw",0);
+            Scribe_Values.Look(ref delta,"delta",0);
+        }
+    }
+
     // Notifications only: never alter goodwill, crime points, or mission state.
     public sealed class UNNotice : GameComponent
     {
@@ -107,21 +121,23 @@ namespace UNPeacekeepers
         }
 
         const int BatchTicks=2500; // One in-game hour; prevents pollution/combat letter spam.
-        List<string> pending=new List<string>();
+        List<string> pending=new List<string>(); // legacy pre-AP3 batches
+        List<UNNoticeCrimeEntry> crimeEntries=new List<UNNoticeCrimeEntry>();
+        bool HasPending=>pending.Count>0||crimeEntries.Count>0;
         List<UNNoticeTarget> pendingTargets=new List<UNNoticeTarget>();
         int due=-1,rawTotal,deltaTotal;
         public UNNotice(Game game){}
         public static UNNotice Instance=>Current.Game?.GetComponent<UNNotice>();
         public void QueueCrime(string reason,int raw,int delta,UNNoticeTarget target=null)
         {
-            if(pending.Count==0)due=Find.TickManager.TicksGame+BatchTicks;
-            pending.Add("UNN_CrimeLine".Translate(reason,raw,delta.ToString("+0;-0;0")).ToString());
+            if(!HasPending)due=Find.TickManager.TicksGame+BatchTicks;
+            crimeEntries.Add(new UNNoticeCrimeEntry{reason=reason,raw=raw,delta=delta});
             rawTotal+=raw;deltaTotal+=delta;
             if(target!=null&&!pendingTargets.Any(t=>t.Same(target)))pendingTargets.Add(target);
         }
         internal void AddPendingTargets(IEnumerable<UNNoticeTarget> targets)
         {
-            if(pending.Count==0)return;
+            if(!HasPending)return;
             foreach(var target in targets)
                 if(target!=null&&!pendingTargets.Any(t=>t.Same(target)))pendingTargets.Add(target);
         }
@@ -130,6 +146,7 @@ namespace UNPeacekeepers
             Scribe_Collections.Look(ref ownedLetterIds,"unOwnedLetterIds",LookMode.Value);
             Scribe_Collections.Look(ref criticalLetterIds,"unCriticalLetterIds",LookMode.Value);
             Scribe_Collections.Look(ref pending,"unNoticePending",LookMode.Value);
+            Scribe_Collections.Look(ref crimeEntries,"unNoticeCrimeEntries",LookMode.Deep);
             Scribe_Collections.Look(ref pendingTargets,"unNoticeTargets",LookMode.Deep);
             Scribe_Values.Look(ref due,"unNoticeDue",-1);
             Scribe_Values.Look(ref rawTotal,"unNoticeRawTotal",0);
@@ -137,6 +154,7 @@ namespace UNPeacekeepers
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 pending=pending??new List<string>();
+                crimeEntries=(crimeEntries??new List<UNNoticeCrimeEntry>()).Where(e=>e!=null).ToList();
                 pendingTargets=(pendingTargets??new List<UNNoticeTarget>()).Where(t=>t!=null).ToList();
                 ownedLetterIds=ownedLetterIds??new HashSet<string>();
                 criticalLetterIds=criticalLetterIds??new HashSet<string>();
@@ -144,14 +162,19 @@ namespace UNPeacekeepers
         }
         public override void GameComponentTick()
         {
-            if(Current.ProgramState!=ProgramState.Playing||pending.Count==0||Find.TickManager.TicksGame<due)return;
+            if(Current.ProgramState!=ProgramState.Playing||!HasPending||Find.TickManager.TicksGame<due)return;
             var un=Authorization.GetUN();
             if(un==null)return;
-            string detail=string.Join("\n",pending.GroupBy(x=>x).Select(g=>g.Count()==1?g.Key:"UNN_Repeated".Translate(g.Key,g.Count()).ToString()));
-            string body="UNN_CrimeBody".Translate(detail,deltaTotal.ToString("+0;-0;0"),rawTotal,un.PlayerGoodwill,UNCrimeMonitor.Instance?.UnconsumedPoints??0).ToString();
+            var rows=crimeEntries.GroupBy(e=>e.reason??"UNN_ChangeUnknown".Translate().ToString())
+                .Select(g=>"UNN_CrimeGroup".Translate(g.Key,g.Count(),g.Sum(e=>e.raw),SignedChange(g.Sum(e=>e.delta))).ToString()).ToList();
+            // Old lines cannot be reconstructed numerically by reason. Preserve them as recorded.
+            if(pending.Count>0)rows.AddRange(pending.GroupBy(x=>x).Select(g=>g.Count()==1?g.Key:"UNN_Repeated".Translate(g.Key,g.Count()).ToString()));
+            string detail=string.Join("\n\n",rows);
+            string body="UNN_CrimeBody".Translate(detail,SignedChange(deltaTotal),rawTotal,un.PlayerGoodwill,
+                UNCrimeMonitor.Instance?.UnconsumedPoints??0,crimeEntries.Count+pending.Count).ToString();
             SendReport("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent,
                 Targets(pendingTargets.Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)),true);
-            pendingTargets.Clear();pending.Clear();due=-1;rawTotal=0;deltaTotal=0;
+            pendingTargets.Clear();pending.Clear();crimeEntries.Clear();due=-1;rawTotal=0;deltaTotal=0;
         }
         // Individual reports already contain meaningful section headings. No generic banner.
         // Keep native line wrapping and paragraph breaks; the native dialog measures them.
@@ -198,6 +221,8 @@ namespace UNPeacekeepers
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Quest notification failed for "+quest?.id+": "+ex);}
         }
+        internal static string SignedChange(int delta)=>UNWidgets.ColorText(delta.ToString("+0;-0;0"),
+            delta<0?UNTheme.Critical:delta>0?UNTheme.Success:UNTheme.Foreground);
         public static string ObservedChange(int? before,int? after)
             =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
         public static void EventLetter(string title,string body,LetterDef def,LookTargets targets=null,Quest quest=null)
@@ -208,7 +233,7 @@ namespace UNPeacekeepers
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)
         {
             if(before==after)return;
-            EventLetter(title,body.Translate((after-before).ToString("+0;-0;0"),before,after).ToString(),def);
+            EventLetter(title,body.Translate(SignedChange(after-before),before,after).ToString(),def);
         }
     }
 }

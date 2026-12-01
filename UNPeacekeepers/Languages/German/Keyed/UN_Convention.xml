@@ -2,7 +2,7 @@
 <LanguageData>
   <UNGC_Title>Vereinte Nationen – Genfer Konventionen</UNGC_Title>
   <UNGC_Subtitle>Diplomatische Delegation</UNGC_Subtitle>
-  <UNGC_Body>Eine Delegation der Vereinten Nationen ist in deiner Kolonie eingetroffen. Im Interesse des internationalen humanitären Rechts ersuchen die Vereinten Nationen deine Kolonie, sich zur Einhaltung der Genfer Konventionen zu verpflichten.</UNGC_Body>
+  <UNGC_Body>Eine Delegation der Vereinten Nationen ist in deiner Kolonie eingetroffen. Die Vereinten Nationen ersuchen deine Kolonie, sich zur Einhaltung der Genfer Konventionen und der Grundsätze des humanitären Völkerrechts zu verpflichten.</UNGC_Body>
   <UNGC_Yes>Unterzeichnen</UNGC_Yes>
   <UNGC_No>Ablehnen</UNGC_No>
   <UNGC_Signed>Genfer Konvention unterzeichnet</UNGC_Signed>
@@ -14,8 +14,8 @@
 • Menschenwürdige Behandlung von Gefangenen
 • Schutz von Verwundeten und Kranken</UNGC_Principles>
   <UNGC_EffectsTitle>Diplomatische Auswirkungen</UNGC_EffectsTitle>
-  <UNGC_Effects>Unterzeichnung: +20 UN-Gunst
-Ablehnung: −20 UN-Gunst
+  <UNGC_Effects>Unterzeichnung: &lt;color=#A9E9B9&gt;+20 UN-Gunst&lt;/color&gt; (bis +100)
+Ablehnung: &lt;color=#FFC0C3&gt;−20 UN-Gunst&lt;/color&gt; (bis −100)
 
 Die Vereinten Nationen überwachen die Einhaltung der humanitären Grundsätze unabhängig von deiner Entscheidung. Die UN-Gunst bleibt im Bereich von −100 bis +100.</UNGC_Effects>
   <UNGC_Jump>Zur Delegation springen</UNGC_Jump>

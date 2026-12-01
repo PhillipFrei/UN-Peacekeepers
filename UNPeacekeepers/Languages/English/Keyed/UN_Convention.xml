@@ -2,7 +2,7 @@
 <LanguageData>
   <UNGC_Title>United Nations – Geneva Conventions</UNGC_Title>
   <UNGC_Subtitle>Diplomatic Delegation</UNGC_Subtitle>
-  <UNGC_Body>A United Nations delegation has arrived at your colony. In the interests of international humanitarian law, the United Nations asks your colony to commit to observing the Geneva Conventions.</UNGC_Body>
+  <UNGC_Body>A United Nations delegation has arrived at your colony. The United Nations requests that your colony commit to observing the Geneva Conventions and the principles of international humanitarian law.</UNGC_Body>
   <UNGC_Yes>Sign</UNGC_Yes>
   <UNGC_No>Decline</UNGC_No>
   <UNGC_Signed>Geneva Convention signed</UNGC_Signed>
@@ -14,8 +14,8 @@
 • Humane treatment of prisoners
 • Protection of the wounded and sick</UNGC_Principles>
   <UNGC_EffectsTitle>Diplomatic effects</UNGC_EffectsTitle>
-  <UNGC_Effects>Signing: +20 UN goodwill
-Declining: −20 UN goodwill
+  <UNGC_Effects>Signing: &lt;color=#A9E9B9&gt;+20 UN goodwill&lt;/color&gt; (up to +100)
+Declining: &lt;color=#FFC0C3&gt;−20 UN goodwill&lt;/color&gt; (down to −100)
 
 The United Nations monitors compliance with the humanitarian principles regardless of your decision. UN goodwill remains within −100 to +100.</UNGC_Effects>
   <UNGC_Jump>Jump to delegation</UNGC_Jump>

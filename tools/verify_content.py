@@ -73,3 +73,22 @@ assert 'unCaptureQuest' in src('UNUltimatum') and 'QuestLookTargets' in src('UNU
 assert 'UNNotice.People(guestPickup,shuttle?.shipThing),quest' in src('UNMissionSites')
 assert 'quest:ParcelQuest(parcel)' in manager and 'new LookTargets(spot,map),ParcelQuest(parcel)' in manager
 print('AP2 target sources, serialized batches, native navigation and quest links verified statically.')
+
+# AP3: numeric notice snapshots, migration and identical localization argument contracts.
+assert 'unNoticeCrimeEntries' in notice and 'unNoticePending' in notice
+assert 'pending.Count>0||crimeEntries.Count>0' in notice
+assert 'g.Sum(e=>e.raw)' in notice and 'g.Sum(e=>e.delta)' in notice
+assert 'crimeEntries.Clear()' in notice and 'SignedChange' in notice
+assert 'UNN_PrisonPersonLine' in src('PrisonMonitor') and 'UNN_PrisonMixedLine' in src('PrisonMonitor')
+assert 'string original=letter.Text.RawText' in convention and 'UNNotice.SignedChange(after-before)' in convention
+contracts={'UNN_CrimeBody':set(range(6)),'UNN_CrimeGroup':set(range(4)),'UNN_PrisonPersonLine':set(range(4)),
+ 'UNN_PrisonAssessmentBody':set(range(5)),'UNN_PrisonMixedLine':set(range(3)),
+ 'UNN_InactivityBody':set(range(3)),'UNN_RecoveryBody':set(range(3)),'UNN_AccessBody':set(range(4)),
+ 'UNN_ProbationStartBody':{0},'UNN_ProbationResetBody':{0,1},'UNN_ProbationGrantedBody':set()}
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_Notifications.xml').getroot()
+    for key,expected in contracts.items():
+        value=node.findtext(key)
+        assert value is not None and {int(x) for x in re.findall(r'\{(\d+)\}',value)}==expected,(language,key)
+        assert value.count('<color=')==value.count('</color>'),(language,key)
+print('AP3 structured diplomatic notices, migration and DE/EN argument contracts verified statically.')

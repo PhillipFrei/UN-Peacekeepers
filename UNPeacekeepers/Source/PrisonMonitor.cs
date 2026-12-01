@@ -77,7 +77,7 @@ namespace UNPeacekeepers
             if(assessmentReport.Count>0)
                 UNNotice.EventLetter("UNN_PrisonAssessmentTitle","UNN_PrisonAssessmentBody".Translate(
                     prisoners.Count(p=>now>=due[p.ThingID]),prisoners.Count,
-                    string.Join("\n",assessmentReport),UNNotice.ObservedChange(assessmentBefore,un.PlayerGoodwill),
+                    string.Join("\n\n",assessmentReport),UNNotice.SignedChange(un.PlayerGoodwill-assessmentBefore),
                     un.PlayerGoodwill).ToString(),LetterDefOf.NegativeEvent,UNNotice.People(assessmentTargets));
             negativeSinceAssessment=false;
         }
@@ -129,7 +129,8 @@ namespace UNPeacekeepers
             if(lastEvents.Count>60) lastEvents.RemoveAt(lastEvents.Count-1);
             if(assessmentReport!=null)
                 assessmentReport.Add(globalMixed?
-                    "UNN_PrisonMixedLine".Translate(reason,delta.ToString("+0;-0;0"),(un.PlayerGoodwill-before).ToString("+0;-0;0")).ToString():msg);
+                    "UNN_PrisonMixedLine".Translate(reason,delta.ToString("+0;-0;0"),UNNotice.SignedChange(un.PlayerGoodwill-before)).ToString():
+                    "UNN_PrisonPersonLine".Translate(p.LabelShortCap,reason,delta.ToString("+0;-0;0"),UNNotice.SignedChange(un.PlayerGoodwill-before)).ToString());
             else if(delta<0)
                 UNNotice.Instance?.QueueCrime(p.LabelShortCap.ToString()+": "+reason,-delta,un.PlayerGoodwill-before,UNNoticeTarget.ForThing(p));
             else Messages.Message(msg,MessageTypeDefOf.PositiveEvent,false);

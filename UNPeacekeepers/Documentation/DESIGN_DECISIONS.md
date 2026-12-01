@@ -72,3 +72,6 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 
 ## AP 2 – Sprungziele und Aktionen
 Native LookTargets und Questverknüpfungen durchgängig aus vorhandenen Ereignisreferenzen; gespeicherte Sammelziele, tatsächliche Umweltorte, Gefängnisziele, Ultimatum/Festnahme/Shuttle und Belohnungs-Questlink. Keine künstlichen Karten-/Personenziele, keine Replay-Aktionen oder Änderung der Spielregeln. Native Navigation und Archiv bleiben maßgeblich; UI-Laufzeittest ausstehend.
+
+## AP 3 – Diplomatische und humanitäre Berichte
+Strukturierte zweisprachige native Briefe, numerisch gespeicherte Verstoßmeldungen mit migrationsfähigen alten Textzeilen und unveränderter einstündiger Sammelzeit. Tatsächliche statt nominaler Gunständerungen hervorheben. Gefängnisbericht und Rehabilitation präzisieren; ursprünglichen Genfer Brief bei der Ergebnisarchivierung erhalten. Keine Änderung an Punkten, Zeitlimits, Freischaltungen, Besuchern, Hospitality oder militärischen Abläufen. Ingame-Abnahme ausstehend.

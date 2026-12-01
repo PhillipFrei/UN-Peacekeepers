@@ -116,3 +116,6 @@ New UN standard letters retain language-independent saved ownership/critical-pri
 
 ### AP 2 – Native navigation
 Event references are preserved for batched violations, actual affected prisoners, pollution sites, ultimatum/capture/shuttle letters and reward delivery quest links. Only valid targets and accessible quests are offered when opening native UN letters. Old notifications without recorded targets remain readable without invented links. No gameplay changes; in-game verification remains required.
+
+### AP 3 – Diplomatic and humanitarian communications
+German/English reports separate observed goodwill, nominal points, grouped violations, assessment scope, prerequisites and next steps. Pending pre-AP3 violation lines remain readable; new entries preserve their numeric facts and native targets. The original Geneva offer is retained when the actual decision is archived. No changes to penalties, timings, rules, visitor/Hospitality logic or equipment. In-game verification remains required.

@@ -103,8 +103,11 @@ namespace UNPeacekeepers
             // Same sanctioned mutation path and exact-score patches as mission rewards.
             UNContact.ApplyPrisonGoodwill(un,accept?20:-20,(accept?"UNGC_Signed":"UNGC_Declined").Translate());
             int after=un.PlayerGoodwill;
-            letter.Text=UNConventionLetter.Brief()+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",
-                (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_ObservedChange".Translate((after-before).ToString("+0;-0;0"),before,after));
+            // Keep the offer as delivered; do not reconstruct historic conditions on a language change.
+            string original=letter.Text.RawText;
+            if(string.IsNullOrEmpty(original))original=UNConventionLetter.Brief();
+            letter.Text=original+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",
+                (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_ObservedChange".Translate(UNNotice.SignedChange(after-before),before,after));
             Find.LetterStack.RemoveLetter(letter);
             UNNotice.ArchiveOnce(letter);
             TrySendHome();
