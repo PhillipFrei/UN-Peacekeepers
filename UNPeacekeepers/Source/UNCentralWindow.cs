@@ -52,13 +52,12 @@ namespace UNPeacekeepers
                 Refresh();
                 UNWidgets.Fill(rect,UNTheme.Window);
                 float left=rect.x+UNTheme.Padding, width=Math.Max(1f,rect.width-2*UNTheme.Padding);
-                UNWidgets.Header(new Rect(left,rect.y+4,Math.Max(1f,width-24),UNTheme.HeaderHeight),
-                    "UN_Central_Title".Translate(),"UN_Central_Subtitle".Translate());
+                float titleHeight=UNWidgets.Title(left,rect.y+UNTheme.Padding,width,"UN_Central_Title".Translate());
                 string[] tabs={"UN_Central_Overview","UN_Central_Prison","UN_Central_History","UN_Central_Rules"};
                 int columns=width>=500?4:2;
                 float tabWidth=(width-(columns-1)*UNTheme.Gap)/columns;
                 float tabHeight=Math.Max(UNTheme.ButtonHeight,tabs.Max(key=>UNWidgets.Height(key.Translate(),tabWidth-8))+8);
-                float tabTop=rect.y+4+UNTheme.HeaderHeight+UNTheme.Gap;
+                float tabTop=rect.y+UNTheme.Padding+titleHeight+UNTheme.ParagraphGap;
                 for(int i=0;i<tabs.Length;i++)
                 {
                     var area=new Rect(left+(i%columns)*(tabWidth+UNTheme.Gap),tabTop+(i/columns)*(tabHeight+UNTheme.Gap),tabWidth,tabHeight);
@@ -67,8 +66,7 @@ namespace UNPeacekeepers
                 }
                 float top=tabTop+(tabs.Length/columns)*(tabHeight+UNTheme.Gap);
                 var viewport=new Rect(left,top,width,Math.Max(1f,rect.yMax-top-UNTheme.Padding));
-                UNWidgets.Frame(viewport,UNTheme.SubtleBorder);
-                var inner=new Rect(viewport.x+8,viewport.y+6,Math.Max(1,viewport.width-16),Math.Max(1,viewport.height-12));
+                var inner=viewport;
                 float contentWidth=Math.Max(1,inner.width-22);
                 float y=0;
                 Widgets.BeginScrollView(inner,ref scroll,new Rect(0,0,contentWidth,Math.Max(inner.height,contentHeight)));
@@ -87,22 +85,20 @@ namespace UNPeacekeepers
         {
             float height=Math.Max(25,UNWidgets.Height(text,width,font));
             UNWidgets.Label(new Rect(0,y,width,height),text,color,font);
-            y+=height+UNTheme.Gap;
+            y+=height+UNTheme.RowExtraGap;
         }
         private static void Section(float width,ref float y,string text)
         {
-            y+=12;
-            float height=Math.Max(36,UNWidgets.Height(text,width-24,GameFont.Medium)+14);
-            UNWidgets.Panel(new Rect(0,y,width,height));
-            UNWidgets.Fill(new Rect(0,y,3,height),UNTheme.Info);
-            UNWidgets.Label(new Rect(12,y+7,Math.Max(1,width-24),height-14),text,UNTheme.Foreground,GameFont.Medium);
-            y+=height+UNTheme.Gap;
+            y+=UNTheme.SectionGap;
+            float height=UNWidgets.Height(text,width);
+            UNWidgets.Label(new Rect(0,y,width,height),text,Blue);
+            y+=height+UNTheme.RowExtraGap;
         }
         private static void Pair(float width,ref float y,string label,string value,Color? color=null)
         {
             float right=width*0.34f,left=width-right-24;
             float height=Math.Max(28,Math.Max(UNWidgets.Height(label,left-8),UNWidgets.Height(value,right-8)))+12;
-            UNWidgets.Panel(new Rect(0,y,width,height));
+            UNWidgets.Fill(new Rect(0,y+height-1,width,1),UNTheme.SubtleBorder);
             UNWidgets.Label(new Rect(8,y+6,Math.Max(1,left-8),height-12),label);
             UNWidgets.Label(new Rect(width-right-8,y+6,Math.Max(1,right),height-12),value,color,GameFont.Small,TextAnchor.UpperRight);
             y+=height+4;
@@ -115,17 +111,9 @@ namespace UNPeacekeepers
             var color=goodwill<=-50?Red:goodwill<0?Amber:goodwill<50?Blue:Green;
             string status=Status(goodwill);
             string raidNote=!UNRules.InterventionActive(goodwill)?"UN_C_NoRaid".Translate().ToString():null;
-            float statusHeight=Math.Max(28,UNWidgets.Height(status,width-24,GameFont.Medium));
-            float noteHeight=raidNote==null?0:Math.Max(24,UNWidgets.Height(raidNote,width-24))+6;
-            float cardHeight=24+30+56+statusHeight+noteHeight+56;
-            UNWidgets.Panel(new Rect(0,y,width,cardHeight),UNTheme.Border);
-            UNWidgets.Label(new Rect(12,y+12,width-24,30),"UN_Central_Goodwill".Translate(),Muted,GameFont.Small,TextAnchor.UpperCenter);
-            y+=42;
-            UNWidgets.Label(new Rect(12,y,width-24,52),"<size=40>"+goodwill.ToString("+0;-0;0")+"</size>",color,GameFont.Medium,TextAnchor.UpperCenter);
-            y+=56;
-            UNWidgets.Label(new Rect(12,y,width-24,statusHeight),status,color,GameFont.Medium,TextAnchor.UpperCenter);
-            y+=statusHeight;
-            if(raidNote!=null){UNWidgets.Label(new Rect(12,y,width-24,noteHeight),raidNote,Muted,GameFont.Small,TextAnchor.UpperCenter);y+=noteHeight;}
+            Label(width,ref y,"UN_Central_Goodwill".Translate(),Blue);
+            Label(width,ref y,goodwill.ToString("+0;-0;0")+" · "+status,color,GameFont.Medium);
+            if(raidNote!=null)Label(width,ref y,raidNote,Muted);
             Scale(width,ref y,goodwill);
             y+=20;
             var manager=UNMissionManager.Instance;
@@ -175,38 +163,24 @@ namespace UNPeacekeepers
                 ActionButton(width,ref y,"UN_Central_SelectLeader".Translate(),ultimatum.SelectLeaderMenu);
             }
             Section(width,ref y,"UN_Central_ActiveMissions".Translate());
-            var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing && q.root!=null && q.root.defName.StartsWith("UN_",StringComparison.Ordinal)).ToList();
+            Label(width,ref y,"UNUI_RadioRequired".Translate(),Blue);
+            var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
+                UNQuestDisplay.Owns(q)&&UNQuestDisplay.CanOpen(q)).ToList();
             if(active.Count==0)Label(width,ref y,"UN_Central_NoMissions".Translate(),Muted);
             foreach(var quest in active)
-            {
-                Label(width,ref y,"• "+quest.name,null,GameFont.Medium);
-                var mission=quest.GetFirstPartOfType<UNMissionObjective>();
-                var legacy=quest.GetFirstPartOfType<QuestPart_UNSupply>();
-                var ultimatumPart=quest.GetFirstPartOfType<QuestPart_UNUltimatum>();
-                // The detailed mission pool renders all objective conditions; the overview shows the live status.
-                if(mission!=null)
+                ActionButton(width,ref y,quest.name,()=>
                 {
-                    Label(width,ref y,UNQuestDisplay.Header(quest,mission.RemainingTicks),Muted);
-                    var supplySummary=mission.SupplySummary();
-                    if(!supplySummary.NullOrEmpty())Label(width,ref y,supplySummary,Muted);
-                    var militarySummary=mission.MilitarySummary();
-                    if(!militarySummary.NullOrEmpty())Label(width,ref y,militarySummary,Muted);
-                    var medicalSummary=mission.MedicalSummary();
-                    if(!medicalSummary.NullOrEmpty())Label(width,ref y,medicalSummary,Muted);
-                    var guestSummary=mission.GuestSummary();
-                    if(!guestSummary.NullOrEmpty())Label(width,ref y,guestSummary,Muted);
-                }
-                else if(legacy!=null)Label(width,ref y,legacy.DescriptionPart,Muted);
-                else if(ultimatumPart!=null)Label(width,ref y,ultimatumPart.DescriptionPart,Muted);
-            }
-            ActionButton(width,ref y,"UN_Central_MissionPool".Translate(),()=>UNMissionManager.Open(),true);
+                    if(!UNQuestDisplay.CanOpen(quest))return;
+                    Close();
+                    UNQuestDisplay.Open(quest);
+                });
         }
         private static void ActionButton(float width,ref float y,string label,Action action,bool primary=false)
         {
             float buttonWidth=Math.Min(420,width);
             float height=Math.Max(UNTheme.ButtonHeight,UNWidgets.Height(label,buttonWidth-16)+10);
             if(UNWidgets.Button(new Rect(0,y,buttonWidth,height),label,primary:primary))action();
-            y+=height+UNTheme.Gap;
+            y+=height+UNTheme.RowExtraGap;
         }
         private static string Status(int goodwill)
         {
@@ -284,7 +258,7 @@ namespace UNPeacekeepers
             for(int i=0;i<entries.Count;i++)
             {
                 float height=Math.Max(28,UNWidgets.Height(entries[i],width-16))+14;
-                UNWidgets.Panel(new Rect(0,y,width,height));
+                if(i%2==0)UNWidgets.Fill(new Rect(0,y,width,height),UNTheme.Panel);
                 UNWidgets.Label(new Rect(8,y+7,width-16,height-14),entries[i]);y+=height+4;
             }
         }
@@ -301,7 +275,7 @@ namespace UNPeacekeepers
                     float height=0;
                     for(int i=0;i<cells.Length;i++)height=Math.Max(height,UNWidgets.Height(cells[i],width*fractions[i]-16));
                     height+=18;
-                    UNWidgets.Panel(new Rect(0,y,width,height));
+                    UNWidgets.Fill(new Rect(0,y+height-1,width,1),UNTheme.SubtleBorder);
                     for(int i=0;i<cells.Length;i++)
                     {
                         float cw=width*fractions[i];
@@ -309,7 +283,7 @@ namespace UNPeacekeepers
                     }
                     y+=height+2;
                 }
-                y+=16;
+                y+=UNTheme.SectionGap;
             }
         }
     }

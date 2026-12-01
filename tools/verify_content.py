@@ -22,3 +22,30 @@ assert ET.parse(mod/'About/About.xml').findtext('packageId')=='local.geneva.unpe
 assert len(ET.parse(mod/'Defs/MainButtonDefs/UN_Tab.xml').getroot())==0
 assert (mod/'Source/UNConsole.cs').read_text().count('yield return new Command_Action')==1
 print(f'Content verified: {len(keys[0])} matched DE/EN keys, {len(defs)} definitions, unchanged original assets.')
+
+# UI entry points and persistence boundary of the December design update.
+def src(name):
+    return (mod/'Source'/f'{name}.cs').read_text(encoding='utf-8')
+
+radio=src('UNRadio')
+manager=src('UNMissionManager')
+quest_ui=src('UNQuestDisplay')
+convention=src('UNConvention')
+assert 'Dialog_UNMissions' not in source and 'OptionalAccepter' not in source
+assert 'UNRadio.OfferOption(pawn,f,__result)' in src('UNContact')
+assert 'job.commTarget==faction' in radio and 'JobDefOf.UseCommsConsole' in radio
+assert all(marker in radio for marker in (
+    'pawn.Position==console.InteractionCell', 'console.CanUseCommsNow',
+    'pawn.Map==console.Map', 'if(!Connected)', 'acceptingQuest==quest',
+    'acceptingContact.pawn==accepter', 'finally{acceptingContact=previousContact;acceptingQuest=previousQuest;}',
+))
+assert manager.index('UNRadio.Authorizes(__instance,__0)')<manager.index('Instance.AcceptBlock(__instance,__0)')
+supplement=manager.split('public sealed class UNSupplementLetter',1)[1]
+assert '.Accept(' not in supplement and 'Option_ViewInQuestsTab' in supplement
+assert 'UNUI_RadioRequired' in src('UNCentralWindow') and 'UNQuestDisplay.Open(quest)' in src('UNCentralWindow')
+assert 'if(!Owns(quest))return true;' in quest_ui and 'Complete(quest.id,false)' in quest_ui
+assert 'Dialog_UNConvention : Dialog_NodeTree' in convention and 'ResolveConvention(ref state,accept)' in convention
+assert 'for(int i=0;i<10;i++)' in convention and 'accept?20:-20' in convention
+assert 'CameraJumper.TryJumpAndSelect(target)' in convention
+assert 'Windows.TryGetValue(__instance' in src('UNNativeDialog')
+print('UI entry points verified: radio-only contracts, native quest redirects, scoped dialog palette and persistent delegation.')

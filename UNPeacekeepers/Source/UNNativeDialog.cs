@@ -1,0 +1,57 @@
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+using UnityEngine;
+using Verse;
+
+namespace UNPeacekeepers
+{
+    // Attach the palette to individual native dialogs. Do not change their layout or choices.
+    internal static class UNNativeDialog
+    {
+        private static readonly ConditionalWeakTable<DiaNode,object> Nodes=new ConditionalWeakTable<DiaNode,object>();
+        private static readonly ConditionalWeakTable<Dialog_NodeTree,object> Windows=new ConditionalWeakTable<Dialog_NodeTree,object>();
+        private static ChoiceLetter openingLetter;
+
+        internal static DiaNode Style(DiaNode node)
+        {
+            Nodes.GetOrCreateValue(node);
+            return node;
+        }
+
+        [HarmonyPatch(typeof(ChoiceLetter),nameof(ChoiceLetter.OpenLetter))]
+        private static class LetterScope
+        {
+            private static void Prefix(ChoiceLetter __instance,out ChoiceLetter __state)
+            {
+                __state=openingLetter;
+                openingLetter=__instance;
+            }
+
+            private static void Finalizer(ChoiceLetter __state)
+                =>openingLetter=__state;
+        }
+
+        [HarmonyPatch(typeof(Dialog_NodeTree),MethodType.Constructor,
+            new[]{typeof(DiaNode),typeof(bool),typeof(bool),typeof(string)})]
+        private static class StyleWindow
+        {
+            private static void Postfix(Dialog_NodeTree __instance,DiaNode nodeRoot)
+            {
+                if(Nodes.TryGetValue(nodeRoot,out _)||
+                   openingLetter!=null&&UNNotice.Owns(openingLetter)&&nodeRoot.text.RawText==openingLetter.Text.RawText)
+                    Windows.GetOrCreateValue(__instance);
+            }
+        }
+
+        [HarmonyPatch(typeof(Dialog_NodeTree),"DrawNode")]
+        private static class StyleContent
+        {
+            private static void Prefix(Dialog_NodeTree __instance,ref Rect rect)
+            {
+                if(!Windows.TryGetValue(__instance,out _)||rect.width<96||rect.height<176)return;
+                UNWidgets.Fill(rect,UNTheme.Window);
+                rect=rect.ContractedBy(UNTheme.Padding);
+            }
+        }
+    }
+}

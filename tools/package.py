@@ -4,7 +4,7 @@ import hashlib,json,zipfile,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 mod=root/'UNPeacekeepers'
 required_design_docs = (
-    'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
+    'DESIGN_MASTER.md', 'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
     'NOTIFICATION_DESIGN.md', 'EQUIPMENT_DESIGN.md',
     'DESIGN_DECISIONS.md', 'DEVELOPMENT_RULES.md',
     'APPROVED_ASSETS_SHA256.json',
@@ -19,6 +19,9 @@ workshop_id = mod/'About/PublishedFileId.txt'
 if workshop_id.exists():
     value = workshop_id.read_text(encoding='utf-8-sig').strip()
     assert value.isascii() and value.isdecimal() and 0 < int(value) < 2**64, 'Invalid Workshop ID'
+preview='About/Preview.png'
+preview_sha='3368a08c1b0f6b3eabbaaadb0ce256f873cab5a8820c19a723a741dee945724e'
+assert hashlib.sha256((mod/preview).read_bytes()).hexdigest()==preview_sha, preview
 manifest=json.loads((root/'tools/assets-sha256.json').read_text())
 for name,sha in manifest.items():
     assert hashlib.sha256((mod/name).read_bytes()).hexdigest()==sha, name
@@ -33,7 +36,7 @@ assert dll.read_bytes()[:2]==b'MZ' and dll.stat().st_size>10000
 out=root/'UN_Peacekeepers_v0.3.6-alpha-CI-base.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for p in sorted(mod.rglob('*')):
-        if p.is_file() and 'Source' not in p.relative_to(mod).parts and p.suffix not in ('.pdb',):
+        if p.is_file() and not {'Source','bin','obj'}.intersection(p.relative_to(mod).parts) and p.suffix != '.pdb':
             z.write(p,'UNPeacekeepers/'+p.relative_to(mod).as_posix())
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None
@@ -45,6 +48,7 @@ with zipfile.ZipFile(out) as z:
     if workshop_id.exists():
         assert z.read('UNPeacekeepers/About/PublishedFileId.txt') == workshop_id.read_bytes()
     assert 'UNPeacekeepers/Assemblies/UNPeacekeepers.dll' in z.namelist()
+    assert hashlib.sha256(z.read('UNPeacekeepers/'+preview)).hexdigest()==preview_sha
     for name,sha in manifest.items():assert hashlib.sha256(z.read('UNPeacekeepers/'+name)).hexdigest()==sha
 sha=hashlib.sha256(out.read_bytes()).hexdigest()
 (out.with_suffix('.zip.sha256')).write_text(sha+'  '+out.name+'\n')

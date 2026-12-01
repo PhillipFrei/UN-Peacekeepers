@@ -4,18 +4,18 @@
   <UNM_Inactive>Ten days without accepting a new UN assignment</UNM_Inactive>
   <UNM_Full>Five UN missions are already active.</UNM_Full>
   <UNM_RecipientGone>The supported faction is no longer available.</UNM_RecipientGone>
-  <UNM_NeedPawn>Accept with a colonist through communications or the quest log.</UNM_NeedPawn>
+  <UNM_NeedPawn>The negotiating colonist must remain at the working communications console to accept.</UNM_NeedPawn>
   <UNM_Title>{0} — {1}</UNM_Title>
   <UNM_Tier0>Ordinary</UNM_Tier0>
   <UNM_Tier1>Advanced</UNM_Tier1>
   <UNM_Tier2>Elite</UNM_Tier2>
-  <UNM_Kind0>Humanitarian delivery</UNM_Kind0>
-  <UNM_Kind1>Medical assistance</UNM_Kind1>
-  <UNM_Kind2>Evacuation</UNM_Kind2>
-  <UNM_Kind3>Prisoner rescue</UNM_Kind3>
-  <UNM_Kind4>Humanitarian protection</UNM_Kind4>
-  <UNM_Kind5>Military intervention</UNM_Kind5>
-  <UNM_Kind6>War criminal arrest</UNM_Kind6>
+  <UNM_Kind0>Humanitarian Operation</UNM_Kind0>
+  <UNM_Kind1>Medical Assistance Operation</UNM_Kind1>
+  <UNM_Kind2>Evacuation Operation</UNM_Kind2>
+  <UNM_Kind3>Prisoner Rescue</UNM_Kind3>
+  <UNM_Kind4>Protection of Civilians</UNM_Kind4>
+  <UNM_Kind5>Military Intervention</UNM_Kind5>
+  <UNM_Kind6>Apprehension Operation</UNM_Kind6>
   <UNM_Accepted>Assignment accepted: {0}</UNM_Accepted>
   <UNM_Failed>Mission failed: {0}</UNM_Failed>
   <UNM_Payment>{0}: {1} reward silver + {2} silver for excess UN goodwill. Delivery pending.</UNM_Payment>

@@ -50,7 +50,7 @@ namespace UNPeacekeepers
             Populate(quest,advanced);
             Find.QuestManager.Add(quest);
             quest.Accept(pawn);
-            UNNotice.Send(quest.name,quest.description,LetterDefOf.NeutralEvent);
+            if(quest.State==QuestState.Ongoing)Messages.Message("UNM_Accepted".Translate(quest.name),MessageTypeDefOf.PositiveEvent,false);
         }
         internal static void Populate(Quest quest,bool advanced)
         {

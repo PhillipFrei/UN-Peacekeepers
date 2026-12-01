@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -17,6 +16,7 @@ namespace UNPeacekeepers
         public UNConvention(Game game){}
         public static UNConvention Instance=>Current.Game?.GetComponent<UNConvention>();
         public bool Pending=>state==1;
+        public Pawn DelegationTarget=>visitors.FirstOrDefault(p=>p!=null&&p.Spawned&&!p.Dead&&CameraJumper.CanJump(p));
         public override void ExposeData()
         {
             Scribe_Values.Look(ref state,"unConventionState",0);
@@ -79,7 +79,8 @@ namespace UNPeacekeepers
             // Same sanctioned mutation path and exact-score patches as mission rewards.
             UNContact.ApplyPrisonGoodwill(un,accept?20:-20,(accept?"UNGC_Signed":"UNGC_Declined").Translate());
             SendHome();
-            UNNotice.EventLetter("UNGC_Title",(accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_Result".Translate(un.PlayerGoodwill),accept?LetterDefOf.PositiveEvent:LetterDefOf.NegativeEvent);
+            Messages.Message((accept?"UNGC_Signed":"UNGC_Declined").Translate()+" · "+
+                "UNGC_Result".Translate(un.PlayerGoodwill),accept?MessageTypeDefOf.PositiveEvent:MessageTypeDefOf.NeutralEvent,false);
         }
         void SendHome()
         {
@@ -92,32 +93,31 @@ namespace UNPeacekeepers
             }
         }
     }
-    public sealed class Dialog_UNConvention : Window
+    // Window contents, pause, scrolling, focus and choice input use the native node tree.
+    internal sealed class Dialog_UNConvention : Dialog_NodeTree
     {
-        Vector2 scroll;
-        public override Vector2 InitialSize=>new Vector2(640,460);
-        public Dialog_UNConvention(){forcePause=true;absorbInputAroundWindow=true;closeOnCancel=false;closeOnAccept=false;}
-        public override void DoWindowContents(Rect rect)
+        public Dialog_UNConvention():base(Decision(),title:"UNGC_Title".Translate()){}
+
+        private static DiaNode Decision()
         {
-            var un=Authorization.GetUN();
-            if(UNConvention.Instance?.Pending!=true||un==null||un.defeated||un.deactivated){Close();return;}
-            using(new UNTheme.Scope())
-            {
-                UNWidgets.Fill(rect,UNTheme.Window);
-                UNWidgets.Header(new Rect(0,0,rect.width,72),"UNGC_Title".Translate(),"UNGC_Subtitle".Translate());
-                string body="UNGC_Body".Translate();
-                float width=rect.width-36;
-                var view=new Rect(0,0,width,Math.Max(rect.height-152,UNWidgets.Height(body,width)+12));
-                Widgets.BeginScrollView(new Rect(12,84,rect.width-24,rect.height-152),ref scroll,view);
-                UNWidgets.Label(view,body);
-                Widgets.EndScrollView();
-                float half=(rect.width-12)/2;
-                bool enabled=Authorization.GetUN()!=null&&UNConvention.Instance?.Pending==true;
-                if(UNWidgets.Button(new Rect(0,rect.height-48,half,44),"UNGC_Yes".Translate(),primary:true,enabled:enabled))
-                {UNConvention.Instance.Resolve(true);Close();}
-                if(UNWidgets.Button(new Rect(half+12,rect.height-48,half,44),"UNGC_No".Translate(),enabled:enabled))
-                {UNConvention.Instance.Resolve(false);Close();}
-            }
+            var node=new DiaNode(UNQuestDisplay.Section("UNGC_Subtitle","UNGC_Body".Translate())+"\n\n"+
+                UNQuestDisplay.Section("UNGC_PrinciplesTitle","UNGC_Principles".Translate())+"\n\n"+
+                UNQuestDisplay.Section("UNGC_EffectsTitle","UNGC_Effects".Translate()));
+            node.options.Add(new DiaOption("UNGC_Yes".Translate())
+                {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(true)});
+            node.options.Add(new DiaOption("UNGC_No".Translate())
+                {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(false)});
+            if(UNConvention.Instance?.DelegationTarget!=null)
+                node.options.Add(new DiaOption("UNGC_Jump".Translate())
+                {
+                    action=()=>
+                    {
+                        var target=UNConvention.Instance?.DelegationTarget;
+                        if(target!=null)CameraJumper.TryJumpAndSelect(target);
+                    },
+                    linkLateBind=Decision
+                });
+            return UNNativeDialog.Style(node);
         }
     }
 }

@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <UNGC_Title>Geneva Convention</UNGC_Title>
-  <UNGC_Subtitle>UN delegation · One-time visit</UNGC_Subtitle>
-  <UNGC_Body>Ten UN peacekeepers have arrived at your colony. Their representative invites you to sign the Geneva Convention and commit to humane treatment of prisoners and civilians.
-
-Yes: sign and gain 20 UN goodwill.
-No: decline and lose 20 UN goodwill.
-
-This decision is offered once per game. The delegation leaves after your answer. The existing UN rules remain in force regardless of your decision. Goodwill remains within its normal limits of −100 to +100.</UNGC_Body>
-  <UNGC_Yes>Yes, sign (+20)</UNGC_Yes>
-  <UNGC_No>No, decline (−20)</UNGC_No>
+  <UNGC_Title>United Nations – Geneva Conventions</UNGC_Title>
+  <UNGC_Subtitle>Diplomatic Delegation</UNGC_Subtitle>
+  <UNGC_Body>A United Nations delegation has arrived at your colony. In the interests of international humanitarian law, the United Nations asks your colony to commit to observing the Geneva Conventions.</UNGC_Body>
+  <UNGC_Yes>Sign</UNGC_Yes>
+  <UNGC_No>Decline</UNGC_No>
   <UNGC_Signed>Geneva Convention signed</UNGC_Signed>
   <UNGC_Declined>Geneva Convention declined</UNGC_Declined>
   <UNGC_Result>UN goodwill is now {0}.</UNGC_Result>
   <UNGC_MissionThreat>Armed enemies are present when the mission map is first entered. Their strength follows storyteller threat points and the UN mission difficulty setting.</UNGC_MissionThreat>
+  <UNGC_PrinciplesTitle>Humanitarian principles</UNGC_PrinciplesTitle>
+  <UNGC_Principles>• Protection of civilians
+• Humane treatment of prisoners
+• Protection of the wounded and sick</UNGC_Principles>
+  <UNGC_EffectsTitle>Diplomatic effects</UNGC_EffectsTitle>
+  <UNGC_Effects>Signing: +20 UN goodwill
+Declining: −20 UN goodwill
+
+The United Nations monitors compliance with the humanitarian principles regardless of your decision. UN goodwill remains within −100 to +100.</UNGC_Effects>
+  <UNGC_Jump>Jump to delegation</UNGC_Jump>
 </LanguageData>

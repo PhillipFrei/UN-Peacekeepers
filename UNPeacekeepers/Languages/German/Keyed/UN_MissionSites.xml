@@ -31,13 +31,13 @@
   <UNMS_Camp2>UN-Flüchtlingslager</UNMS_Camp2>
   <UNMS_Camp3>UN-Militärstützpunkt</UNMS_Camp3>
   <UNMS_Claimed>Dieser Einsatzort oder diese Zielperson ist bereits für ein anderes Angebot reserviert.</UNMS_Claimed>
-  <UNMS_Kind0>Humanitäre Hilfslieferung</UNMS_Kind0>
-  <UNMS_Kind1>Medizinischer Einsatz</UNMS_Kind1>
-  <UNMS_Kind2>Evakuierung</UNMS_Kind2>
-  <UNMS_Kind3>Gefangenenbefreiung</UNMS_Kind3>
-  <UNMS_Kind4>Humanitärer Schutz</UNMS_Kind4>
+  <UNMS_Kind0>Humanitärer Einsatz</UNMS_Kind0>
+  <UNMS_Kind1>Medizinischer Hilfseinsatz</UNMS_Kind1>
+  <UNMS_Kind2>Evakuierungsoperation</UNMS_Kind2>
+  <UNMS_Kind3>Gefangenenrettung</UNMS_Kind3>
+  <UNMS_Kind4>Schutz der Zivilbevölkerung</UNMS_Kind4>
   <UNMS_Kind5>Militärische Intervention</UNMS_Kind5>
-  <UNMS_Kind6>Elite-Festnahme</UNMS_Kind6>
+  <UNMS_Kind6>Festnahmeoperation</UNMS_Kind6>
   <UNMS_Goal0>Transportiere alle genannten Güter an diesen Zielort. Bei Siedlungen die Karawane auswählen und abgeben; im Lager Güter bis auf 8 Felder zum Übergabepunkt bringen und dort das Ziel prüfen. Mehrere Fahrten sind erlaubt.</UNMS_Goal0>
   <UNMS_Goal1>Heile alle Patienten von akuten Verletzungen und heilbaren Infektionen/Krankheiten. Keine Raum-, Temperatur- oder Bettvorgaben. Vor Ort genesene Patienten zählen bei Questabschluss; zur Heimatkarte transportierte Patienten bleiben nach vollständiger Genesung einen Spieltag als Gäste und reisen sicher ab. Beide Behandlungswege dürfen kombiniert werden.</UNMS_Goal1>
   <UNMS_Goal2>Übernimm alle zugewiesenen Zivilisten am Übergabepunkt. Bringe sie lebend zur Heimatkarte, stille Blutungen und warte das Ende der Narkose ab. Jeder bleibt einen Spieltag als Gast; alle müssen sicher abreisen.</UNMS_Goal2>

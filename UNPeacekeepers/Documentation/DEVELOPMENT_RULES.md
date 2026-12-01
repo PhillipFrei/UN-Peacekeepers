@@ -3,7 +3,7 @@
 ## Verbindlicher Arbeitsrahmen
 Deutsch, direkt, nachvollziehbar und ohne erfundene Daten. Nur den nächsten ausdrücklich erteilten Auftrag ausführen. Maßgeblichen Branch `release/0.3.6-alpha` und HEAD vor Änderungen prüfen, nicht auf historischem Archivzweig weiterentwickeln. Neue genehmigte Entscheidungen in dieser Dokumentation und gegebenenfalls den zentralen Theme-Tokens mitführen. Nicht jede neue Idee als bereits beschlossen dokumentieren. Keine ungefragten Mechanik-, Balance-, Grafik- oder ID-Änderungen.
 
-Bei UI-Arbeit vorhandene Klassen wiederverwenden, GUI-Zustand zuverlässig wiederherstellen, Texturen cachen, Lokalisierung beider Sprachen und lange Texte berücksichtigen. Keine pauschalen Harmony-Patches für Vanilla/Fremdmods. Designänderungen verändern nicht Missionserfolg, Belohnungen, Fristen, Gefängnisregeln, Freigaben oder Kartenbereinigung. Native Funktionen, Hotkeys, Speicherschlüssel, Questverweise und Paket-ID erhalten. Keine unbestätigten Daten oder Screenshots vortäuschen.
+Bei UI-Arbeit [DESIGN_MASTER.md](DESIGN_MASTER.md) anwenden und vorhandene Klassen wiederverwenden, GUI-Zustand zuverlässig wiederherstellen, Texturen cachen, Lokalisierung beider Sprachen und lange Texte berücksichtigen. Keine pauschalen Harmony-Patches für Vanilla/Fremdmods. Designänderungen verändern nicht Missionserfolg, Belohnungen, Fristen, Gefängnisregeln, Freigaben oder Kartenbereinigung. Native Funktionen, Hotkeys, Speicherschlüssel, Questverweise und Paket-ID erhalten. Keine unbestätigten Daten oder Screenshots vortäuschen.
 
 ## Prüfplan für Designänderungen
 - [ ] Neue/überarbeitete UI verwendet UNTheme/UNWidgets bzw. native Funktionen mit UN-Textgestaltung.
@@ -25,3 +25,5 @@ Build und statische Prüfung sind kein Ingame-Test. Installierbare ZIP, Buildlin
 
 ## Verbindliche Lesbarkeitsprüfung
 Bei jeder Änderung Kontrast regulärer Texte auf ihren tatsächlichen Hintergründen einschließlich Hover prüfen (Ziel 4,5:1); Statusfarben nicht als einziges Signal. Aktive Schaltflächen behalten weiße Beschriftung. Normale Textgrößen statt Tiny für notwendige Daten. Native Fenster und Fremdmods nicht global umgestalten. Der explizit freigegebene Liberation-Reichweiten-/Zeitwechsel ist von der Regel gegen ungefragte Mechanikänderungen ausgenommen.
+
+Funkannahme mit einem bestehenden Spielstand prüfen, einschließlich Entfernung, Stromverlust und Wechsel der Konsole. Ein zweiter Test prüft die Delegation vor der Entscheidung, nach dem Sprung und nach erneutem Laden. Die vollständige Laufzeitmatrix steht in `docs/v0.3.6-ingame-checklist.md`.

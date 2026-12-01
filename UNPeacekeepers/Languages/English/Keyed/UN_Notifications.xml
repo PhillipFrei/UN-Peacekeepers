@@ -3,12 +3,12 @@
   <UNN_CrimeTitle>UN – Convention and environmental violations</UNN_CrimeTitle>
   <UNN_CrimeLine>{0} (crime points: +{1}; UN goodwill: {2})</UNN_CrimeLine>
   <UNN_Repeated>{0} × {1}</UNN_Repeated>
-  <UNN_CrimeBody>The UN has identified the following violations:\n\n{0}\n\nActual goodwill change from these violations: {1}\nNew crime points: {2}\nCurrent UN goodwill: {3}\nUnconsumed crime points: {4} / 100\n\nAt 100 points within 10 in-game days, the UN can issue a new ultimatum if no ultimatum or targeted arrest is already active. Consumed points do not count again. See the UN headquarters (history and rules) for details.</UNN_CrimeBody>
+  <UNN_CrimeBody>The UN has identified the following violations:\n\n{0}\n\n&lt;color=#9DD6FF&gt;Diplomatic effects&lt;/color&gt;\nActual goodwill change from these violations: {1}\nNew crime points: {2}\nCurrent UN goodwill: {3}\nUnconsumed crime points: {4} / 100\n\nAt 100 points within 10 in-game days, the UN can issue a new ultimatum if no ultimatum or targeted arrest is already active. Consumed points do not count again. See the UN headquarters (history and rules) for details.</UNN_CrimeBody>
   <UNN_InactivityTitle>UN – Goodwill lost due to inactivity</UNN_InactivityTitle>
   <UNN_InactivityBody>You have not accepted a new UN assignment for ten in-game days.\n\nUN goodwill: {0} ({1} → {2})\n\nFind new assignments through UN contact at the comms console.</UNN_InactivityBody>
   <UNN_RecoveryTitle>UN – Goodwill restored through good prisoner care</UNN_RecoveryTitle>
   <UNN_RecoveryBody>The UN identified no violations in the last assessment period and has restored some of your lost goodwill.\n\nUN goodwill: {0} ({1} → {2})\n\nThe next prisoner assessment is in three in-game days.</UNN_RecoveryBody>
-  <UNN_UltimatumBody>The UN has issued an ultimatum because {0} unconsumed crime points accumulated within ten in-game days.\n\nPerson to surrender: {1}\nTime remaining when this letter was issued: {2}\n\nWhat to do: If no person has been selected, choose your leader in UN Central. Bring them to a home map and wait for the UN shuttle. Load them alive and ensure the shuttle departs before the deadline.\n\nCompletion: +20 UN goodwill (up to the goodwill cap).\nFailure: 20 new crime points, up to 20 goodwill lost and a targeted arrest operation. The deadline runs even without a selected leader.\n\nSee the quest log and UN Central for the current status.</UNN_UltimatumBody>
+  <UNN_UltimatumBody>The UN has issued an ultimatum because {0} unconsumed crime points accumulated within ten in-game days.\n\n&lt;color=#FFE09A&gt;Target and deadline&lt;/color&gt;\nPerson to surrender: {1}\nTime remaining when this letter was issued: {2}\n\n&lt;color=#9DD6FF&gt;Next step&lt;/color&gt;\nIf no person has been selected, choose your leader in UN Central. Bring them to a home map and wait for the UN shuttle. Load them alive and ensure the shuttle departs before the deadline.\n\n&lt;color=#9DD6FF&gt;Diplomatic effects&lt;/color&gt;\nCompletion: +20 UN goodwill (up to the goodwill cap).\nFailure: 20 new crime points, up to 20 goodwill lost and a targeted arrest operation. The deadline runs even without a selected leader.\n\nSee the quest log and UN Central for the current status.</UNN_UltimatumBody>
   <UNN_UltimatumFailedTitle>UN – Ultimatum not fulfilled</UNN_UltimatumFailedTitle>
   <UNN_UltimatumFailedBody>The UN ultimatum has failed.\n\nReason: {0}\nTarget: {1}\n\nThe failed ultimatum incurs 20 additional crime points and up to 20 goodwill lost. The UN is preparing a targeted arrest if the target is alive. If no one has been selected, choose the target in UN Central. The operation begins when the living target is reachable on a home map and an arrest detail can be deployed.</UNN_UltimatumFailedBody>
   <UNN_ArrestBody>The UN ultimatum was not fulfilled. An arrest detail has arrived.\n\nTarget: {0}\n\nThe detail attempts to incapacitate this person and remove them from the map. This is not a regular UN intervention.\n\nUse the letter's jump action to locate the target.</UNN_ArrestBody>
@@ -20,16 +20,16 @@
   <UNN_DeadlineTitle>UN – Mission deadline approaching</UNN_DeadlineTitle>
   <UNN_DeadlineBody>At most one in-game day remains for “{0}”.\n\n{1}\n\nCheck current progress in the quest log. The remaining time shown there is authoritative.</UNN_DeadlineBody>
   <UNN_MissionFailedTitle>UN – Assignment failed</UNN_MissionFailedTitle>
-  <UNN_MissionFailedBody>Assignment: {0}\n\nReason: {1}\nActual recorded UN goodwill change: {2}\nSilver reward: none.\n\nSee the quest log and the history in UN Central for details.</UNN_MissionFailedBody>
+  <UNN_MissionFailedBody>Assignment: {0}\n\n&lt;color=#FFE09A&gt;Consequences&lt;/color&gt;\nReason: {1}\nActual recorded UN goodwill change: {2}\nSilver reward: none.\n\nSee the quest log and the history in UN Central for details.</UNN_MissionFailedBody>
   <UNN_MissionSuccessTitle>UN – Assignment completed successfully</UNN_MissionSuccessTitle>
-  <UNN_MissionSuccessBody>Assignment: {0}\n\nActual recorded UN goodwill change: {1}\nGoodwill with {2}: {3}\n\nSilver award: {4}\nDispatch status when this letter was issued: {5}\n\nDispatch does not mean the cargo has already been collected. See the quest log and UN Central for current payment status.</UNN_MissionSuccessBody>
+  <UNN_MissionSuccessBody>Assignment: {0}\n\n&lt;color=#9DD6FF&gt;Rewards&lt;/color&gt;\nActual recorded UN goodwill change: {1}\nGoodwill with {2}: {3}\n\nSilver award: {4}\nDispatch status when this letter was issued: {5}\n\nDispatch does not mean the cargo has already been collected. See the quest log and UN Central for current payment status.</UNN_MissionSuccessBody>
   <UNN_SilverAward>Base reward {0} silver + goodwill overflow {1} silver = {2} silver</UNN_SilverAward>
   <UNN_TechnicalTitle>UN – Assignment closed for technical reasons</UNN_TechnicalTitle>
   <UNN_TechnicalBody>Assignment: {0}\n\nThe assignment could not be set up or restored correctly due to a technical problem. No goodwill penalty is charged for this technical failure. No success reward is granted. See the game log for details.</UNN_TechnicalBody>
   <UNN_LegacySupplyFailed>Legacy supply assignment: {0}\n\nReason: {1}\nDelivered: {2} of {3} × {4}.\n\nNo success reward is granted.</UNN_LegacySupplyFailed>
   <UNN_LegacySupplySuccess>Legacy supply assignment: {0}\n\nDelivered: {1} of {2} × {3}.\nActual recorded UN goodwill change: {4}.</UNN_LegacySupplySuccess>
   <UNN_PrisonAssessmentTitle>UN – Prison assessment</UNN_PrisonAssessmentTitle>
-  <UNN_PrisonAssessmentBody>The UN has assessed prisoner care.\n\nPrisoners assessed after their grace period: {0} of {1}\n\nDeficiencies and goodwill penalties:\n{2}\n\nActual goodwill change: {3}\nCurrent UN goodwill: {4}\n\nCorrect the listed deficiencies before the next assessment in three in-game days. New prisoners may still be within their individual grace periods. UN Central shows current conditions.</UNN_PrisonAssessmentBody>
+  <UNN_PrisonAssessmentBody>The UN has assessed prisoner care.\n\nPrisoners assessed after their grace period: {0} of {1}\n\n&lt;color=#FFE09A&gt;Deficiencies and goodwill penalties&lt;/color&gt;\n{2}\n\nActual goodwill change: {3}\nCurrent UN goodwill: {4}\n\nCorrect the listed deficiencies before the next assessment in three in-game days. New prisoners may still be within their individual grace periods. UN Central shows current conditions.</UNN_PrisonAssessmentBody>
   <UNN_PrisonMixedLine>Mixed housing (one deduction for the entire assessment): {0}. Rule value: {1}; actual: {2}.</UNN_PrisonMixedLine>
   <UNN_ProbationStartTitle>UN – Manufacturing authorization period started</UNN_ProbationStartTitle>
   <UNN_ProbationStartBody>You have reached +100 UN goodwill.\n\nMaintain this value continuously for {0} to obtain permanent manufacturing authorization. If goodwill falls below +100 beforehand, the period starts over when +100 is reached again.\n\nSee UN Central for current progress.</UNN_ProbationStartBody>
@@ -38,11 +38,11 @@
   <UNN_ProbationGrantedTitle>UN – Permanent manufacturing authorization granted</UNN_ProbationGrantedTitle>
   <UNN_ProbationGrantedBody>You maintained +100 UN goodwill for 15 consecutive in-game days. The UN has granted permanent authorization to manufacture its equipment.\n\nRecipes for the UN Peacekeeper armour, helmet, charge rifle and UN-Absolute Liberation become available once the respective normal research is complete. A subsequent loss of goodwill does not revoke this authorization.</UNN_ProbationGrantedBody>
   <UNN_ProbationMilestone>UN: Manufacturing authorization – {0} of 15 in-game days completed. Remaining: {1}.</UNN_ProbationMilestone>
-  <UNN_SettingsTitle>Notifications and optional assignments</UNN_SettingsTitle>
+  <UNN_SettingsTitle>Communications and notifications</UNN_SettingsTitle>
   <UNN_SettingsOffers>Offer new optional assignments</UNN_SettingsOffers>
   <UNN_SettingsLetters>Announce new optional assignments with a choice letter</UNN_SettingsLetters>
   <UNN_SettingsProgress>Show minor progress messages</UNN_SettingsProgress>
-  <UNN_SettingsNoticeInfo>Existing offers and accepted assignments remain unchanged. Without new choice letters, available optional assignments can still be found in the quest log and UN Central. Warnings, sanctions and completion letters remain active.</UNN_SettingsNoticeInfo>
+  <UNN_SettingsNoticeInfo>Existing optional assignments remain. Open assignments are visible in radio contact and the quest log. Critical decisions, sanctions and completion letters stay enabled.</UNN_SettingsNoticeInfo>
   <UNN_SupplementSpecificTitle>UN – Optional assignment: {0}</UNN_SupplementSpecificTitle>
   <UNN_SupplementRequirements>Required aid supplies</UNN_SupplementRequirements>
   <UNN_SupplementRewardHeading>Reward upon success</UNN_SupplementRewardHeading>
@@ -51,7 +51,7 @@
   <UNN_InterventionEndedBody>Your UN goodwill is {0}, above −50. The UN is no longer planning regular intervention attacks. Troops already present and separate arrest operations are not automatically removed.</UNN_InterventionEndedBody>
   <UNN_InterventionStart>Your UN goodwill is {0}. At −50 or below, the UN orders a military intervention.\n\nFirst attack planned in: {1}. The actual attack may be delayed.\n\nRaise UN goodwill above −50 to prevent further regular attacks. Check UN Central's history for the causes of goodwill loss.</UNN_InterventionStart>
   <UNN_AccessTitle>UN – New diplomatic opportunities</UNN_AccessTitle>
-  <UNN_AccessBody>Current UN goodwill: {0}\n\nYou have reached the following goodwill thresholds:\n{1}\n\nOther requirements for individual assignments and reinforcements still apply. Check available offers in UN Central.</UNN_AccessBody>
+  <UNN_AccessBody>Current UN goodwill: {0}\n\nYou have reached the following goodwill thresholds:\n{1}\n\nOther requirements for individual assignments and reinforcements still apply. Check available assignments by contacting the UN via radio.</UNN_AccessBody>
   <UNN_AccessBasic>• Standard assignments (+0)</UNN_AccessBasic>
   <UNN_AccessAdvanced>• Advanced assignments (+50)</UNN_AccessAdvanced>
   <UNN_AccessAid>• Military reinforcements with an active alliance (+75)</UNN_AccessAid>

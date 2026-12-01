@@ -57,3 +57,7 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 - UN bleibt global versteckt. Nur normale VisitorGroup-Auswahl und optionale Hospitality-Besucherauswahl/-Warteschlange dürfen die aktive, nicht feindliche UN zusätzlich berücksichtigen. Keine eigenen künstlichen Besuchsintervalle, keine Änderung an Handelskarawanen, zufälligen Raids, Sanktionen oder Interventionen.
 - Vanilla-Bedingungen bleiben erhalten. Bei Hospitality werden nur die vorhandenen Besuchsbewertungen und Rekrutierungsgunst über den bestehenden UN-Gunstpfad freigegeben; alle anderen externen Änderungen bleiben gesperrt. Kein neues Save-Feld, keine Pflichtabhängigkeit.
 - Prüfen: Vanilla und Hospitality jeweils mit neutraler, verbündeter, feindlicher und deaktivierter UN; verzögerte Gästeerlaubnis; andere Fraktionen; Gästebett, Einkauf, Besuchsabschluss, Rekrutierung, Gunstjournal und Save/Load. Ingame-Abnahme ausstehend.
+
+## UI-Overhaul vom 1. Dezember 2026
+
+[DESIGN_MASTER.md](DESIGN_MASTER.md) ist die verbindliche UI-Referenz. Native Briefe und das Questbuch bündeln die Einsatzinformationen. Die Zentrale verlinkt laufende Einsätze. Die Annahme regulärer und freiwilliger Verträge benötigt den tatsächlichen Funkkontakt. Nutzungs- und Darstellungsdetails stehen in [UI_DESIGN.md](UI_DESIGN.md).

@@ -74,8 +74,8 @@ namespace UNPeacekeepers
             string ultimatumBody="UNN_UltimatumBody".Translate(triggeringPoints,
                 part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),
                 UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(part.deadline,Find.TickManager.TicksGame))).ToString();
-            if(part.target!=null)UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig,part.target);
-            else UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig);
+            UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig,
+                part.target!=null&&CameraJumper.CanJump(part.target)?new LookTargets(part.target):LookTargets.Invalid,quest);
             if(part.target==null)SelectLeaderMenu();
         }
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)

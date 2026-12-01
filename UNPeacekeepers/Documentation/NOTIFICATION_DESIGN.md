@@ -1,7 +1,7 @@
 # Nachrichten und Benachrichtigungen
 
 ## Gemeinsame Struktur
-Neue, direkt vom Mod erzeugte Briefe verwenden `UNNotice` als gemeinsamen Darstellungseinstieg. Kopf: `UN // EINGEHENDE ÜBERTRAGUNG`, dann lokalisierte Prioritätszeile, Leerzeile und eigentlicher Inhalt. Titel und native LetterDef beibehalten. Nicht den gesamten Text einfärben; lesbare Abschnitte mit Leerraum. Die Farbe ergänzt die ausgeschriebene Priorität. `UNWidgets.ColorText` erzeugt Rich Text.
+Neue, direkt vom Mod erzeugte Briefe verwenden `UNNotice` als gemeinsamen Darstellungseinstieg. Ein kurzer, semantisch akzentuierter UN-Einsatzbericht leitet den Inhalt ein. Titel und native LetterDef beibehalten. Nicht den gesamten Text einfärben; lesbare Abschnitte mit Leerraum. Die Farbe ergänzt die ausgeschriebene Priorität. `UNWidgets.ColorText` erzeugt Rich Text.
 
 | Priorität | Stil | Beispiele |
 |---|---|---|
@@ -11,7 +11,7 @@ Neue, direkt vom Mod erzeugte Briefe verwenden `UNNotice` als gemeinsamen Darste
 | Information | Info, Blau | Shuttle, Lagebericht |
 | Entscheidung | Info, Blau | Freiwilliger Zusatzauftrag |
 
-Ist-Zuordnung: `UNNotice.Body` prüft `critical` bzw. `LetterDefOf.ThreatBig`, danach NegativeEvent und PositiveEvent; andere Defs sind Information. `DecisionBody` ist separat. Ein gesammelter Verbrechensbrief erhält `critical:true` trotz negativer nativer LetterDef. Alte gespeicherte Briefe werden nicht migriert. Native Briefe von RimWorld und anderen Mods bleiben unverändert.
+Der Inhaltsbereich des nativen Dialogs erhält einen dunkelblauen Hintergrund. Die Akzentfarbe folgt Anlass und bestehender LetterDef. Alte Briefe bleiben lesbar und behalten den gespeicherten Text. Vanilla- und Fremdmod-Briefe behalten ihre Darstellung.
 
 ## Inhalt und Handlungsführung
 Einheitliche Reihenfolge, soweit anwendbar: Ereignis/Anlass → Ursache → betroffene Person/Ort/Auftrag → tatsächliche Folgen/Status → Frist → erforderliche Handlung. Nur vorhandene Daten verwenden, unbekannte Folgen ausdrücklich als nicht zuverlässig nachweisbar kennzeichnen. Sollwerte, tatsächlich verbuchte Gunst und Rohpunkte unterscheiden. Zeitformat aus `UNQuestDisplay.Time`: Tage, Stunden, Minuten; Restzeit in Briefen als Momentaufnahme kennzeichnen, aktuelle Daten im Questbuch/UN-Zentrale.
@@ -23,11 +23,11 @@ Einheitliche Reihenfolge, soweit anwendbar: Ereignis/Anlass → Ursache → betr
 - Auszahlung: versandt ist nicht eingesammelt; blockierte oder unklare Lieferung klar unterscheiden, nicht wiederholt warnen. Kern-Zusatzbelohnung bei berechtigten Missionen getrennt von Grundbelohnung anzeigen, Auslosung von Zustellung unterscheiden.
 - Herstellungsfreigabe: Beginn, Reset mit verlorenem Fortschritt, dauerhafte Erteilung als Briefe; Meilensteine 5/10 Tage statt täglich.
 - Inaktivität, Rehabilitation, Beginn/Ende Intervention und neue diplomatische Möglichkeiten verständlich melden.
-- Freiwilliger Zusatzauftrag: individueller Titel, Empfänger/Ort, Anforderungen, Belohnung, Fristen, Bedingungen. Annehmen, Ablehnen, später entscheiden und Questbuch öffnen; tatsächliche Bedingungen und aktuelle Konditionen beim Öffnen/Annehmen prüfen. Keine Strafe für Nichtannahme. Keine fiktiven Güter/Orte aus Entwurfsbeispielen.
+- Freiwilliger Zusatzauftrag: individueller Titel, Empfänger/Ort, Anforderungen, Belohnung, Fristen, Bedingungen. Ablehnen, später entscheiden und die ausgewählte Quest öffnen. Die Annahme erfolgt im nativen Funkdialog mit dem Kolonisten an der Funkanlage. Keine Strafe für Nichtannahme. Keine fiktiven Güter/Orte aus Entwurfsbeispielen.
 - Drei Benachrichtigungs-/Angebotsschalter bleiben getrennt. Kritische Warnungen, Sanktionen und Abschlussbriefe nicht durch einen allgemeinen Komfortschalter unterdrücken.
 
 ## Implementierungsorte (relativ zu UNPeacekeepers/)
-`Source/UNNotice.cs`: Body, DecisionBody, Send, EventLetter, QuestLetter, GoodwillLetter, Verbrechensbatch.
+`Source/UNNotice.cs`: Body, Send, EventLetter, QuestLetter, GoodwillLetter, Verbrechensbatch.
 `Source/UNMissionManager.cs`: UNSupplementLetter.Brief/OpenLetter/Choices, Missionsabschluss und Belohnungs-/Zustellinformationen.
 `Source/UNQuestDisplay.cs`: Zeit und Fehlergründe.
 `Source/UNUltimatum.cs`, `Source/UNMissionSites.cs`, `Source/UNContact.cs`, `Source/UNSupplyOrders.cs`: jeweilige Ereignisbriefe und native Aktionen.
@@ -38,4 +38,6 @@ Einheitliche Reihenfolge, soweit anwendbar: Ereignis/Anlass → Ursache → betr
 Neue Briefgestaltung darf Zustandsübergänge, Reward-Ledger, Auslieferung, gespeicherte Flags, Fristen, Gunst und Questabschlüsse nicht beeinflussen. UI-/Textfehler getrennt von Mechanikproblemen behandeln. Laufzeitprüfung der Rich-Text-Anzeige und der nativen Aktionen steht aus.
 
 ## Lesbarkeit (aktualisiert)
-Für neue UN-Briefe gelten die aufgehellten Info-/Erfolg-/Warn-/Gefahrfarben aus UNTheme. Nur Header und Prioritätszeile akzentuieren; nativen Fließtext nicht blau färben. Bestehende gespeicherte Briefe bleiben unverändert; tatsächlichen Kontrast im nativen Briefrahmen im Spiel prüfen.
+Für neue UN-Briefe gelten die aufgehellten Info-/Erfolg-/Warn-/Gefahrfarben aus UNTheme. Akzentfarben für Abschnittstitel und relevante Werte verwenden. Bestehende gespeicherte Briefe bleiben unverändert; tatsächlichen Kontrast im nativen Briefrahmen im Spiel prüfen.
+
+Missionsannahmen zeigen eine kurze native Meldung. Neue reguläre Angebote werden gesammelt kurz gemeldet, wenn Fortschrittsmeldungen aktiviert sind. Der native Delegationsdialog verwendet die drei Abschnitte aus DESIGN_MASTER.md und eine kurze Ergebnisbestätigung.

@@ -127,13 +127,6 @@ namespace UNPeacekeepers
         public IEnumerable<string> PendingPaymentLines=>parcels.Where(p=>p.amount>0).Select(p=>
             (p.questId>=0?"UNPAY_QuestId".Translate(p.questId,p.reason??"—").ToString():"UNPAY_OldParcel".Translate(p.reason??"—").ToString())+"\n"+p.Status+(p.coreMask==0?"":"\n"+"UNR_CoreAward".Translate(UNMissionReward.CoreNames(p.coreMask))));
         public int OptionalActiveCount=>Find.QuestManager.QuestsListForReading.Count(q=>q.State==QuestState.Ongoing&&q.GetFirstPartOfType<UNMissionReward>()?.optional==true);
-        public static Pawn OptionalAccepter(Quest q)
-        {
-            var home=q?.GetFirstPartOfType<UNMissionReward>()?.home;
-            return Find.Maps.Where(map=>map.IsPlayerHome).OrderByDescending(map=>map==home)
-                .SelectMany(map=>map.mapPawns.FreeColonistsSpawned)
-                .FirstOrDefault(p=>p.Faction==Faction.OfPlayer&&!p.Dead&&!p.Downed);
-        }
         public bool RefreshTerms(Quest q)
         {
             if(!OfferOpen(q))return false;
@@ -221,6 +214,7 @@ namespace UNPeacekeepers
         }
         void MaintainPool(int goodwill,int now)
         {
+            bool added=false;
             while(slots.Count<10)slots.Add(new UNMissionSlot());
             for(int i=0;i<10;i++)
             {
@@ -230,8 +224,13 @@ namespace UNPeacekeepers
                 if(old!=null && (tier<0 || old.PartsListForReading.OfType<UNMissionReward>().First().tier!=tier))
                 {old.End(QuestEndOutcome.InvalidPreAcceptance,false,false);slot.offer=null;}
                 if(slot.offer==null && tier>=0 && now>=slot.refillAt)
+                {
                     slot.offer=CreateOffer(i,tier);
+                    added|=slot.offer!=null;
+                }
             }
+            if(added&&UNMod.ProgressNotices)
+                Messages.Message("UNUI_NewOffers".Translate(),MessageTypeDefOf.NeutralEvent,false);
         }
         Quest CreateOffer(int slot,int tier)
         {
@@ -267,7 +266,8 @@ namespace UNPeacekeepers
             if(!ValidSupported(reward.supported)||reward.supported.HostileTo(Faction.OfPlayer))return "UNM_RecipientGone".Translate();
             if(pawn==null||pawn.Dead||pawn.Faction!=Faction.OfPlayer||pawn.Map==null||!pawn.Map.IsPlayerHome)return "UNM_NeedPawn".Translate();
             var objective=q.GetFirstPartOfType<UNMissionObjective>();
-            if(refreshTerms&&RefreshTerms(q))return "UNM_TermsChanged".Translate();
+            if(!refreshTerms)return objective==null?"UN_C_Unavailable".Translate().ToString():null;
+            if(RefreshTerms(q))return "UNM_TermsChanged".Translate();
             string problem;
             if(objective==null)return "UN_C_Unavailable".Translate();
             if(!objective.ValidateAcceptance(out problem))return problem;
@@ -293,6 +293,7 @@ namespace UNPeacekeepers
                 return;
             }
             UNContact.Instance?.LogEvent("UNM_Accepted".Translate(q.name));
+            Messages.Message("UNM_Accepted".Translate(q.name),MessageTypeDefOf.PositiveEvent,false);
         }
         public void Complete(int questId,bool success)
         {
@@ -677,17 +678,17 @@ namespace UNPeacekeepers
         }
         static bool SafeSilverSpot(IntVec3 spot,Map map)=>spot.IsValid&&spot.InBounds(map)&&!spot.Roofed(map)&&
             !spot.Fogged(map)&&spot.Standable(map)&&DropCellFinder.SkyfallerCanLandAt(spot,map,ThingDefOf.DropPodIncoming.size,Faction.OfPlayer);
-        public static void Open(Pawn pawn=null)
-        {
-            Find.WindowStack.WindowOfType<Dialog_UNMissions>()?.Close();
-            Find.WindowStack.Add(new Dialog_UNMissions(pawn));
-        }
         [HarmonyPatch(typeof(Quest),nameof(Quest.Accept))]
         static class AcceptGate
         {
             static bool Prefix(Quest __instance,Pawn __0)
             {
                 if(!IsManaged(__instance))return true;
+                if(!UNRadio.Authorizes(__instance,__0))
+                {
+                    Messages.Message("UNM_NeedPawn".Translate(),MessageTypeDefOf.RejectInput,false);
+                    return false;
+                }
                 var block=Instance==null?"UN_C_Unavailable".Translate().ToString():Instance.AcceptBlock(__instance,__0);
                 if(block==null)return true;
                 Messages.Message(block,MessageTypeDefOf.RejectInput,false);return false;
@@ -743,20 +744,16 @@ namespace UNPeacekeepers
     // A native, save-persistent choice letter. ChoiceLetter serializes its Quest reference.
     public sealed class UNSupplementLetter:ChoiceLetter
     {
-        private float shownDifficulty=-1f;
         bool Available=>UNMissionManager.OfferOpen(quest)&&
             quest.GetFirstPartOfType<UNMissionReward>()?.optional==true;
         public override bool CanShowInLetterStack=>base.CanShowInLetterStack&&Available;
         public override bool CanDismissWithRightClick=>false;
-        static Pawn Accepter(Quest q)=>UNMissionManager.OptionalAccepter(q);
         public static string Brief(Quest q)
         {
             var r=q?.GetFirstPartOfType<UNMissionReward>();
             var o=q?.GetFirstPartOfType<UNMissionObjective>();
             if(r==null||o==null||!UNMissionManager.OfferOpen(q))return "UNM_SupplementUnavailable".Translate();
             var lines=new List<string>{
-                q.name,
-                "",
                 "UNM_SupplementRecipient".Translate(r.supported?.Name??"—"),
                 "UNM_SupplementSite".Translate(o.tile.ToString()),
                 "",
@@ -776,12 +773,13 @@ namespace UNPeacekeepers
             lines.Add("");
             lines.Add(UNWidgets.AccentText("UNUI_LetterConditions".Translate()));
             lines.Add("UNM_SupplementRules".Translate());
-            return UNNotice.DecisionBody(string.Join("\n",lines));
+            lines.Add("");
+            lines.Add("UNUI_RadioRequired".Translate());
+            return string.Join("\n",lines);
         }
         public override void OpenLetter()
         {
             if(Available)UNMissionManager.Instance?.RefreshTerms(quest);
-            shownDifficulty=quest?.GetFirstPartOfType<UNMissionReward>()?.difficulty??-1f;
             Text=Brief(quest);
             base.OpenLetter();
         }
@@ -790,174 +788,12 @@ namespace UNPeacekeepers
             get
             {
                 if(!Available){yield return Option_Close;yield break;}
-                var manager=UNMissionManager.Instance;
-                var pawn=Accepter(quest);
-                var accept=new DiaOption("UN_C_Accept".Translate()){resolveTree=true,action=()=>{
-                    if(!Available)return;
-                    var current=Accepter(quest);
-                    var reward=quest.GetFirstPartOfType<UNMissionReward>();
-                    if(reward==null||Math.Abs(shownDifficulty-reward.difficulty)>0.001f||
-                        Math.Abs(shownDifficulty-UNMod.MissionDifficulty)>0.001f)
-                    {
-                        UNMissionManager.Instance?.RefreshTerms(quest);
-                        Messages.Message("UNM_TermsChanged".Translate(),MessageTypeDefOf.RejectInput,false);return;
-                    }
-                    var block=UNMissionManager.Instance?.AcceptBlock(quest,current)??(UNMissionManager.Instance==null?"UN_C_Unavailable".Translate().ToString():null);
-                    if(block!=null){Messages.Message(block,MessageTypeDefOf.RejectInput,false);return;}
-                    quest.Accept(current);
-                    if(quest.State!=QuestState.NotYetAccepted)Find.LetterStack.RemoveLetter(this);
-                }};
-                string reason=manager==null?"UN_C_Unavailable".Translate().ToString():pawn==null?"UNM_SupplementNoPawn".Translate().ToString():manager.AcceptBlock(quest,pawn,false);
-                if(reason!=null)accept.Disable(reason);
-                yield return accept;
                 yield return new DiaOption("UNM_SupplementDecline".Translate()){resolveTree=true,action=()=>{
                     if(Available)UNMissionManager.Instance?.CloseSupplement(quest,false);
                     if(!Available)Find.LetterStack.RemoveLetter(this);
                 }};
-                yield return new DiaOption("UNN_SupplementQuestLog".Translate()){resolveTree=true,action=()=>{if(Available)Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Quests);}};
+                if(UNQuestDisplay.CanOpen(quest))yield return Option_ViewInQuestsTab("UNN_SupplementQuestLog",postpone:true);
                 yield return Option_Postpone;
-            }
-        }
-    }
-    public sealed class Dialog_UNMissions : Window
-    {
-        readonly Pawn pawn;
-        Vector2 scroll;
-        public override Vector2 InitialSize=>new Vector2(Mathf.Min(860f,UI.screenWidth-80f),Mathf.Min(700f,UI.screenHeight-100f));
-        public Dialog_UNMissions(Pawn pawn){this.pawn=pawn;doCloseX=true;doCloseButton=true;draggable=true;layer=WindowLayer.GameUI;forcePause=false;absorbInputAroundWindow=false;closeOnClickedOutside=false;}
-
-        // View-only snapshot. The quest and mission manager remain the sole source of truth.
-        sealed class Card
-        {
-            public Quest Quest;
-            public Pawn Accepter;
-            public bool Optional,Offered,CanCancel;
-            public string Title,Status,Description,Details,Block;
-            public Color Accent;
-            public float TitleHeight,StatusHeight,DescriptionHeight,DetailsHeight,BlockHeight,ButtonHeight,Height;
-            public int ButtonRows;
-        }
-        static float TextHeight(string value,float width,GameFont font=GameFont.Small)
-            =>string.IsNullOrEmpty(value)?0f:Math.Max(24f,UNWidgets.Height(value,width,font))+UNTheme.Gap;
-        Card Build(Quest q,UNMissionManager manager,float width)
-        {
-            var r=q.GetFirstPartOfType<UNMissionReward>();
-            bool offered=q.State==QuestState.NotYetAccepted;
-            bool optional=r?.optional==true;
-            var accepter=optional?UNMissionManager.OptionalAccepter(q):pawn;
-            string block=offered?manager.AcceptBlock(q,accepter,false):null;
-            var card=new Card
-            {
-                Quest=q,Accepter=accepter,Optional=optional,Offered=offered,CanCancel=!offered&&UNMissionManager.IsManaged(q),
-                Title=q.name,Status=UNQuestDisplay.State(q)+(optional?" · "+"UNPAY_Optional".Translate().ToString():""),
-                Description=q.description.ToString(),Details=string.Join("\n\n",q.PartsListForReading.Select(p=>p.DescriptionPart).Where(d=>!d.NullOrEmpty())),
-                Block=block,Accent=offered?(block==null?UNTheme.Info:UNTheme.Warning):UNTheme.Active
-            };
-            float inner=Math.Max(1f,width-24);
-            card.TitleHeight=TextHeight(card.Title,inner,GameFont.Medium);
-            card.StatusHeight=TextHeight(card.Status,inner);
-            card.DescriptionHeight=TextHeight(card.Description,inner);
-            card.DetailsHeight=TextHeight(card.Details,inner);
-            card.BlockHeight=TextHeight(card.Block,inner-12);
-            card.ButtonRows=offered&&optional&&inner<440?2:offered||card.CanCancel?1:0;
-            float bw=offered&&optional&&card.ButtonRows==1?(inner-UNTheme.Gap)/2:inner;
-            card.ButtonHeight=Math.Max(UNTheme.ButtonHeight,Math.Max(
-                UNWidgets.Height("UN_C_Accept".Translate(),bw-12),
-                Math.Max(UNWidgets.Height("UNM_SupplementDecline".Translate(),bw-12),UNWidgets.Height("UNM_Cancel".Translate(),bw-12)))+10);
-            card.Height=24+card.TitleHeight+card.StatusHeight+card.DescriptionHeight+card.DetailsHeight+
-                (card.BlockHeight>0?card.BlockHeight+12:0)+card.ButtonRows*(card.ButtonHeight+UNTheme.Gap);
-            return card;
-        }
-        static float DrawText(float x,float y,float width,float height,string value,Color color,GameFont font=GameFont.Small)
-        {
-            if(height<=0)return y;
-            UNWidgets.Label(new Rect(x,y,width,height-UNTheme.Gap),value,color,font);
-            return y+height;
-        }
-        static void DrawCard(Card card,float width,ref float y,UNMissionManager manager)
-        {
-            UNWidgets.Panel(new Rect(0,y,width,card.Height));
-            UNWidgets.Fill(new Rect(0,y,3,card.Height),card.Accent);
-            const float x=12;float inner=Math.Max(1,width-24),top=y+12;
-            top=DrawText(x,top,inner,card.TitleHeight,card.Title,UNTheme.Foreground,GameFont.Medium);
-            top=DrawText(x,top,inner,card.StatusHeight,card.Status,card.Accent);
-            top=DrawText(x,top,inner,card.DescriptionHeight,card.Description,UNTheme.Foreground);
-            top=DrawText(x,top,inner,card.DetailsHeight,card.Details,UNTheme.Muted);
-            if(card.BlockHeight>0)
-            {
-                UNWidgets.Fill(new Rect(x,top,inner,card.BlockHeight+4),UNTheme.Window);
-                UNWidgets.Fill(new Rect(x,top,2,card.BlockHeight+4),UNTheme.Warning);
-                UNWidgets.Label(new Rect(x+6,top+6,Math.Max(1,inner-12),card.BlockHeight-UNTheme.Gap),card.Block,UNTheme.Warning);
-                top+=card.BlockHeight+12;
-            }
-            var q=card.Quest;
-            if(card.Offered)
-            {
-                float bw=card.Optional&&card.ButtonRows==1?(inner-UNTheme.Gap)/2:inner;
-                if(UNWidgets.Button(new Rect(x,top,bw,card.ButtonHeight),"UN_C_Accept".Translate(),primary:true,enabled:card.Block==null))
-                    q.Accept(card.Accepter);
-                if(card.Optional)
-                {
-                    float dx=card.ButtonRows==1?x+bw+UNTheme.Gap:x;
-                    float dy=card.ButtonRows==1?top:top+card.ButtonHeight+UNTheme.Gap;
-                    if(UNWidgets.Button(new Rect(dx,dy,bw,card.ButtonHeight),"UNM_SupplementDecline".Translate()))
-                        manager.CloseSupplement(q,false);
-                }
-            }
-            else if(card.CanCancel&&UNWidgets.Button(new Rect(x,top,inner,card.ButtonHeight),"UNM_Cancel".Translate()))
-                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(UNNotice.Body("UNM_CancelConfirm".Translate(),LetterDefOf.NegativeEvent),()=>manager.Complete(q.id,false),true));
-            y+=card.Height+UNTheme.Gap;
-        }
-        static float GroupHeight(string title,float width)=>Math.Max(34,UNWidgets.Height(title,width-20,GameFont.Medium)+12)+UNTheme.Gap;
-        static void DrawGroup(string title,float width,ref float y)
-        {
-            float height=GroupHeight(title,width)-UNTheme.Gap;
-            UNWidgets.Panel(new Rect(0,y,width,height));
-            UNWidgets.Label(new Rect(10,y+6,width-20,height-12),title,UNTheme.Foreground,GameFont.Medium);
-            y+=height+UNTheme.Gap;
-        }
-        public override void DoWindowContents(Rect rect)
-        {
-            using(new UNTheme.Scope())
-            {
-                var manager=UNMissionManager.Instance;
-                UNWidgets.Fill(rect,UNTheme.Window);
-                float left=rect.x+UNTheme.Padding,outerWidth=Math.Max(1,rect.width-2*UNTheme.Padding);
-                UNWidgets.Header(new Rect(left,rect.y+4,Math.Max(1,outerWidth-24),UNTheme.HeaderHeight),
-                    "UNUI_MissionsTitle".Translate(),"UNPAY_Pool".Translate(manager?.ActiveCount??0,manager?.OptionalActiveCount??0));
-                if(manager==null)
-                {
-                    UNWidgets.Label(new Rect(left,rect.y+76,outerWidth,60),"UN_C_Unavailable".Translate(),UNTheme.Warning);
-                    return;
-                }
-                // Same inclusion, order and offer refresh as before; no new mission generation or acceptance rules.
-                var active=Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing&&
-                    (UNMissionManager.IsManaged(q)||q.GetFirstPartOfType<QuestPart_UNSupply>()!=null||q.GetFirstPartOfType<QuestPart_UNUltimatum>()!=null)).Distinct().ToList();
-                var offers=manager.Offers.Distinct().Except(active).ToList();
-                foreach(var offer in offers.Where(UNMissionManager.OfferOpen))manager.RefreshTerms(offer);
-                float top=rect.y+4+UNTheme.HeaderHeight+UNTheme.Gap;
-                var viewport=new Rect(left,top,outerWidth,Math.Max(1,rect.yMax-top-48));
-                float w=Math.Max(1,viewport.width-22);
-                var activeCards=active.Select(q=>Build(q,manager,w)).ToList();
-                var offerCards=offers.Select(q=>Build(q,manager,w)).ToList();
-                string activeTitle="UNUI_MissionsActive".Translate(activeCards.Count);
-                string offersTitle="UNUI_MissionsOffers".Translate(offerCards.Count);
-                string emptyActive="UN_Central_NoMissions".Translate(),emptyOffers="UNM_Empty".Translate();
-                float total=GroupHeight(activeTitle,w)+GroupHeight(offersTitle,w)+
-                    (activeCards.Count==0?TextHeight(emptyActive,w-16)+8:activeCards.Sum(a=>a.Height+UNTheme.Gap))+
-                    (offerCards.Count==0?TextHeight(emptyOffers,w-16)+8:offerCards.Sum(a=>a.Height+UNTheme.Gap))+8;
-                Widgets.BeginScrollView(viewport,ref scroll,new Rect(0,0,w,Math.Max(total,viewport.height)));
-                try
-                {
-                    float y=0;
-                    DrawGroup(activeTitle,w,ref y);
-                    if(activeCards.Count==0)y=DrawText(8,y,w-16,TextHeight(emptyActive,w-16)+8,emptyActive,UNTheme.Muted);
-                    foreach(var card in activeCards)DrawCard(card,w,ref y,manager);
-                    DrawGroup(offersTitle,w,ref y);
-                    if(offerCards.Count==0)y=DrawText(8,y,w-16,TextHeight(emptyOffers,w-16)+8,emptyOffers,UNTheme.Muted);
-                    foreach(var card in offerCards)DrawCard(card,w,ref y,manager);
-                }
-                finally{Widgets.EndScrollView();}
             }
         }
     }

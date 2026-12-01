@@ -1,60 +1,37 @@
 {
-  "status": "implemented_source_reference_not_runtime_config",
-  "sourceFile": "Source/UNTheme.cs",
+  "status": "approved_target_spec_not_runtime_config",
+  "scope": "UN-only; native frame and input retained",
   "colors": {
     "Window": "#253646",
     "Panel": "#354B60",
     "Primary": "#326C9D",
     "Border": "#7896AF",
-    "SubtleBorder": "#647F96",
+    "SubtleBorder": "#486077",
     "Active": "#83E8F7",
     "Info": "#9DD6FF",
-    "Foreground": "#FFFFFF",
+    "Foreground": "#E5E9EF",
+    "ImportantText": "#FFFFFF",
     "Muted": "#D6E4EF",
     "Disabled": "#B8C6D3",
     "Success": "#A9E9B9",
     "Warning": "#FFE09A",
     "Critical": "#FFC0C3"
   },
-  "Info": {
-    "rgbaFloat": [
-      0.615686274509804,
-      0.8392156862745098,
-      1,
-      1
-    ],
-    "hexApprox": "#9DD6FF",
-    "note": "Color32(157,214,255,255)"
-  },
   "metrics": {
-    "Gap": 8,
-    "Padding": 12,
-    "ButtonHeight": 36,
-    "HeaderHeight": 72,
-    "FrameWidth": 1,
-    "HeaderAccentWidth": 3,
-    "SelectedUnderlineHeight": 2,
-    "HeaderIconSize": 44,
-    "HeaderIconMinWidth": 220,
-    "HoverLerpToInfo": 0.06
+    "Padding": 16,
+    "RowExtraGap": 6,
+    "ParagraphGap": 12,
+    "SectionGap": 24,
+    "ButtonGap": 8,
+    "ButtonMinHeight": 36
   },
   "typography": {
-    "family": "native RimWorld",
-    "title": "GameFont.Medium",
+    "windowTitle": "GameFont.Medium",
+    "sectionTitle": "GameFont.Small highlighted",
     "body": "GameFont.Small",
-    "compact": "GameFont.Small; Tiny only nonessential metadata"
+    "importantValue": "GameFont.Medium",
+    "essentialTiny": false
   },
-  "semantics": {
-    "active": "Active",
-    "information": "Info",
-    "primaryAction": "Primary",
-    "success": "Success",
-    "warning": "Warning",
-    "critical": "Critical",
-    "unavailable": "Disabled text; explain reason"
-  },
-  "scope": "Nur UN-eigene UI; Werte in UI-Einheiten, nicht physische Bildschirm-Pixel.",
-  "note": "Keine Behauptung, dass alle vorgesehenen Fokus-/Pressed-/Disabled-Stile global umgesetzt sind. Native Eingabefunktionen behalten Vorrang.",
-  "sourceBasis": "c20c9ca6b990045e1d761dba48a8074b136c8b8a",
-  "contrastTarget": "4.5:1 for ordinary text on intended UN surfaces"
+  "contrastTarget": 4.5,
+  "note": "Primary, Border, Active, Disabled from existing theme retained as implementation defaults; do not color every control. Use native sizing where required. No fixed header height required."
 }

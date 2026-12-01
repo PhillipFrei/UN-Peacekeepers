@@ -7,8 +7,8 @@
   <UNUI_Locked>Gesperrt</UNUI_Locked>
   <UNUI_SettingsTitle>UN-Einstellungen</UNUI_SettingsTitle>
   <UNUI_SettingsSubtitle>Schwierigkeit, Zusatzaufträge und Benachrichtigungen</UNUI_SettingsSubtitle>
-  <UNUI_DifficultyGroup>Schwierigkeit und Einsatzstärke</UNUI_DifficultyGroup>
-  <UNUI_RadioTitle>UN // Funkkontakt</UNUI_RadioTitle>
+  <UNUI_DifficultyGroup>Friedenssicherungseinsätze</UNUI_DifficultyGroup>
+  <UNUI_RadioTitle>Funkkontakt mit den Vereinten Nationen</UNUI_RadioTitle>
   <UNUI_RadioStatus>Gesprächsführung: {0} · Aktuelle UN-Gunst: {1}</UNUI_RadioStatus>
   <UNUI_MissionsTitle>UN-Einsatzübersicht</UNUI_MissionsTitle>
   <UNUI_MissionsActive>Laufende Einsätze ({0})</UNUI_MissionsActive>
@@ -24,4 +24,13 @@
   <UNUI_DeliveryHint>UN-Lieferung: Übergib die im Auftrag geforderten Güter. Der aktuelle Fortschritt und die Bedingungen stehen im Questbuch.</UNUI_DeliveryHint>
   <UNUI_CustodyHint>UN-Personenübernahme: Prüfe die Zielpersonen und erfülle die Einsatzbedingungen. Die Übernahme allein beendet den Auftrag noch nicht.</UNUI_CustodyHint>
   <UNUI_CleanupReadyHint>Einsatzort schließen. Die aktuelle Sicherheitsprüfung erlaubt die Entfernung. Das Spiel prüft die Voraussetzungen beim Ausführen erneut.</UNUI_CleanupReadyHint>
+  <UNUI_RadioRequired>Neue Aufträge anfordern: Kontaktiere die UN über eine Funkanlage mit einem Kolonisten.</UNUI_RadioRequired>
+  <UNUI_Report>Einsatzbericht</UNUI_Report>
+  <UNUI_Brief>Auftrag</UNUI_Brief>
+  <UNUI_Progress>Status und Fortschritt</UNUI_Progress>
+  <UNUI_Reward>Belohnungen</UNUI_Reward>
+  <UNUI_NextStep>Nächster Schritt</UNUI_NextStep>
+  <UNUI_InterventionGroup>Militärische Interventionen</UNUI_InterventionGroup>
+  <UNUI_RadioGoodwill>Aktuelle UN-Gunst: {0}</UNUI_RadioGoodwill>
+  <UNUI_NewOffers>UN: Neue Missionsangebote verfügbar.</UNUI_NewOffers>
 </LanguageData>

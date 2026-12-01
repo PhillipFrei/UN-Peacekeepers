@@ -4,18 +4,18 @@
   <UNM_Inactive>Zehn Tage ohne Annahme eines neuen UN-Auftrags</UNM_Inactive>
   <UNM_Full>Bereits fünf aktive UN-Missionen.</UNM_Full>
   <UNM_RecipientGone>Die unterstützte Fraktion ist nicht mehr verfügbar.</UNM_RecipientGone>
-  <UNM_NeedPawn>Annahme über einen Kolonisten an der Funkanlage oder im Questbuch erforderlich.</UNM_NeedPawn>
+  <UNM_NeedPawn>Zur Annahme muss der funkende Kolonist an der betriebsbereiten Funkanlage bleiben.</UNM_NeedPawn>
   <UNM_Title>{0} — {1}</UNM_Title>
   <UNM_Tier0>Gewöhnlich</UNM_Tier0>
   <UNM_Tier1>Fortgeschritten</UNM_Tier1>
   <UNM_Tier2>Elite</UNM_Tier2>
-  <UNM_Kind0>Hilfslieferung</UNM_Kind0>
-  <UNM_Kind1>Medizinischer Einsatz</UNM_Kind1>
-  <UNM_Kind2>Evakuierung</UNM_Kind2>
-  <UNM_Kind3>Gefangenenbefreiung</UNM_Kind3>
-  <UNM_Kind4>Humanitärer Schutz</UNM_Kind4>
+  <UNM_Kind0>Humanitärer Einsatz</UNM_Kind0>
+  <UNM_Kind1>Medizinischer Hilfseinsatz</UNM_Kind1>
+  <UNM_Kind2>Evakuierungsoperation</UNM_Kind2>
+  <UNM_Kind3>Gefangenenrettung</UNM_Kind3>
+  <UNM_Kind4>Schutz der Zivilbevölkerung</UNM_Kind4>
   <UNM_Kind5>Militärische Intervention</UNM_Kind5>
-  <UNM_Kind6>Festnahme eines Kriegsverbrechers</UNM_Kind6>
+  <UNM_Kind6>Festnahmeoperation</UNM_Kind6>
   <UNM_Accepted>Auftrag angenommen: {0}</UNM_Accepted>
   <UNM_Failed>Mission gescheitert: {0}</UNM_Failed>
   <UNM_Payment>{0}: {1} Silber Belohnung + {2} Silber für überschüssige UN-Gunst. Lieferung vorgemerkt.</UNM_Payment>

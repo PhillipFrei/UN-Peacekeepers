@@ -31,13 +31,13 @@
   <UNMS_Camp2>UN refugee camp</UNMS_Camp2>
   <UNMS_Camp3>UN military post</UNMS_Camp3>
   <UNMS_Claimed>This site or target is already assigned to another active offer.</UNMS_Claimed>
-  <UNMS_Kind0>Humanitarian delivery</UNMS_Kind0>
-  <UNMS_Kind1>Medical mission</UNMS_Kind1>
-  <UNMS_Kind2>Evacuation</UNMS_Kind2>
-  <UNMS_Kind3>Prisoner rescue</UNMS_Kind3>
-  <UNMS_Kind4>Humanitarian protection</UNMS_Kind4>
-  <UNMS_Kind5>Military intervention</UNMS_Kind5>
-  <UNMS_Kind6>Elite arrest</UNMS_Kind6>
+  <UNMS_Kind0>Humanitarian Operation</UNMS_Kind0>
+  <UNMS_Kind1>Medical Assistance Operation</UNMS_Kind1>
+  <UNMS_Kind2>Evacuation Operation</UNMS_Kind2>
+  <UNMS_Kind3>Prisoner Rescue</UNMS_Kind3>
+  <UNMS_Kind4>Protection of Civilians</UNMS_Kind4>
+  <UNMS_Kind5>Military Intervention</UNMS_Kind5>
+  <UNMS_Kind6>Apprehension Operation</UNMS_Kind6>
   <UNMS_Goal0>Transport every listed item to this destination. At a settlement, select the caravan and deliver; at a camp, unload goods within 8 cells of the handover marker and review the objective. Multiple trips are allowed.</UNMS_Goal0>
   <UNMS_Goal1>Heal every patient of acute injuries and curable infections/diseases. No room, temperature or bed requirements. Recovered field patients count at quest completion; patients transported home each stay as guests for one game day after full recovery, then depart safely. Both treatment routes may be combined.</UNMS_Goal1>
   <UNMS_Goal2>Take temporary responsibility for every assigned civilian at the handover point. Bring them home alive, stop bleeding and wait for anesthesia to wear off. Each stays as a guest for one game day; all must depart safely.</UNMS_Goal2>

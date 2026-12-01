@@ -14,9 +14,18 @@ base,approved,out=map(Path,sys.argv[1:])
 assert out.resolve() not in (base.resolve(),approved.resolve())
 def digest(b):return hashlib.sha256(b).hexdigest()
 prefix='UNPeacekeepers/'
+preview=prefix+'About/Preview.png'
+preview_hash='3368a08c1b0f6b3eabbaaadb0ce256f873cab5a8820c19a723a741dee945724e'
 with zipfile.ZipFile(base) as b,zipfile.ZipFile(approved) as a:
     assert b.testzip() is None and a.testzip() is None
     names=b.namelist()
+    assert digest(a.read(preview))==preview_hash
+    if preview in names:assert digest(b.read(preview))==preview_hash
+    workshop_id=prefix+'About/PublishedFileId.txt'
+    preserve_workshop_id=workshop_id not in names and workshop_id in a.namelist()
+    if preserve_workshop_id:
+        installed_id=a.read(workshop_id).decode('utf-8-sig').strip()
+        assert installed_id.isascii() and installed_id.isdecimal() and 0<int(installed_id)<2**64
     assert len(names)==len(set(names))
     for n,h in base_manifest.items():assert digest(b.read(prefix+n))==h,n
     for n,h in manifest.items():assert digest(a.read(prefix+n))==h,n
@@ -26,19 +35,22 @@ with zipfile.ZipFile(base) as b,zipfile.ZipFile(approved) as a:
             if name.endswith('/'):continue
             data=a.read(name) if name[len(prefix):] in changed else b.read(name)
             z.writestr(name,data)
+        if preview not in names:z.writestr(preview,a.read(preview))
+        if preserve_workshop_id:z.writestr(workshop_id,a.read(workshop_id))
 with zipfile.ZipFile(out) as z,zipfile.ZipFile(base) as b:
     assert z.testzip() is None
     for n,h in manifest.items():assert digest(z.read(prefix+n))==h,n
     dll=prefix+'Assemblies/UNPeacekeepers.dll'
     assert z.read(dll)==b.read(dll) and z.read(dll)[:2]==b'MZ'
-    assert not any('/Source/' in n or n.endswith('/Assembly-CSharp.dll') for n in z.namelist())
+    assert digest(z.read(preview))==preview_hash
+    assert not any({'Source','bin','obj','__MACOSX'}.intersection(Path(n).parts) or n.endswith('/Assembly-CSharp.dll') for n in z.namelist())
     for name in z.namelist():
         if name.endswith('.xml'):ET.fromstring(z.read(name))
     meta=ET.fromstring(z.read(prefix+'About/About.xml'))
     assert meta.findtext('packageId')=='local.geneva.unpeacekeepers'
     assert '0.3.6' in meta.findtext('description')
     for n in z.namelist():
-        if n[len(prefix):] not in changed:assert z.read(n)==b.read(n),n
+        if n in b.namelist() and n[len(prefix):] not in changed:assert z.read(n)==b.read(n),n
 sha=digest(out.read_bytes())
 out.with_suffix('.zip.sha256').write_text(sha+'  '+out.name+'\n')
 print(f'Final verified: {len(changed)} exact approved PNGs, {len(manifest)} assets, compiled DLL retained, {out.name} ({sha})')

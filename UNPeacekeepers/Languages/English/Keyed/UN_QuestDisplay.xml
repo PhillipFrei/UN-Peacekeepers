@@ -23,7 +23,7 @@
   <UNQ_ReasonTechnical>Technical error; no additional goodwill penalty.</UNQ_ReasonTechnical>
   <UNQ_ReasonAcceptance>Acceptance conditions or destination are no longer valid.</UNQ_ReasonAcceptance>
   <UNQ_ReasonUnknown>No exact cause recorded.</UNQ_ReasonUnknown>
-  <UNQ_NextAccept>Accept the mission if eligible.</UNQ_NextAccept>
+  <UNQ_NextAccept>Have a colonist contact the UN at a communications console.</UNQ_NextAccept>
   <UNQ_NextSetup>Mission setup in progress.</UNQ_NextSetup>
   <UNQ_NextSupply>Bring missing goods to the destination and deliver them.</UNQ_NextSupply>
   <UNQ_NextTravel>Travel to the marked operation site.</UNQ_NextTravel>

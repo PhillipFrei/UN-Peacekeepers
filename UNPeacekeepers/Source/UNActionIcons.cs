@@ -22,7 +22,7 @@ namespace UNPeacekeepers
             try
             {
                 var image=new Color32[N*N];
-                Color32 panel=UNTheme.Panel, border=UNTheme.Border, ink=UNTheme.Foreground, blue=UNTheme.Info;
+                Color32 panel=UNTheme.Panel, border=UNTheme.Border, ink=Color.white, blue=UNTheme.Info;
                 for(int y=3;y<N-3;y++)for(int x=3;x<N-3;x++)
                     image[y*N+x]=x<=4||y<=4||x>=N-5||y>=N-5?border:panel;
                 Action<int,int,int,int,Color32> line=(x,y,u,v,col)=>Line(image,x,y,u,v,col,2);
@@ -90,11 +90,12 @@ namespace UNPeacekeepers
                 Dot(image,Mathf.RoundToInt(Mathf.Lerp(x,u,f)),Mathf.RoundToInt(Mathf.Lerp(y,v,f)),radius,color);
             }
         }
-        internal static string MissionTooltip(UNMissionObjective objective)
+        internal static string MissionTooltip(UNMissionObjective objective,Map map=null)
         {
             if(objective==null)return "";
             string hint=objective.kind==0?"UNUI_DeliveryHint".Translate().ToString():"UNUI_CustodyHint".Translate().ToString();
-            return hint+"\n\n"+objective.OfferDescription;
+            var status=objective.HandoverHint(map);
+            return status.NullOrEmpty()?hint:hint+"\n\n"+status;
         }
     }
 }

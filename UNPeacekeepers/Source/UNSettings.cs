@@ -41,85 +41,87 @@ namespace UNPeacekeepers
         internal void DrawDirectSettings(Rect rect,UNSettingsView view)=>view.Draw(rect,settings);
     }
 
-    // Same controls and storage in both entry points; each view owns its scroll position.
+    // Both entry points share native controls and give each view its own scroll position.
     internal sealed class UNSettingsView
     {
-        Vector2 scroll;
-        static float HeadingHeight(string title,float width)=>Math.Max(34,UNWidgets.Height(title,width-20,GameFont.Medium)+12);
-        static void Heading(float width,ref float y,string title)
+        private Vector2 scroll;
+
+        private static void Label(float width,ref float y,string text,Color color,GameFont font=GameFont.Small)
         {
-            float h=HeadingHeight(title,width);
-            UNWidgets.Panel(new Rect(0,y,width,h));
-            UNWidgets.Fill(new Rect(0,y,3,h),UNTheme.Info);
-            UNWidgets.Label(new Rect(10,y+6,width-20,h-12),title,UNTheme.Foreground,GameFont.Medium);
-            y+=h+UNTheme.Gap;
+            float height=UNWidgets.Height(text,width,font);
+            UNWidgets.Label(new Rect(0,y,width,height),text,color,font);
+            y+=height+UNTheme.RowExtraGap;
         }
-        static float SliderHeight(string title,string description,float width)
-            =>Math.Max(26,UNWidgets.Height(title,width-24))+38+UNWidgets.Height(description,width-24)+24;
-        static float Slider(float width,ref float y,string title,string description,float value)
+
+        private static float Slider(float width,ref float y,string group,string key,string explanation,float value)
         {
-            float h=SliderHeight(title,description,width);
-            UNWidgets.Panel(new Rect(0,y,width,h));
-            float top=y+10,inner=width-24;
-            float titleHeight=Math.Max(26,UNWidgets.Height(title,inner));
-            UNWidgets.Label(new Rect(12,top,inner,titleHeight),title,UNTheme.Foreground);
-            top+=titleHeight;
-            float next=UNWidgets.Slider(new Rect(12,top+3,inner,26),value,0.25f,5f);
-            top+=38;
-            UNWidgets.Label(new Rect(12,top,inner,h-(top-y)-8),description,UNTheme.Muted);
-            y+=h+UNTheme.Gap;
-            return next;
+            Label(width,ref y,group,UNTheme.Info);
+            Label(width,ref y,key.Translate((value*100f).ToString("0")),Color.white);
+            float next=UNWidgets.Slider(new Rect(0,y,width,28),value,0.25f,5f);
+            y+=28+UNTheme.RowExtraGap;
+            Label(width,ref y,explanation,UNTheme.Muted);
+            y+=UNTheme.SectionGap-UNTheme.RowExtraGap;
+            return Mathf.Clamp(Mathf.Round(next*20f)/20f,0.25f,5f);
         }
-        static float CheckHeight(string label,float width)=>Math.Max(36,UNWidgets.Height(label,width-48)+12);
-        static void Check(float width,ref float y,string label,ref bool value)
+
+        private static float SliderHeight(float width,string group,string title,string explanation)
+            =>UNWidgets.Height(group,width)+UNWidgets.Height(title,width)+UNWidgets.Height(explanation,width)+
+                28+3*UNTheme.RowExtraGap+UNTheme.SectionGap;
+
+        private static float CheckHeight(string label,float width)=>Math.Max(30,UNWidgets.Height(label,width-32));
+
+        private static void Check(float width,ref float y,string label,ref bool value)
         {
-            float h=CheckHeight(label,width);
-            UNWidgets.Checkbox(new Rect(0,y,width,h),label,ref value);
-            y+=h+UNTheme.Gap;
+            float height=CheckHeight(label,width);
+            Widgets.CheckboxLabeled(new Rect(0,y,width,height),label,ref value);
+            y+=height+UNTheme.RowExtraGap;
         }
+
         public void Draw(Rect rect,UNSettings settings)
         {
             if(settings==null)return;
             using(new UNTheme.Scope())
             {
                 UNWidgets.Fill(rect,UNTheme.Window);
-                float left=rect.x+8,outerWidth=Math.Max(1,rect.width-16);
-                UNWidgets.Header(new Rect(left,rect.y+4,outerWidth,UNTheme.HeaderHeight),
-                    "UNUI_SettingsTitle".Translate(),"UNUI_SettingsSubtitle".Translate());
-                float top=rect.y+4+UNTheme.HeaderHeight+UNTheme.Gap;
-                var viewport=new Rect(left,top,outerWidth,Math.Max(1,rect.yMax-top-8));
+                float left=rect.x+UNTheme.Padding,outerWidth=Math.Max(1f,rect.width-2*UNTheme.Padding);
+                float yTitle=rect.y+UNTheme.Padding;
+                float titleHeight=UNWidgets.Title(left,yTitle,outerWidth,"UNUI_SettingsTitle".Translate());
+                float top=yTitle+titleHeight+UNTheme.ParagraphGap;
+                var viewport=new Rect(left,top,outerWidth,Math.Max(1,rect.yMax-top-UNTheme.Padding));
                 float width=Math.Max(1,viewport.width-22);
-                string attack="UN_Settings_Strength".Translate((UNMod.Strength*100f).ToString("0"));
+                string intervention="UNUI_InterventionGroup".Translate();
                 string attackInfo="UN_Settings_Desc".Translate();
-                string difficulty="UNM_Difficulty".Translate((UNMod.MissionDifficulty*100f).ToString("0"));
+                string missions="UNUI_DifficultyGroup".Translate();
                 string difficultyInfo="UNM_DifficultyInfo".Translate();
-                string group="UNUI_DifficultyGroup".Translate();
                 string notices="UNN_SettingsTitle".Translate();
                 string offers="UNN_SettingsOffers".Translate(),letters="UNN_SettingsLetters".Translate(),progress="UNN_SettingsProgress".Translate();
                 string note="UNN_SettingsNoticeInfo".Translate();
                 string reset="UN_Settings_Reset".Translate();
-                float resetHeight=Math.Max(UNTheme.ButtonHeight,UNWidgets.Height(reset,width-16)+10);
-                float total=HeadingHeight(group,width)+HeadingHeight(notices,width)+SliderHeight(attack,attackInfo,width)+
-                    SliderHeight(difficulty,difficultyInfo,width)+CheckHeight(offers,width)+CheckHeight(letters,width)+
-                    CheckHeight(progress,width)+UNWidgets.Height(note,width-16)+resetHeight+12*UNTheme.Gap+24;
+                float resetHeight=Math.Max(UNTheme.ButtonHeight,UNWidgets.Height(reset,width-12)+10);
+                float total=SliderHeight(width,missions,"UNM_Difficulty".Translate((UNMod.MissionDifficulty*100f).ToString("0")),difficultyInfo)+
+                    SliderHeight(width,intervention,"UN_Settings_Strength".Translate((UNMod.Strength*100f).ToString("0")),attackInfo)+
+                    UNWidgets.Height(notices,width)+CheckHeight(offers,width)+CheckHeight(letters,width)+
+                    CheckHeight(progress,width)+UNWidgets.Height(note,width)+5*UNTheme.RowExtraGap+UNTheme.ParagraphGap+resetHeight;
                 Widgets.BeginScrollView(viewport,ref scroll,new Rect(0,0,width,Math.Max(total,viewport.height)));
                 try
                 {
                     float y=0;
-                    Heading(width,ref y,group);
-                    float value=Slider(width,ref y,attack,attackInfo,UNMod.Strength);
-                    settings.raidStrength=Mathf.Clamp(Mathf.Round(value*20f)/20f,0.25f,5f);
-                    settings.missionDifficulty=Mathf.Round(Slider(width,ref y,difficulty,difficultyInfo,UNMod.MissionDifficulty)*20f)/20f;
-                    Heading(width,ref y,notices);
+                    settings.missionDifficulty=Slider(width,ref y,missions,"UNM_Difficulty",difficultyInfo,UNMod.MissionDifficulty);
+                    settings.raidStrength=Slider(width,ref y,intervention,"UN_Settings_Strength",attackInfo,UNMod.Strength);
+                    Label(width,ref y,notices,UNTheme.Info);
                     Check(width,ref y,offers,ref settings.supplementalOffers);
                     Check(width,ref y,letters,ref settings.supplementalLetters);
                     Check(width,ref y,progress,ref settings.progressNotices);
-                    float h=UNWidgets.Height(note,width-16)+16;
-                    UNWidgets.Panel(new Rect(0,y,width,h));
-                    UNWidgets.Label(new Rect(8,y+8,width-16,h-16),note,UNTheme.Muted);
-                    y+=h+UNTheme.Gap;
+                    Label(width,ref y,note,UNTheme.Muted);
+                    y+=UNTheme.ParagraphGap;
                     if(UNWidgets.Button(new Rect(0,y,width,resetHeight),reset))
-                    {settings.raidStrength=1f;settings.missionDifficulty=1f;settings.supplementalOffers=true;settings.supplementalLetters=true;settings.progressNotices=true;}
+                    {
+                        settings.raidStrength=1f;
+                        settings.missionDifficulty=1f;
+                        settings.supplementalOffers=true;
+                        settings.supplementalLetters=true;
+                        settings.progressNotices=true;
+                    }
                 }
                 finally{Widgets.EndScrollView();}
             }

@@ -3,8 +3,8 @@
 
 Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zivilisten, unterstütze andere Kolonien und halte die Genfer Konventionen ein. Dein Verhalten beeinflusst die diplomatische Gunst, militärische Hilfe und mögliche Sanktionen.
 
-• UN-Zentrale an der Funkanlage mit Übersicht, Gefängnis, Verlauf und Regelwerk; laufende und angebotene Einsätze, Fristen und Status.
-• Einmalige Anfangsmission: Zehn UN-Soldaten bringen die Genfer Konvention. Unterschreiben: +20 Gunst; Ablehnen: −20. Entscheidung und Besuch werden gespeichert.
+• UN-Zentrale an der Funkanlage mit Übersicht, Gefängnis, Verlauf und Regelwerk; Funkhinweis und direkte Links zu laufenden Aufträgen im Questbuch.
+• Einmalige Anfangsmission: Zehn UN-Soldaten bringen die Genfer Konvention. Unterschreiben: +20 Gunst; Ablehnen: −20. Ein nativer Dialog bietet die Entscheidung und einen Sprung zur Delegation. Entscheidung und Besuch werden gespeichert.
 • Sieben Missionsarten: Versorgung, medizinische Hilfe, Evakuierung, Gefangenenrettung, Schutz, Intervention und Festnahme feindlicher Anführer. Freiwillige Zusatzaufträge mit eigenen Bedingungen.
 • Medizinische Rettung und Evakuierung mit Gegnern ab dem ersten Besuch; am frühen Spielanfang bei Standardregler meist 3–5. Auswahl bevorzugt echte Feinde und feindliche Fraktionstypen, sonst isolierte temporäre menschliche Gegner ohne Kriegserklärung gegen bestehende neutrale Fraktionen.
 • Gefangenenrettung, Schutz, Intervention und Festnahme: mindestens sechs tatsächlich erzeugte Gegner einschließlich Anführer, auch bei niedrigster Schwierigkeit. Storyteller und Missionsregler skalieren weiter; kein erneutes Auffüllen beim Laden oder Wiederbesuch. Festnahmen benötigen weiterhin einen echten verfügbaren feindlichen Anführer.
@@ -14,7 +14,7 @@ Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zi
 • Absolute Liberation: Plasma-Streuwaffe mit 30–120 Feldern Zielreichweite, mindestens fünf Feldern Abstand jedes geplanten Einschlags zum Schützen bei Abgabe, je 4,5 Sekunden Zielzeit und Abklingzeit vor Modifikatoren. Etwa 10 % neu erzeugter UN-Soldaten tragen sie. Freigegebene Herstellungskosten bleiben erhalten.
 • Fortgeschrittene/Elite-Belohnungen: unabhängig 5 % KI-Kern und 10 % Techprof-Kern.
 • Reguläre friedliche UN-Besuche über den normalen Storyteller-VisitorGroup-Incident; optionale Hospitality-Unterstützung für Gästebesuche, Besuchsbewertung und Rekrutierung. Keine neue Pflichtabhängigkeit.
-• Deutsch und Englisch im Spiel, lesbare blau-graue UN-Oberfläche mit weißen Schaltflächentexten, Fortschritt und nächstem Schritt, anpassbare Missionsschwierigkeit, Einsatzstärke und Benachrichtigungen.
+• Deutsch und Englisch im Spiel, dunkelblaue UN-Inhalte in nativen Fenstern, Annahme nur am Funk, Fortschritt und nächstem Schritt, anpassbare Missionsschwierigkeit, Einsatzstärke und Benachrichtigungen.
 
 RimWorld 1.6 | Benötigt Harmony und Vanilla Expanded Framework. Royalty für Shuttle-Einsätze, Biotech für Umweltmechaniken.
 

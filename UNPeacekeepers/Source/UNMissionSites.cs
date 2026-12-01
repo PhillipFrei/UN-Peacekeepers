@@ -264,7 +264,7 @@ namespace UNPeacekeepers
             foreach(var o in UNMissionSites.Active.Where(o=>o.destination==this).ToList())
             {
                 var current=o;
-                if(HasMap && (o.kind==0||o.kind==2||o.kind==3))yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(Map)};
+                if(HasMap && (o.kind==0||o.kind==2||o.kind==3))yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current,Map),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(Map)};
             }
             if(!Reserved)
             {
@@ -543,15 +543,17 @@ namespace UNPeacekeepers
                 }
                 if(quest.State!=QuestState.Ongoing)return header;
                 if(finished)return header+"\n"+(achieved?"UNQ_CompletionPending".Translate().ToString():UNQuestDisplay.Failed(FailureReason));
-                var lines=new List<string>{header,UNQuestDisplay.Next(NextStep())};
+                var lines=new List<string>{header};
                 if(kind==0)lines.Add(SupplySummary());
                 else
                 {
                     var names=targets.Where(p=>p!=null).Select(p=>p.LabelShortCap.ToString()).ToList();
                     if(names.Count>0)lines.Add("UNMS_NameTargets".Translate(string.Join(", ",names)));
-                    var military=MilitarySummary();if(!military.NullOrEmpty())lines.Add(military);
+                    var military=kind==6?null:MilitarySummary();if(!military.NullOrEmpty())lines.Add(military);
                     if(HasGuestPhase&&generated)lines.Add(GuestProgress());
                 }
+                lines.Add("");
+                lines.Add(UNQuestDisplay.Section("UNUI_NextStep",NextStep()));
                 return string.Join("\n",lines);
             }
         }
@@ -596,7 +598,7 @@ namespace UNPeacekeepers
             if(remaining.Any(p=>!ReadyToLeave(p,Find.TickManager.TicksGame)))return "UNQ_NextGuestStay".Translate();
             return "UNQ_NextDeparture".Translate();
         }
-        public override IEnumerable<GlobalTargetInfo> QuestLookTargets {get{if(destination!=null)yield return new GlobalTargetInfo(destination);foreach(var p in targets)if(p!=null)yield return new GlobalTargetInfo(p);}}
+        public override IEnumerable<GlobalTargetInfo> QuestLookTargets {get{if(destination?.Spawned==true)yield return new GlobalTargetInfo(destination);foreach(var p in targets)if(p!=null&&CameraJumper.CanJump(p))yield return new GlobalTargetInfo(p);}}
         public override IEnumerable<Faction> InvolvedFactions{get{if(supportedFaction!=null)yield return supportedFaction;if(enemyFaction!=null)yield return enemyFaction;}}
         public override bool QuestPartReserves(Pawn pawn)=>targets.Contains(pawn);
         public override bool QuestPartReserves(Faction faction)=>faction!=null&&faction==enemyFaction;
@@ -1001,11 +1003,27 @@ namespace UNPeacekeepers
             if(UNMissionPolicy.StoredDeliveryComplete(required,delivered,goods.Count))Finish(true);
             else Messages.Message("UNMS_Partial".Translate().ToString()+"\n"+SupplySummary(),MessageTypeDefOf.NeutralEvent,false);
         }
+        static Thing HandoverMarker(Map map)
+            =>map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("UN_MissionHandover")).FirstOrDefault();
+
+        static Pawn HandoverColonist(Map map,Thing marker)
+            =>map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p=>!p.Dead&&!p.Downed&&marker!=null&&p.Position.DistanceTo(marker.Position)<=8f);
+
+        internal string HandoverHint(Map map)
+        {
+            if(finished||quest.State!=QuestState.Ongoing)return "UNQ_Closed".Translate();
+            if(RemainingTicks<=0)return UNQuestDisplay.Failure(UNMissionFailure.Deadline);
+            if(map==null)return SupplySummary();
+            if(HandoverColonist(map,HandoverMarker(map))==null)return "UNMS_MoveMarker".Translate();
+            if(kind==3&&!AllEnemiesResolved)return "UNN_EnemiesRemain".Translate();
+            return kind==0?SupplySummary():NextStep();
+        }
+
         public void Review(Map map)
         {
             if(!CanAct()||destination?.Map!=map)return;
-            var marker=map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("UN_MissionHandover")).FirstOrDefault();
-            var colonist=map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p=>!p.Dead&&!p.Downed&&marker!=null&&p.Position.DistanceTo(marker.Position)<=8f);
+            var marker=HandoverMarker(map);
+            var colonist=HandoverColonist(map,marker);
             if(colonist==null){Messages.Message("UNMS_MoveMarker".Translate(),MessageTypeDefOf.RejectInput,false);return;}
             if(kind==0)
             {
@@ -1369,7 +1387,7 @@ namespace UNPeacekeepers
         {
             if(!(parent.Map?.Parent is UNMissionSite site))yield break;
             foreach(var o in UNMissionSites.Active.Where(o=>o.destination==site&&(o.kind==0||o.kind==2||o.kind==3)).ToList())
-            {var current=o;yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(parent.Map)};}
+            {var current=o;yield return new Command_Action{defaultLabel=(o.kind==0?"UNMS_Deliver":"UNMS_TakeCustody").Translate(),defaultDesc=UNActionIcons.MissionTooltip(current,parent.Map),icon=o.kind==0?UNActionIcons.Delivery:UNActionIcons.Custody,action=()=>current.Review(parent.Map)};}
         }
     }
 }
