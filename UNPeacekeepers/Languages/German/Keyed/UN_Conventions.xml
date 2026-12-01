@@ -19,7 +19,7 @@
   <UNCrime_WeaponPollution>Eigenes Waffenfeld neu verschmutzt</UNCrime_WeaponPollution>
   <UNCrime_ArrestDeployed>UN-Festnahmetrupp für {0} eingetroffen.</UNCrime_ArrestDeployed>
   <UNCrime_ArrestPending>Festnahme ausstehend: {0}. Benannter Anführer muss auf einer Heimatkarte erreichbar sein.</UNCrime_ArrestPending>
-  <UNCrime_ArrestTitle>UN-Festnahmeintervention</UNCrime_ArrestTitle>
+  <UNCrime_ArrestTitle>UN – Gezielte Festnahmeoperation</UNCrime_ArrestTitle>
   <UNCrime_LeaderLocked>Der Anführer eines laufenden Verfahrens kann nicht ausgetauscht werden.</UNCrime_LeaderLocked>
   <UNCrime_LeaderStatus>Anführer: {0} · unverbrauchte Strafpunkte in 10 Tagen: {1}/100</UNCrime_LeaderStatus>
   <UNCrime_NoCandidate>Kein geeigneter Kolonist auf einer geladenen Karte</UNCrime_NoCandidate>

@@ -158,7 +158,9 @@ namespace UNPeacekeepers
             var parms=new IncidentParms{target=map,faction=un,points=points,forced=true,raidStrategy=RaidStrategyDefOf.ImmediateAttack,raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn};
             try
             {
-                if(IncidentDefOf.RaidEnemy.Worker.TryExecute(parms))
+                if(UNMilitaryNotice.Execute(IncidentDefOf.RaidEnemy,parms,true,
+                    "UNN_InterventionArrivalContext".Translate(g,map.Parent.LabelCap,
+                        UNQuestDisplay.Time(Interval(g))).ToString()))
                 {
                     lastRaid=now;nextRaid=now+Interval(g);
                     Add("UN_C_RaidLog".Translate(g,points.ToString("0")).ToString());
@@ -186,11 +188,12 @@ namespace UNPeacekeepers
             var parms=new IncidentParms{target=map,faction=un,points=Mathf.Max(500f,StorytellerUtility.DefaultThreatPointsNow(map)),forced=true,raidStrategy=RaidStrategyDefOf.ImmediateAttackFriendly,raidArrivalModeForQuickMilitaryAid=true};
             try
             {
-                if(IncidentDefOf.RaidFriendly.Worker.TryExecute(parms))
+                if(UNMilitaryNotice.Execute(IncidentDefOf.RaidFriendly,parms,false,
+                    "UNN_AidArrivalContext".Translate(map.Parent.LabelCap,UNQuestDisplay.Time(3*Day)).ToString()))
                 {
                     nextAid=Find.TickManager.TicksGame+3*Day;
                     Add("UN_C_AidSent".Translate().ToString());
-                    Messages.Message("UN_C_AidSent".Translate(),MessageTypeDefOf.PositiveEvent,false);
+                    // The native friendly raid letter confirms the arrival; no duplicate success popup.
                     return;
                 }
             }

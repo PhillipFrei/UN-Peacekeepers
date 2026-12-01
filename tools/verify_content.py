@@ -92,3 +92,22 @@ for language in ('German','English'):
         assert value is not None and {int(x) for x in re.findall(r'\{(\d+)\}',value)}==expected,(language,key)
         assert value.count('<color=')==value.count('</color>'),(language,key)
 print('AP3 structured diplomatic notices, migration and DE/EN argument contracts verified statically.')
+
+# AP4: native military dispatch and outcome-only notifications.
+ultimatum=src('UNUltimatum'); military=src('UNMilitaryNotice'); contact=src('UNContact')
+assert 'unCaptureReportPending' in ultimatum and 'KidnappedPawnsListForReading.Contains(target)' in ultimatum
+assert 'UNN_UltimatumSuccessTitle' in ultimatum and 'part.quest.State==QuestState.EndedSuccess' in ultimatum
+assert 'UNN_ArrestUnverified' in ultimatum and 'UNN_ArrestCancelledBody' in ultimatum
+assert 'UNNotice.ObservedChange(before,Authorization.GetUN()?.PlayerGoodwill)' in ultimatum
+assert 'UNMilitaryNotice.Execute(IncidentDefOf.RaidEnemy' in contact and 'UNMilitaryNotice.Execute(IncidentDefOf.RaidFriendly' in contact
+assert 'finally{current=previous;}' in military and 'letter.relatedFaction==scope.faction' in military
+assert 'def.Worker.TryExecute(parms)' in military and 'UNNotice.MarkMilitaryLetter(letter,hostile,context)' in military
+assert 'Messages.Message("UN_C_AidSent"' not in contact
+military_contracts={'UNN_UltimatumBody':{0,1,2},'UNN_UltimatumFailedBody':{0,1,2},'UNN_UltimatumSuccessBody':{0,1,2},'UNN_ArrestBody':{0,1,2},'UNN_UltimatumPickupBody':{0,1,2},'UNN_InterventionStart':{0,1},'UNN_InterventionEndedBody':{0},'UNN_ArrestConfirmed':{0},'UNN_ArrestTargetDead':{0},'UNN_ArrestUnverified':{0},'UNN_ArrestCancelledBody':{0},'UNN_InterventionArrivalContext':{0,1,2},'UNN_AidArrivalContext':{0,1}}
+for language in ('German','English'):
+    node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_Notifications.xml').getroot()
+    for key,expected in military_contracts.items():
+        value=node.findtext(key)
+        assert value is not None and {int(x) for x in re.findall(r'\{(\d+)\}',value)}==expected,(language,key)
+        assert value.count('<color=')==value.count('</color>'),(language,key)
+print('AP4 native military letter scope, evidence-based outcomes and localization contracts verified statically.')

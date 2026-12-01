@@ -75,3 +75,6 @@ Native LookTargets und Questverknüpfungen durchgängig aus vorhandenen Ereignis
 
 ## AP 3 – Diplomatische und humanitäre Berichte
 Strukturierte zweisprachige native Briefe, numerisch gespeicherte Verstoßmeldungen mit migrationsfähigen alten Textzeilen und unveränderter einstündiger Sammelzeit. Tatsächliche statt nominaler Gunständerungen hervorheben. Gefängnisbericht und Rehabilitation präzisieren; ursprünglichen Genfer Brief bei der Ergebnisarchivierung erhalten. Keine Änderung an Punkten, Zeitlimits, Freischaltungen, Besuchern, Hospitality oder militärischen Abläufen. Ingame-Abnahme ausstehend.
+
+## AP 4 – Militärische Nachrichten
+Native, strukturierte Ultimatum-, Auslieferungs-, Festnahme- und Interventionsmitteilungen; tatsächlich beobachtete Gunst statt bloßer Nominalwerte, bestätigter Abtransport statt Vermutungen. Native Incident-Briefe nur im eindeutigen UN-Dispatch-Scope markieren, keine redundante Erfolgsmeldung. Neue persistente Beobachtungsflags dienen ausschließlich Berichten; alle Einsatzregeln und Balancing bleiben gleich. Ingame-Abnahme offen.

@@ -113,6 +113,16 @@ namespace UNPeacekeepers
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Native archive could not retain a letter: "+ex,83197011);}
         }
 
+        // Native incident letters are marked only after a scoped, successful UN dispatch.
+        internal static void MarkMilitaryLetter(ChoiceLetter letter,bool critical,string context)
+        {
+            if(letter==null)return;
+            ReceivingLetters.GetOrCreateValue(letter);
+            Instance?.Remember(letter,critical);
+            if(!string.IsNullOrEmpty(context))letter.Text=letter.Text.RawText+"\n\n"+context;
+            ArchiveOnce(letter);
+        }
+
         private void Remember(ChoiceLetter letter,bool critical)
         {
             string id=letter.GetUniqueLoadID();

@@ -19,7 +19,7 @@
   <UNCrime_WeaponPollution>New cell polluted by own weapon</UNCrime_WeaponPollution>
   <UNCrime_ArrestDeployed>UN arrest detail deployed for {0}.</UNCrime_ArrestDeployed>
   <UNCrime_ArrestPending>Arrest pending: {0}. Named leader must be reachable on a home map.</UNCrime_ArrestPending>
-  <UNCrime_ArrestTitle>UN arrest intervention</UNCrime_ArrestTitle>
+  <UNCrime_ArrestTitle>UN – Targeted arrest operation</UNCrime_ArrestTitle>
   <UNCrime_LeaderLocked>The target of an active proceeding cannot be replaced.</UNCrime_LeaderLocked>
   <UNCrime_LeaderStatus>Leader: {0} · unconsumed crime points over 10 days: {1}/100</UNCrime_LeaderStatus>
   <UNCrime_NoCandidate>No eligible colonist on a loaded map</UNCrime_NoCandidate>

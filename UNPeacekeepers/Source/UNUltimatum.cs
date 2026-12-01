@@ -15,6 +15,7 @@ namespace UNPeacekeepers
         Pawn selectedLeader,captureTarget;
         Quest captureQuest;
         bool capturePending;
+        bool captureReportPending;
         int nextCheck,nextCaptureAttempt;
         public UNUltimatum(Game game){}
         public static UNUltimatum Instance=>Current.Game?.GetComponent<UNUltimatum>();
@@ -49,15 +50,24 @@ namespace UNPeacekeepers
         {
             Scribe_References.Look(ref captureQuest,"unCaptureQuest");
             Scribe_References.Look(ref selectedLeader,"unSelectedLeader");Scribe_References.Look(ref captureTarget,"unCaptureTarget");
+            Scribe_Values.Look(ref captureReportPending,"unCaptureReportPending",false);
             Scribe_Values.Look(ref capturePending,"unCapturePending",false);Scribe_Values.Look(ref nextCaptureAttempt,"unCaptureNextAttempt",0);
         }
         public override void GameComponentTick()
         {
             int now=Find.TickManager.TicksGame;if(now<nextCheck)return;nextCheck=now+250;
             var un=Authorization.GetUN();if(un==null||un.defeated||un.deactivated)return;
+            ObserveCaptureReport(un);
             if(capturePending)
             {
-                if(captureTarget?.Dead==true){capturePending=false;captureTarget=null;return;}
+                if(captureTarget?.Dead==true)
+                {
+                    var lost=captureTarget;
+                    capturePending=false;captureTarget=null;
+                    UNNotice.EventLetter("UNN_ArrestClosedTitle","UNN_ArrestCancelledBody".Translate(lost.LabelShortCap).ToString(),
+                        LetterDefOf.NeutralEvent,quest:captureQuest);
+                    return;
+                }
                 if(captureTarget!=null && captureTarget.Spawned && captureTarget.Map.IsPlayerHome && now>=nextCaptureAttempt)
                 {
                     nextCaptureAttempt=now+60000;
@@ -83,21 +93,30 @@ namespace UNPeacekeepers
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
         {
             if(part.resolved)return;part.resolved=true;part.failureReason=(int)reason;
+            int? before=Authorization.GetUN()?.PlayerGoodwill;
             UNCrimeMonitor.RecordCrime(20,"UNCrime_UltimatumRefused".Translate(),"ultimatum:"+part.quest.id,UNNoticeTarget.ForThing(part.target));
             captureTarget=part.target;captureQuest=part.quest;capturePending=true;nextCaptureAttempt=Find.TickManager.TicksGame;
             part.quest.End(QuestEndOutcome.Fail);
             string failureBody="UNN_UltimatumFailedBody".Translate(
                 UNQuestDisplay.Failure(reason),
-                part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString()).ToString();
-            UNNotice.Send("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig,UNNotice.People(new[]{part.target}),part.quest);
+                part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),
+                UNNotice.ObservedChange(before,Authorization.GetUN()?.PlayerGoodwill)).ToString();
+            UNNotice.EventLetter("UNN_UltimatumFailedTitle",failureBody,LetterDefOf.ThreatBig,UNNotice.People(new[]{part.target}),part.quest);
         }
         internal void Surrender(QuestPart_UNUltimatum part)
         {
             if(part.resolved||part.target==null||part.target.Dead)return;
             part.resolved=true;
+            int? before=Authorization.GetUN()?.PlayerGoodwill;
             UNContact.ApplyPrisonGoodwill(Authorization.GetUN(),20,"UNCrime_UltimatumDelivered".Translate(part.target.LabelShortCap));
+            int? after=Authorization.GetUN()?.PlayerGoodwill;
             part.quest.End(QuestEndOutcome.Success);
             if(selectedLeader==part.target)selectedLeader=null;
+            // Only the verified departure path calls Surrender; boarding alone is not success.
+            if(part.quest.State==QuestState.EndedSuccess)
+                UNNotice.EventLetter("UNN_UltimatumSuccessTitle","UNN_UltimatumSuccessBody".Translate(
+                    part.target.LabelShortCap,UNNotice.ObservedChange(before,after),after?.ToString()??"UNN_ChangeUnknown".Translate().ToString()).ToString(),
+                    LetterDefOf.PositiveEvent,quest:part.quest);
         }
         bool DeployCapture(Faction un,Pawn target)
         {
@@ -115,8 +134,25 @@ namespace UNPeacekeepers
             }
             LordMaker.MakeNewLord(un,new LordJob_UNCapture(target),map,pawns);
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_ArrestDeployed".Translate(target.LabelShortCap));
-            UNNotice.Send("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,UNNotice.People(new[]{target}.Concat(pawns)),captureQuest);
+            captureReportPending=true;
+            UNNotice.EventLetter("UNCrime_ArrestTitle","UNN_ArrestBody".Translate(target.LabelShortCap,pawns.Count,map.Parent.LabelCap).ToString(),
+                LetterDefOf.ThreatBig,UNNotice.People(new[]{target}.Concat(pawns)),captureQuest);
             return true;
+        }
+        void ObserveCaptureReport(Faction un)
+        {
+            if(!captureReportPending)return;
+            var target=captureTarget;
+            bool confirmed=target!=null&&un.kidnapped.KidnappedPawnsListForReading.Contains(target);
+            bool active=Find.Maps.Any(m=>m.lordManager.lords.Any(l=>l.LordJob is LordJob_UNCapture job&&
+                job.target==target&&l.ownedPawns.Count>0));
+            if(!confirmed&&target?.Dead!=true&&active)return;
+            // This flag is notification-only; do not terminate or otherwise alter the operation.
+            captureReportPending=false;
+            string result=confirmed?"UNN_ArrestConfirmed":target?.Dead==true?"UNN_ArrestTargetDead":"UNN_ArrestUnverified";
+            string name=target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString();
+            UNNotice.EventLetter("UNN_ArrestClosedTitle",result.Translate(name).ToString(),LetterDefOf.NeutralEvent,
+                UNNotice.People(new[]{target}),captureQuest);
         }
     }
     public sealed class QuestPart_UNUltimatum:QuestPartActivable

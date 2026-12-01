@@ -119,3 +119,6 @@ Event references are preserved for batched violations, actual affected prisoners
 
 ### AP 3 – Diplomatic and humanitarian communications
 German/English reports separate observed goodwill, nominal points, grouped violations, assessment scope, prerequisites and next steps. Pending pre-AP3 violation lines remain readable; new entries preserve their numeric facts and native targets. The original Geneva offer is retained when the actual decision is archived. No changes to penalties, timings, rules, visitor/Hospitality logic or equipment. In-game verification remains required.
+
+### AP 4 – Military communications
+Structured DE/EN ultimatum and military reports, confirmed surrender completion letter, observed goodwill change, evidence-based arrest status. Native UN intervention and reinforcement letters are identified in the two explicit dispatch scopes and retain their original types, targets and actions. No duplicate success popup or gameplay changes. In-game incident attribution and save/reload verification remain open.
