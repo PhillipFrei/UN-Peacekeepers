@@ -90,3 +90,6 @@ Vier bestehende Reiter, Gunst und Berechtigungen im Vordergrund, kompakte aktive
 
 ## AP8 – Gesamtprüfung
 AP1–7 kumulativ geprüft, defensive Fehlerisolation für ungültige Briefziele und Genfer Gunstbeobachtung ergänzt, verbindliche Abnahme dokumentiert. Keine Änderung von Regeln, Balancing oder Ressourcen. Repository-Assets und freigegebene Overlay-Dateien bleiben bis ausdrücklicher Genehmigung getrennt. Ingame-Abnahme ausstehend; siehe RELEASE_ACCEPTANCE.md.
+
+## AP9 – UN-Fraktionszeichen
+Das bisherige Schild bleibt als Originalasset erhalten. Ein eigenständiges weißes Weltkugel-/Olivenkranz-Zeichen ersetzt es nur in allgemeinen Identitätsreferenzen. Fraktionsdefinition, beide UN-Entscheidungsbrief-Defs und UNTheme verwenden den neuen Pfad; bestehende Aktionsicons, Waffen, Schild, Rüstung und Preview bleiben unverändert. Keine Änderung der verborgenen Fraktion, Diplomatie oder Siedlungsgenerierung. AP10–14 bleiben offen.

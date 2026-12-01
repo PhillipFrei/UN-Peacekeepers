@@ -28,3 +28,10 @@ Die letzte Prüfung verglich die GitHub-Änderungen gegenüber 48830873c9fdf7351
 - [ ] Testbelege pro Fall: Spielstand, Screenshot, Beobachtung und Log; keine Freigabe als im Spiel getestet ohne diese Belege.
 
 Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist.md. Dieses Dokument ist auch im installierten Mod verfügbar. Native Archiv-Aufbewahrungsgrenzen, native UI-Metriken und nicht nachweisbare historische Daten bleiben ausdrücklich Einschränkungen. Kein Downgrade eines mit neuer DLL gespeicherten Teststands.
+
+## AP9 – separate Ingame-Abnahme
+- [ ] Fraktionsübersicht und Funkpartner: Weltkugel mit Olivenkranz statt Schild; native Fraktionsfarbe kann das weiße Zeichen einfärben. Fraktion bleibt hidden, es werden keine neuen Siedlungen erzeugt.
+- [ ] Weltkarte: sofern UN-Siedlungen existieren, deren Symbol prüfen; Missionsorte anderer Fraktionen bleiben unverändert.
+- [ ] UN-Zentrale, neuer und gespeicherter Genfer Brief sowie Zusatzauftragsbrief: richtiges Emblem. Emblem im Briefinhalt nur gemäß aktuellem Layout; AP10 behebt die im AP8-Screenshot sichtbaren Abstände und Schriftgrößen.
+- [ ] Native Standardbrief-Prioritätssymbole und funktionale Gizmos unverändert.
+- [ ] 26 bisherige Ressourcen + 1 neues Emblem; 20-PNG-Overlay weiterhin erforderlich. Alle Spielregeln unverändert. AP10–14 offen.

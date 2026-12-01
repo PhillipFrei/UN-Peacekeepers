@@ -39,3 +39,6 @@ Ein gemeinsames Blockmodell für native Questdetails und Funkvorschau; aktive Da
 
 ## AP 8 – Abschluss und Abnahme
 Die AP1–7-Implementierungsdetails in NOTIFICATION_DESIGN.md und UI_DESIGN.md gelten zusammen mit dieser Spezifikation. RELEASE_ACCEPTANCE.md enthält den konsolidierten Soll/Ist-Abgleich und die offenen Laufzeittests. Fehlerhafte Zielreferenzen dürfen einen Brief nicht verhindern; unvollständige Genfer Gunstbeobachtung bleibt unbekannt und wird nicht erneut gebucht. Native Rahmen, Archivgrenzen und Bedienbarkeit sind maßgeblich; die tatsächliche optische Abnahme erfolgt im Spiel.
+
+## AP9 – neues allgemeines Fraktionssymbol (genehmigt)
+Weißer, eigenständig gezeichneter Globus mit Olivenkranz auf transparentem Grund: `Textures/UN/Emblem.png`. Für Fraktionssymbol, etwaige UN-Siedlungssymbole, Genfer und Zusatzauftrag-Entscheidungsbriefe sowie UNTheme.Emblem. Native Standardbriefe behalten ihre Prioritätssymbole. Keine Änderung der Fraktionssichtbarkeit, anderer Weltobjekte, Spielmechaniken oder bisherigen 26 Ressourcen. Die tatsächliche Größe, Lesbarkeit und Emblemdarstellung im Dialog folgen der visuellen AP10-Korrektur. Kein offizielles UN-Siegel, keine behauptete UN-Autorisierung. Quelle und Hash siehe EMBLEM_AP9.md.

@@ -19,7 +19,7 @@ Bei UI-Arbeit [DESIGN_MASTER.md](DESIGN_MASTER.md) anwenden und vorhandene Klass
 ## Auslieferung
 GitHub-CI verwenden, nicht den Nutzer kompilieren lassen. Dokumentationsordner muss in jeder installierbaren ZIP enthalten sein. Vorhandenes `tools/package.py` nimmt alle Dateien unter `UNPeacekeepers/` außer `Source/` und `.pdb` bereits mit; die explizite Vollständigkeitsprüfung in tools/package.py umfasst die Designdokumente und RELEASE_ACCEPTANCE.md. Keine Dokumentationsdateien in Defs/ oder Languages/ legen. Dokumentation in Markdown/JSON benötigt keine DLL-Integration und keine neuen Defs.
 
-Die CI-Base enthält ältere Rüstungs-/Helm-PNGs. Bis zur ausdrücklich genehmigten Synchronisierung im Repository exakt das freigegebene Overlay/den geprüften Finalizer aus Übergabepaket 02 verwenden. Deren Korrektur der 20 PNGs darf die Dokumentation oder die neue DLL nicht verändern. Nicht das veraltete 24-Asset-Skript für den 26-Asset-Stand nutzen. Bei später genehmigten Änderungen Referenzmanifest und Prüfungen aktualisieren, nicht alte Hashes stillschweigend ignorieren.
+Die CI-Base enthält ältere Rüstungs-/Helm-PNGs. Bis zur ausdrücklich genehmigten Synchronisierung im Repository exakt das freigegebene Overlay/den geprüften Finalizer aus Übergabepaket 02 verwenden. Deren Korrektur der 20 PNGs darf die Dokumentation oder die neue DLL nicht verändern. Nicht das veraltete 24-Asset-Skript für den ursprünglichen 26-Asset-Stand nutzen. Bei später genehmigten Änderungen Referenzmanifest und Prüfungen aktualisieren, nicht alte Hashes stillschweigend ignorieren.
 
 Build und statische Prüfung sind kein Ingame-Test. Installierbare ZIP, Buildlink, tatsächliche Prüfergebnisse, bekannte Einschränkungen und eigenständig getroffene Entscheidungen angeben. Bei langem Chat aktualisierte vollständige Übergabe nach Zustimmung erstellen.
 
@@ -30,3 +30,5 @@ Funkannahme mit einem bestehenden Spielstand prüfen, einschließlich Entfernung
 
 ## AP8-Abschluss
 Die ausgelieferte [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) enthält den vollständigen Abnahmeplan. Statische Prüfergebnisse und die endgültige ZIP-Prüfsumme müssen aus dem tatsächlich erfolgreichen GitHub-Run bzw. dem finalisierten Paket belegt werden. Eine Ingame-Freigabe bleibt bis zur dokumentierten Laufzeitprüfung offen. Keine Synchronisierung der 20 genehmigten PNGs ins Repository ohne ausdrückliche Genehmigung.
+
+AP9 genehmigt genau ein zusätzliches Asset (Emblem, 27 insgesamt); die ursprünglichen 26 Hashes und das 20-PNG-Overlay gelten unverändert. Der Finalizer akzeptiert AP8 als Overlay-Quelle und verifiziert das neue Emblem aus der CI-Basis. Keine anderen Grafiken ändern.

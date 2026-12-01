@@ -1,11 +1,11 @@
-<Defs><FactionDef><defName>UN_Peacekeepers</defName><label>UN peacekeepers</label><description>Independent spacer peacekeeping force.</description><hidden>true</hidden><fixedName>United Nations</fixedName><pawnSingular>peacekeeper</pawnSingular><pawnsPlural>peacekeepers</pawnsPlural><leaderTitle>UN commander</leaderTitle><techLevel>Spacer</techLevel><permanentEnemy>false</permanentEnemy><naturalEnemy>false</naturalEnemy><requiredCountAtGameStart>1</requiredCountAtGameStart><maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation><startingCountAtWorldCreation>1</startingCountAtWorldCreation><settlementGenerationWeight>0.35</settlementGenerationWeight><colorSpectrum Inherit="False"><li>(0.12,0.43,0.85)</li></colorSpectrum><factionIconPath>UN/Icon</factionIconPath><basicMemberKind>UN_Peacekeeper</basicMemberKind>
+<Defs><FactionDef><defName>UN_Peacekeepers</defName><label>UN peacekeepers</label><description>Independent spacer peacekeeping force.</description><hidden>true</hidden><fixedName>United Nations</fixedName><pawnSingular>peacekeeper</pawnSingular><pawnsPlural>peacekeepers</pawnsPlural><leaderTitle>UN commander</leaderTitle><techLevel>Spacer</techLevel><permanentEnemy>false</permanentEnemy><naturalEnemy>false</naturalEnemy><requiredCountAtGameStart>1</requiredCountAtGameStart><maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation><startingCountAtWorldCreation>1</startingCountAtWorldCreation><settlementGenerationWeight>0.35</settlementGenerationWeight><colorSpectrum Inherit="False"><li>(0.12,0.43,0.85)</li></colorSpectrum><factionIconPath>UN/Emblem</factionIconPath><basicMemberKind>UN_Peacekeeper</basicMemberKind>
     <fixedLeaderKinds><li>UN_Peacekeeper</li></fixedLeaderKinds>
     <leaderForceGenerateNewPawn>true</leaderForceGenerateNewPawn>
     <categoryTag>UNPeacekeepers</categoryTag>
     <listOrderPriority>30</listOrderPriority>
     <canSiege>true</canSiege><canStageAttacks>true</canStageAttacks>
     <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
-    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+    <settlementTexturePath>UN/Emblem</settlementTexturePath>
     <messageDefendersAttacking>{0} from {1} are attacking your {2}.</messageDefendersAttacking>
     <backstoryFilters><li><categories><li>Outlander</li></categories><commonality>0.95</commonality></li><li><categories><li>Offworld</li></categories><commonality>0.05</commonality></li></backstoryFilters>
     <allowedCultures><li>Rustican</li></allowedCultures>

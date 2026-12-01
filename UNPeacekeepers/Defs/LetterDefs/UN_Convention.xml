@@ -6,6 +6,6 @@
     <color>(0.62,0.84,1.0)</color>
     <flashInterval>0</flashInterval>
     <arriveSound>LetterArrive</arriveSound>
-    <icon>UN/Icon</icon>
+    <icon>UN/Emblem</icon>
   </LetterDef>
 </Defs>

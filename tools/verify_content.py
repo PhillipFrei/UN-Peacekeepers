@@ -50,7 +50,7 @@ assert 'CameraJumper.TryJumpAndSelect(target)' in convention
 assert 'Dialog_UNConvention' not in convention and 'Find.LetterStack.ReceiveLetter(letter)' in convention
 assert 'UNNotice.ArchiveOnce(letter)' in convention
 assert 'UNGC_ObservedChange' in convention and 'state==4' in convention
-assert ET.parse(mod/'Defs/LetterDefs/UN_Convention.xml').findtext('LetterDef/icon')=='UN/Icon'
+assert ET.parse(mod/'Defs/LetterDefs/UN_Convention.xml').findtext('LetterDef/icon')=='UN/Emblem'
 assert 'letter is UNConventionLetter' in src('UNNotice')
 assert 'Windows.TryGetValue(__instance' in src('UNNativeDialog')
 notice=src('UNNotice'); native=src('UNNativeDialog')
@@ -160,3 +160,19 @@ assert 'Native letter navigation unavailable' in native and '__instance.lookTarg
 for name in ('DESIGN_MASTER.md','DESIGN_GUIDELINES.md','DEVELOPMENT_RULES.md','DESIGN_DECISIONS.md','NOTIFICATION_DESIGN.md','UI_DESIGN.md','RELEASE_ACCEPTANCE.md'):
     assert (mod/'Documentation'/name).is_file(),name
 print('AP8 defensive fallbacks and release acceptance documentation verified statically.')
+
+# AP9: the new insignia is separate from all previously approved equipment assets.
+approved=json.loads((mod/'Documentation/APPROVED_ASSETS_SHA256.json').read_text())
+ci_assets=json.loads((root/'tools/assets-sha256.json').read_text())
+emblem='Textures/UN/Emblem.png'
+assert len(approved)==len(ci_assets)==27 and set(approved)==set(ci_assets)
+assert approved[emblem]==ci_assets[emblem]=='8d49c9b03e8cbe9890201f93a19da05445664fd5ffd3928138fa2692930f8ea1'
+assert approved['Textures/UN/Icon.png']==ci_assets['Textures/UN/Icon.png']=='00583400bfa220b4d239e6d9a018aa17e6555a16bf1e3e8e712115417ae35013'
+assert len([n for n in approved if approved[n]!=ci_assets[n]])==20
+faction=ET.parse(mod/'Defs/FactionDefs/UN_Faction.xml').getroot().find('FactionDef')
+assert faction.findtext('factionIconPath')=='UN/Emblem' and faction.findtext('settlementTexturePath')=='UN/Emblem'
+assert faction.findtext('hidden')=='true'
+assert ET.parse(mod/'Defs/LetterDefs/UN_Supplement.xml').findtext('LetterDef/icon')=='UN/Emblem'
+assert 'ContentFinder<Texture2D>.Get("UN/Emblem",false)' in src('UNTheme')
+assert 'icon=UNActionIcons.Radio' in src('UNConsole')
+print('AP9 new faction and choice-letter emblem verified; original shield and action icons retained.')

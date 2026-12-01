@@ -7,7 +7,7 @@ import hashlib, json, zipfile, sys, xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 manifest=json.loads((root/'UNPeacekeepers/Documentation/APPROVED_ASSETS_SHA256.json').read_text())
 base_manifest=json.loads((root/'tools/assets-sha256.json').read_text())
-assert len(manifest)==26 and set(manifest)==set(base_manifest)
+assert len(manifest)==27 and set(manifest)==set(base_manifest)
 changed={name for name in manifest if manifest[name]!=base_manifest[name]}
 assert len(changed)==20 and all(n.endswith('.png') for n in changed)
 base,approved,out=map(Path,sys.argv[1:])
@@ -28,7 +28,10 @@ with zipfile.ZipFile(base) as b,zipfile.ZipFile(approved) as a:
         assert installed_id.isascii() and installed_id.isdecimal() and 0<int(installed_id)<2**64
     assert len(names)==len(set(names))
     for n,h in base_manifest.items():assert digest(b.read(prefix+n))==h,n
-    for n,h in manifest.items():assert digest(a.read(prefix+n))==h,n
+    for n,h in manifest.items():
+        # A previous AP8 package may lack the newly added, identical CI/approved emblem.
+        if n in changed or prefix+n in a.namelist():assert digest(a.read(prefix+n))==h,n
+        else:assert base_manifest[n]==h and digest(b.read(prefix+n))==h,n
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
         for name in names:
             assert name.startswith(prefix) and '..' not in Path(name).parts

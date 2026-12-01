@@ -30,7 +30,7 @@ namespace UNPeacekeepers
             {
                 if(!emblemLoaded)
                 {
-                    emblem=ContentFinder<Texture2D>.Get("UN/Icon",false);
+                    emblem=ContentFinder<Texture2D>.Get("UN/Emblem",false);
                     emblemLoaded=true;
                 }
                 return emblem;

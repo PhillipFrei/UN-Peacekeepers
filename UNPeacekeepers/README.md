@@ -134,3 +134,6 @@ Dashboard prioritizes goodwill, permissions and active quest links; narrow table
 
 ### AP 8 – Final technical acceptance
 See Documentation/RELEASE_ACCEPTANCE.md for the consolidated AP1–8 audit, open engine tests and limitations. Invalid letter targets and ambiguous Geneva goodwill observation are isolated without changing game rules or retrying the decision. The CI base requires the approved asset finalization step. The final package is an alpha test build, not a runtime-certified or published Workshop release.
+
+### AP9 – Faction emblem
+New original globe-and-olive-branch insignia for faction identity, native UN choice letters and UNTheme. The original 26 assets, equipment, action icons and preview remain unchanged. The faction remains hidden. Existing native standard letter priority icons remain intact. 27 assets in the final manifest; use AP8 or later approved-assets package for finalization. See Documentation/EMBLEM_AP9.md. In-game verification pending; AP10–14 not part of this package.
