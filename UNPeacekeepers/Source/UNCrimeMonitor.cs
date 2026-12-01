@@ -167,6 +167,9 @@ namespace UNPeacekeepers
                 if(__state==null||__result.totalDamageDealt<=0)return;
                 var s=__state;var m=Instance;if(m==null)return;
                 if(s.victim.Faction==Faction.OfPlayer && s.source is Pawn attacker && attacker.Faction!=Faction.OfPlayer)m.NoteDefense(attacker);
+                // Actual incoming harm, including melee and attributable mod weapons.
+                // This is self-defence only; AP12 diplomatic accounting stays independent.
+                if(UNContact.IsUN(s.faction)&&s.victim.Spawned)UNDefense.Observe(s.victim,s.source);
                 if(UNContact.IsUN(s.faction)&&s.deliberate&&s.meleeOrder)
                     m.DirectUNAttack(s.source,s.victim,true,s.order,s.hostile,s.ally,s.map,s.faction);
                 else if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
@@ -230,6 +233,9 @@ namespace UNPeacekeepers
         {
             static void Postfix(Projectile __instance,Thing launcher,LocalTargetInfo intendedTarget)
             {
+                // An incoming aimed shot starts defensive readiness even if it misses.
+                if(intendedTarget.Thing is Pawn threatened&&UNContact.IsUN(threatened.Faction)&&!threatened.Dead)
+                    UNDefense.Observe(threatened,launcher);
                 if(launcher?.Faction!=Faction.OfPlayer)return;
                 if(intendedTarget.Thing is Pawn target&&UNContact.IsUN(target.Faction)&&!target.Dead)
                 {

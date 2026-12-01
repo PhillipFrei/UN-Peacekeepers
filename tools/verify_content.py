@@ -218,3 +218,17 @@ for language in ('German','English'):
     node=ET.parse(mod/'Languages'/language/'Keyed'/'UN_Notifications.xml').getroot()
     assert {int(x) for x in re.findall(r'\{(\d+)\}',node.findtext('UNN_DirectAttackBody'))}==set(range(7))
 print('AP12 separate saved attack accounting, native immediate report and localization verified statically.')
+
+# AP13: temporary local defensive reaction, independent of the diplomatic rule.
+defense=src('UNDefense')
+assert 'unLocalDefenseOrders' in defense and 'Scribe_References.Look(ref attacker' in defense
+assert 'victim.GetLord()?.ownedPawns' in defense and 'UNRules.DefenseActive' in defense
+assert 'order.attacker==attacker' in defense and 'typeof(GenHostility)' in defense
+assert 'p.jobs.StartJob(job,JobCondition.InterruptForced)' in defense and 'CastPositionFinder.TryFindCastPosition' in defense
+assert 'JobDefOf.AttackStatic' in defense and 'JobDefOf.AttackMelee' in defense
+assert 'order.jobId>=0&&p.CurJob?.loadID==order.jobId' in defense and 'byPawn.Remove(p)' in defense
+assert 'JobDefOf.Kidnap' in defense and 'verb is Verb_UNLiberation' in defense
+assert 'TryAffectGoodwillWith' not in defense and 'SetRelation' not in defense and 'LordMaker' not in defense
+assert 'UNDefense.Observe(threatened,launcher)' in crime and 'UNDefense.Observe(s.victim,s.source)' in crime
+assert 'UNDefense.Instance?.Engaged(pawn)==true' in convention
+print('AP13 local defensive scope, native jobs, expiry, persistent references and AP12 separation verified statically.')

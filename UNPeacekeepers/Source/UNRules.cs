@@ -5,6 +5,11 @@ namespace UNPeacekeepers
     {
         public static int Recovery(int goodwill,bool negative)=>negative||goodwill>=0?0:Math.Min(10,-goodwill);
         public static int MixedHousingPenalty(int eligibleMixedPrisoners)=>eligibleMixedPrisoners>0?-10:0;
+        // AP13: transient defensive engagement; no faction goodwill dependency.
+        public const int DefenseEngagementTicks=1500;
+        public const int DefenseCheckTicks=30;
+        public static bool DefenseActive(int now,int expires,bool defenderReady,bool attackerReady,bool sameMap)
+            =>now<expires&&defenderReady&&attackerReady&&sameMap;
         public const int InterventionThreshold=-50;
         public static bool InterventionActive(int goodwill)=>goodwill<=InterventionThreshold;
         private static readonly int[] severity={50,65,80,90,100};

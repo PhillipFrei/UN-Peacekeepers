@@ -133,7 +133,9 @@ namespace UNPeacekeepers
             visitors.RemoveAll(p=>p==null||p.Dead||!p.Spawned);
             foreach(var pawn in visitors.Where(p=>p!=null&&!p.Dead&&p.Spawned&&!p.Downed&&!p.IsPrisoner&&UNContact.IsUN(p.Faction)).ToList())
             {
-                if(pawn.GetLord()?.LordJob is LordJob_ExitMapBest)continue;
+                // Do not pull a defending soldier out of its group during combat.
+                // The original decision and leave deadline still apply after the threat.
+                if(UNDefense.Instance?.Engaged(pawn)==true||pawn.GetLord()?.LordJob is LordJob_ExitMapBest)continue;
                 pawn.GetLord()?.Notify_PawnLost(pawn,PawnLostCondition.LeftVoluntarily);
                 LordMaker.MakeNewLord(pawn.Faction,new LordJob_ExitMapBest(),pawn.Map,new[]{pawn});
             }

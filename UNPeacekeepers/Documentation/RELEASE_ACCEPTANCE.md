@@ -53,3 +53,9 @@ Der ausführlichere Repository-Testplan liegt unter docs/v0.3.6-ingame-checklist
 - [ ] Delegation, Besucher, Verstärkung: gezielter Angriff per Schuss/Fehlschuss und Nahkampf, Gunst +20→−30→−80, −100-Grenze; verbündete UN −75. Ein Angriffsbefehl mit mehreren Projektilen nur einmal, neuer Befehl sofort erneut; speichern/laden während Angriff.
 - [ ] Fremdfraktion, zufälliger Treffer, automatisches Feuer gegen hostile UN, unabhängig bestrafte Konventionsverstöße; keine doppelte UN-Angriffsbuchung. Mod-Waffen separat prüfen.
 - [ ] Nativer kritischer Brief, Zielnavigation, Archiv, Verlauf, tatsächliche Gunst, neue Rohpunkte und bestehende Interventions-/Ultimatumgrenzen. UN-Gegenwehr erst AP13.
+
+## AP13 – Ingame-Abnahme (offen)
+- [ ] Delegation bei +100/+20 Gunst gezielt beschießen (auch Fehlschuss), Nahkampf, Geschützturm; auch bei weiterhin neutraler Beziehung sofortige lokale Gegenwehr. Unbeteiligte bleiben ohne zusätzliche lokale Zielmarkierung. AP12 Gunst separat prüfen.
+- [ ] Besucher (Vanilla/Hospitality), Verstärkung, Intervention, Festnahme: Angriff auf eigene Gruppe löst Abwehr aus; native funktionierende Kampfaufträge und Gefangenentransport werden nicht überschrieben; keine Änderung von Missionsbedingungen. Keine absichtliche zusätzliche Flächenwaffenanwendung durch lokalen Override.
+- [ ] Gegner kampfunfähig/Tod/Karte verlassen, Save/Load mitten im Kampf, Bedrohung endet; nur eigene temporäre Jobs beenden, ursprüngliche Duties/Genfer Abreise fortsetzen. Neutrale andere Fraktionen und andere Gruppen nicht automatisch feindlich.
+- [ ] Lange Gefechte, mehrere Angreifer, blockierte Schusslinie, keine erreichbare Position, Fremdmod-Waffen/Kampfmod; Player.log auf Fehler, tatsächliche Jobwahl und Verzögerung prüfen. Kein automatischer Ingame-Nachweis durch CI.
