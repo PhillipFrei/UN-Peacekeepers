@@ -32,3 +32,5 @@ Funkannahme mit einem bestehenden Spielstand prüfen, einschließlich Entfernung
 Die ausgelieferte [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md) enthält den vollständigen Abnahmeplan. Statische Prüfergebnisse und die endgültige ZIP-Prüfsumme müssen aus dem tatsächlich erfolgreichen GitHub-Run bzw. dem finalisierten Paket belegt werden. Eine Ingame-Freigabe bleibt bis zur dokumentierten Laufzeitprüfung offen. Keine Synchronisierung der 20 genehmigten PNGs ins Repository ohne ausdrückliche Genehmigung.
 
 AP9 genehmigt genau ein zusätzliches Asset (Emblem, 27 insgesamt); die ursprünglichen 26 Hashes und das 20-PNG-Overlay gelten unverändert. Der Finalizer akzeptiert AP8 als Overlay-Quelle und verifiziert das neue Emblem aus der CI-Basis. Keine anderen Grafiken ändern.
+
+AP15 genehmigt genau ein neues Weltkartenasset (28 insgesamt). Die vorherigen 27 Hashes, Preview und 20-PNG-Overlay bleiben exakt erhalten; Finalizer akzeptiert AP14 als Referenz. Kein neuer Weltgegenstand auf fremden Siedlungstiles.
