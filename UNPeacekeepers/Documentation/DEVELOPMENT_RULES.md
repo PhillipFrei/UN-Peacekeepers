@@ -36,3 +36,5 @@ AP9 genehmigt genau ein zusätzliches Asset (Emblem, 27 insgesamt); die ursprün
 AP15 genehmigt genau ein neues Weltkartenasset (28 insgesamt). Die vorherigen 27 Hashes, Preview und 20-PNG-Overlay bleiben exakt erhalten; Finalizer akzeptiert AP14 als Referenz. Kein neuer Weltgegenstand auf fremden Siedlungstiles.
 
 AP16 genehmigt genau einen zusätzlichen Dateipfad (About/ModIcon.png, byteidentisch mit AP9-Emblem; 29 insgesamt). Bisherige 28 Hashes, Preview und 20-PNG-Overlay unverändert. AP15 ist eine gültige Overlay-Quelle.
+
+AP18: CBF ist optionale Integration, kein verpflichtender modDependency- oder C#-Assembly-Verweis. Alle externen Definitionen müssen MayRequire-geschützt sein. Neue Kartengenerierung nur auf noch unbesuchten temporären UN-Einsatzkarten, vorhandene Gebäude bewahren, 29 geschützte Dateipfade und Preview unverändert. Ingame-Abnahme jeweils mit und ohne CBF.

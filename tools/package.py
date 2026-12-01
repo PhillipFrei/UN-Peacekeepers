@@ -7,7 +7,7 @@ required_design_docs = (
     'DESIGN_MASTER.md', 'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
     'NOTIFICATION_DESIGN.md', 'EQUIPMENT_DESIGN.md',
     'DESIGN_DECISIONS.md', 'DEVELOPMENT_RULES.md',
-    'APPROVED_ASSETS_SHA256.json', 'RELEASE_ACCEPTANCE.md', 'EMBLEM_AP9.md', 'AP14_ACCEPTANCE.md', 'MISSION_MARKER_AP15.md', 'MOD_ICON_AP16.md',
+    'APPROVED_ASSETS_SHA256.json', 'RELEASE_ACCEPTANCE.md', 'EMBLEM_AP9.md', 'AP14_ACCEPTANCE.md', 'MISSION_MARKER_AP15.md', 'MOD_ICON_AP16.md', 'URBAN_HANDOVER_AP18.md',
 )
 for name in required_design_docs:
     path = mod/'Documentation'/name

@@ -34,10 +34,33 @@ namespace UNPeacekeepers
             .Where(b=>b.Spawned&&b.def.building!=null&&!b.def.building.isNaturalRock)
             .Select(b=>b.Position).ToList();
 
-        static int UrbanScore(IntVec3 c,List<IntVec3> buildings)
-            =>buildings.Count(b=>b.InHorDistOf(c,26f));
+        // One spatial index per initial map generation. A dense CBF city can
+        // contain thousands of wall cells; do not compare every cell with every wall.
+        sealed class UrbanIndex
+        {
+            const int BucketSize=26;
+            readonly Dictionary<(int,int),List<IntVec3>> buckets=new Dictionary<(int,int),List<IntVec3>>();
+            internal UrbanIndex(IEnumerable<IntVec3> buildings)
+            {
+                foreach(var b in buildings)
+                {
+                    var key=(b.x/BucketSize,b.z/BucketSize);
+                    if(!buckets.TryGetValue(key,out var list))buckets[key]=list=new List<IntVec3>();
+                    list.Add(b);
+                }
+            }
+            internal int Score(IntVec3 c)
+            {
+                int count=0,x=c.x/BucketSize,z=c.z/BucketSize;
+                for(int dz=-1;dz<=1;dz++)
+                for(int dx=-1;dx<=1;dx++)
+                    if(buckets.TryGetValue((x+dx,z+dz),out var list))
+                        foreach(var b in list)if(b.InHorDistOf(c,26f))count++;
+                return count;
+            }
+        }
 
-        static IntVec3 FindCenter(Map map,List<IntVec3> buildings,int size)
+        static IntVec3 FindCenter(Map map,UrbanIndex index,int size)
         {
             var candidates=new List<(IntVec3 cell,int urban,float distance)>();
             int margin=Math.Max(5,size/2+2);
@@ -46,7 +69,7 @@ namespace UNPeacekeepers
             {
                 var c=new IntVec3(x,0,z);
                 if(!FreePlot(map,CellRect.CenteredOn(c,size,size)))continue;
-                candidates.Add((c,UrbanScore(c,buildings),(c-map.Center).LengthHorizontalSquared));
+                candidates.Add((c,index.Score(c),(c-map.Center).LengthHorizontalSquared));
             }
             foreach(var candidate in candidates.OrderByDescending(c=>c.urban).ThenBy(c=>c.distance))
                 if(ReachableFromEdge(map,candidate.cell))return candidate.cell;
@@ -57,21 +80,22 @@ namespace UNPeacekeepers
         {
             if(!OwnSite(map))return IntVec3.Invalid;
             var buildings=Buildings(map);
+            var index=new UrbanIndex(buildings);
             // Prefer a broad plaza for movement and potential landing; a narrower
             // street is valid on a dense CBF or other modded map.
-            var center=FindCenter(map,buildings,11);
+            var center=FindCenter(map,index,11);
             if(buildings.Count>0)
             {
-                var street=FindCenter(map,buildings,3);
-                if(street.IsValid&&(!center.IsValid||UrbanScore(street,buildings)>UrbanScore(center,buildings)+8))
+                var street=FindCenter(map,index,3);
+                if(street.IsValid&&(!center.IsValid||index.Score(street)>index.Score(center)+8))
                     center=street;
             }
-            if(!center.IsValid)center=FindCenter(map,buildings,3);
-            if(!center.IsValid)center=FindCenter(map,buildings,1);
+            if(!center.IsValid)center=FindCenter(map,index,3);
+            if(!center.IsValid)center=FindCenter(map,index,1);
             if(!center.IsValid)return center;
 
             // An existing urban area is authoritative, regardless of which mod built it.
-            if(UrbanScore(center,buildings)>=12)return center;
+            if(index.Score(center)>=12)return center;
             // Independent vanilla fallback: central plaza and a street grid with
             // small buildings/partly damaged shells. Every plot is checked first.
             if(FreePlot(map,CellRect.CenteredOn(center,11,11)))

@@ -289,8 +289,27 @@ assert cbf.lower() not in (mod/'About/About.xml').read_text().lower()
 assert 'map.Parent is UNMissionSite' in urban and '!map.IsPlayerHome' in urban
 assert 'UNUrban.Prepare(map)' in sites and 'UNUrban.TryHospital(map,center' in sites
 assert 'FreePlot(map,area)' in urban and 'ReachableFromEdge(map,area.CenterCell)' in urban
-assert 'UrbanScore(center,buildings)>=12' in urban and 'ThingCategory.Plant).ToList()' in urban
+assert 'index.Score(center)>=12' in urban and 'ThingCategory.Plant).ToList()' in urban
 assert 'void CreateHospital(' not in sites and 'ThingCategory.Building||t.def.category==ThingCategory.Plant' not in sites
 assert 'CellRect.CenteredOn(c,15,10)' in urban and 'Math.Min(12,beds)' in urban
 assert 'CustomBaseFramework.' not in urban
 print('AP18 optional framework definitions, independent urban fallback and non-destructive hospital verified statically.')
+
+# Simulate RimWorld's MayRequire removal to check the no-CBF XML path structurally.
+# This does not replace a real engine-load test.
+import copy
+def without_cbf(elem):
+    elem=copy.deepcopy(elem)
+    for parent in elem.iter():
+        for child in list(parent):
+            if child.attrib.get('MayRequire','').lower()==cbf.lower():parent.remove(child)
+    return elem
+assert without_cbf(world).find('mapGenerator') is None
+assert without_cbf(part).find('modExtensions') is None
+assert len(without_cbf(ET.parse(mod/'Defs/SitePartDefs/UN_CBF_Optional.xml').getroot()))==0
+assert 'new UrbanIndex(buildings)' in urban and 'Dictionary<(int,int),List<IntVec3>>' in urban
+assert 'CanReachMapEdge(c,TraverseParms.For(TraverseMode.PassDoors))' in urban
+# No CBF compilation references, hard mod dependencies or unguarded CBF definitions.
+for project in mod.rglob('*.csproj'):
+    assert 'CustomBaseFramework' not in project.read_text()
+print('AP18 no-CBF XML path and indexed urban candidate selection checked statically.')
