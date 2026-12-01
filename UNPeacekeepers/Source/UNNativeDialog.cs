@@ -173,7 +173,7 @@ namespace UNPeacekeepers
                     return true; // no drawing or input has happened
                 }
 
-                var state=ViewStates.GetOrCreateValue(__instance);
+                var state=ViewStates.GetValue(__instance,_=>new ViewState());
                 if(state.lastNode!=___curNode)
                 {
                     ___scrollPosition=Vector2.zero;___optsScrollPosition=Vector2.zero;state.lastNode=___curNode;
