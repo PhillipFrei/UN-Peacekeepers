@@ -358,7 +358,7 @@ namespace UNPeacekeepers
             DrawLabel(new Rect(width-55,y,55,height),fraction.ToStringPercent(),UNTheme.Foreground,GameFont.Small,TextAnchor.UpperRight);
             y+=height+6;
         }
-        private static void History(float width,ref float y)
+        private void History(float width,ref float y)
         {
             var pending=UNMissionManager.Instance?.PendingPaymentLines.ToList()??new List<string>();
             if(pending.Count>0)
@@ -376,7 +376,7 @@ namespace UNPeacekeepers
                 DrawLabel(new Rect(8,y+7,width-16,height-14),entries[i]);y+=height+4;
             }
         }
-        private static void Rules(float width,ref float y)
+        private void Rules(float width,ref float y)
         {
             foreach(string key in new[]{"UN029_PrisonRules","UN029_RecoveryRules","UN_Central_ActivityRules","UNCrime_Rules","UN_Central_AccessRules","UN_Central_InterventionRules"})
             {
