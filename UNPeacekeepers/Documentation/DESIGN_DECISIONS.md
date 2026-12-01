@@ -64,3 +64,8 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 
 ## Correction: Geneva Convention first contact
 - Use a native persistent ChoiceLetter with existing UN/Icon emblem in stack and dialog; no auto-opening overlay. Keep valid jump target and postpone, sign or decline. Archive the actual decision and observed goodwill delta; no repeat decision after loading. Retry missing letter, preserve unanswered old state and allow safe edge fallback if base sealed. Existing signed/declined states are never reset.
+
+## AP 1 – Zentrales Nachrichtensystem
+- Native Brief-IDs und kritische Priorität im Spielstand persistieren; alte Berichtsüberschriften nur beim Anzeigen erkennen. Keine generische Einsatzbericht-Zeile mehr; keine globale UI-Anpassung. Native Priorität und Symbole unverändert.
+- Vorhandenes UN-Emblem im nativen Inhaltsbereich wichtiger Briefe nur bei sicherem Platz; native Bedienung und Scrollen gehen vor exakten Abständen. Standardbriefe und geschlossene Entscheidungen einmalig im nativen Archiv sichern, Zusatzangebotsinhalt nicht beim erneuten Öffnen überschreiben.
+- AP 2–6 (konkrete Zielverknüpfungen, Ereignisberichte, Questfortschritt/Belohnungen) noch offen; keine Gameplay-Änderung. Ingame-Abnahme ausstehend.

@@ -110,3 +110,6 @@ On Steam for Mac, open RimWorld → Properties → Installed Files → Browse. R
 
 ### Geneva Convention decision letter correction
 The ten-person initial delegation now uses a persistent native ChoiceLetter with the approved UN emblem, a live jump action and postpone/sign/decline options. Actual goodwill delta and final decision remain in the native archive. Unanswered legacy encounters are recovered (including prior aborted state 4 when UN becomes available); answered encounters are never repeated. A sealed base no longer prevents a safe map-edge delegation. Gameplay values remain +20/-20 within existing goodwill bounds. Engine testing remains required.
+
+### AP 1 – Central native notification system
+New UN standard letters retain language-independent saved ownership/critical-priority metadata without a redundant report banner. Legacy report prefixes are recognized only for display. Native letter types, actions and archive remain authoritative; important UN dialogs use the existing emblem and accent when sufficient space permits. Closed supplemental offers keep their original content plus the recorded decision. No gameplay changes. In-game rendering, save/reload and mixed vanilla/mod letter verification remain open; event-specific navigation and reports follow later work packages.

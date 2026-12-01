@@ -154,7 +154,10 @@ namespace UNPeacekeepers
                     CloseSupplement(q,true);
             supplementOffers.RemoveAll(q=>q==null||q.State!=QuestState.NotYetAccepted);
             foreach(var letter in Find.LetterStack.LettersListForReading.OfType<UNSupplementLetter>().Where(l=>!OfferOpen(l.quest)).ToList())
+            {
+                letter.ArchiveClosed();
                 Find.LetterStack.RemoveLetter(letter);
+            }
         }
         public static bool IsManaged(Quest q)=>q?.PartsListForReading.OfType<UNMissionReward>().Any()==true;
         public int ActiveCount=>Find.QuestManager.QuestsListForReading.Count(q=>q.State==QuestState.Ongoing && (q.PartsListForReading.OfType<UNMissionReward>().Any(r=>!r.optional)||q.PartsListForReading.OfType<QuestPart_UNSupply>().Any()));
@@ -744,6 +747,26 @@ namespace UNPeacekeepers
     // A native, save-persistent choice letter. ChoiceLetter serializes its Quest reference.
     public sealed class UNSupplementLetter:ChoiceLetter
     {
+        bool archivedOutcome;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref archivedOutcome,"unSupplementArchivedOutcome",false);
+        }
+        internal void ArchiveClosed()
+        {
+            if(Available)return;
+            if(!archivedOutcome)
+            {
+                var reward=quest?.GetFirstPartOfType<UNMissionReward>();
+                string outcome=quest?.EverAccepted==true?"UNM_Accepted".Translate(quest.name).ToString():
+                    reward?.offerClosedReason==1?"UNPAY_Declined".Translate().ToString():
+                    reward?.offerClosedReason==2?"UNPAY_Expired".Translate().ToString():"UNM_SupplementUnavailable".Translate().ToString();
+                Text=Text.RawText+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",outcome);
+                archivedOutcome=true;
+            }
+            UNNotice.ArchiveOnce(this);
+        }
         bool Available=>UNMissionManager.OfferOpen(quest)&&
             quest.GetFirstPartOfType<UNMissionReward>()?.optional==true;
         public override bool CanShowInLetterStack=>base.CanShowInLetterStack&&Available;
@@ -779,8 +802,12 @@ namespace UNPeacekeepers
         }
         public override void OpenLetter()
         {
-            if(Available)UNMissionManager.Instance?.RefreshTerms(quest);
-            Text=Brief(quest);
+            if(Available)
+            {
+                UNMissionManager.Instance?.RefreshTerms(quest);
+                Text=Brief(quest);
+            }
+            else ArchiveClosed();
             base.OpenLetter();
         }
         public override IEnumerable<DiaOption> Choices
@@ -790,7 +817,7 @@ namespace UNPeacekeepers
                 if(!Available){yield return Option_Close;yield break;}
                 yield return new DiaOption("UNM_SupplementDecline".Translate()){resolveTree=true,action=()=>{
                     if(Available)UNMissionManager.Instance?.CloseSupplement(quest,false);
-                    if(!Available)Find.LetterStack.RemoveLetter(this);
+                    if(!Available){ArchiveClosed();Find.LetterStack.RemoveLetter(this);}
                 }};
                 if(UNQuestDisplay.CanOpen(quest))yield return Option_ViewInQuestsTab("UNN_SupplementQuestLog",postpone:true);
                 yield return Option_Postpone;

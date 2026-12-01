@@ -106,7 +106,7 @@ namespace UNPeacekeepers
             letter.Text=UNConventionLetter.Brief()+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",
                 (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_ObservedChange".Translate((after-before).ToString("+0;-0;0"),before,after));
             Find.LetterStack.RemoveLetter(letter);
-            if(!Find.Archive.Contains(letter))Find.Archive.Add(letter);
+            UNNotice.ArchiveOnce(letter);
             TrySendHome();
             return true;
         }

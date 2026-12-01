@@ -48,9 +48,16 @@ assert 'UNConventionLetter : ChoiceLetter' in convention and 'ResolveConvention(
 assert 'for(int i=0;i<10;i++)' in convention and 'accept?20:-20' in convention
 assert 'CameraJumper.TryJumpAndSelect(target)' in convention
 assert 'Dialog_UNConvention' not in convention and 'Find.LetterStack.ReceiveLetter(letter)' in convention
-assert 'Find.Archive.Contains(letter)' in convention and 'Find.Archive.Add(letter)' in convention
+assert 'UNNotice.ArchiveOnce(letter)' in convention
 assert 'UNGC_ObservedChange' in convention and 'state==4' in convention
 assert ET.parse(mod/'Defs/LetterDefs/UN_Convention.xml').findtext('LetterDef/icon')=='UN/Icon'
 assert 'letter is UNConventionLetter' in src('UNNotice')
 assert 'Windows.TryGetValue(__instance' in src('UNNativeDialog')
+notice=src('UNNotice'); native=src('UNNativeDialog')
+assert all(marker in notice for marker in ('unOwnedLetterIds','unCriticalLetterIds','GetUniqueLoadID()','LegacyHeading','Instance?.Remember(letter,critical)','Find.Archive.Contains(letter)','Find.Archive.Add(letter)','=>body??""'))
+assert 'UNQuestDisplay.Owns(letter.quest)' not in notice
+assert 'openingLetter=UNNotice.Owns(__instance)?__instance:null' in native and 'LetterWindows.TryGetValue' in native
+assert 'nodeRoot.text=body' in native and 'bodyHeight+choiceReserve' in native
+assert 'unSupplementArchivedOutcome' in supplement and 'else ArchiveClosed();' in supplement and 'letter.ArchiveClosed();' in manager
+assert 'UNNotice.ArchiveOnce(this)' in supplement
 print('UI entry points verified: radio-only contracts, native quest redirects, scoped dialog palette and persistent delegation.')

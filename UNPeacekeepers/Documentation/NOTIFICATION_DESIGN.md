@@ -1,7 +1,7 @@
 # Nachrichten und Benachrichtigungen
 
 ## Gemeinsame Struktur
-Neue, direkt vom Mod erzeugte Briefe verwenden `UNNotice` als gemeinsamen Darstellungseinstieg. Ein kurzer, semantisch akzentuierter UN-Einsatzbericht leitet den Inhalt ein. Titel und native LetterDef beibehalten. Nicht den gesamten Text einfärben; lesbare Abschnitte mit Leerraum. Die Farbe ergänzt die ausgeschriebene Priorität. `UNWidgets.ColorText` erzeugt Rich Text.
+Neue, direkt vom Mod erzeugte Briefe verwenden `UNNotice` als gemeinsamen Darstellungseinstieg. Keine redundante generische Einsatzbericht-Überschrift; individuelle Abschnitte bleiben erhalten. Neue Briefe werden über native, gespeicherte Brief-IDs sprachunabhängig als UN-eigen gekennzeichnet. Alte DE/EN-Berichtsüberschriften werden nur beim Anzeigen erkannt und entfernt; gespeicherte Originaltexte bleiben unverändert. Titel und native LetterDef beibehalten. Nicht den gesamten Text einfärben; lesbare Abschnitte mit Leerraum. Die Farbe ergänzt die ausgeschriebene Priorität. `UNWidgets.ColorText` erzeugt Rich Text.
 
 | Priorität | Stil | Beispiele |
 |---|---|---|
@@ -40,4 +40,7 @@ Neue Briefgestaltung darf Zustandsübergänge, Reward-Ledger, Auslieferung, gesp
 ## Lesbarkeit (aktualisiert)
 Für neue UN-Briefe gelten die aufgehellten Info-/Erfolg-/Warn-/Gefahrfarben aus UNTheme. Akzentfarben für Abschnittstitel und relevante Werte verwenden. Bestehende gespeicherte Briefe bleiben unverändert; tatsächlichen Kontrast im nativen Briefrahmen im Spiel prüfen.
 
-Missionsannahmen zeigen eine kurze native Meldung. Neue reguläre Angebote werden gesammelt kurz gemeldet, wenn Fortschrittsmeldungen aktiviert sind. Der native Delegationsdialog verwendet die drei Abschnitte aus DESIGN_MASTER.md und eine kurze Ergebnisbestätigung.
+Missionsannahmen zeigen eine kurze native Meldung. Neue reguläre Angebote werden gesammelt kurz gemeldet, wenn Fortschrittsmeldungen aktiviert sind. Der native Delegationsentscheidungsbrief verwendet die drei Abschnitte aus DESIGN_MASTER.md; Entscheidung und beobachtete Gunständerung bleiben im nativen Archiv. Geschlossene Zusatzangebote behalten den ursprünglichen Brieftext und ihren tatsächlichen Status.
+
+## AP 1 – zentrale Darstellung und Archivierung
+Native LetterDefs, Prioritäten, Sounds, Briefsymbole, Aktionen und Fenster bleiben erhalten. Der dunkelblaue Inhaltsbereich wird ausschließlich an eindeutig UN-eigenen nativen Dialogen gezeichnet. Vorhandenes UN-Emblem und schmaler semantischer Akzent bei bedeutenden Briefen nur bei ausreichendem Platz nach dynamischer Textmessung; bei engem Fenster hat native Bedienbarkeit Vorrang. Native Text- und Button-Metriken bleiben maßgeblich; exakte Zeilen-/Abschnittsabstände und Kontrast sind im Spiel abzunehmen, Ereignis-Inhalte folgen AP 2–6. Keine zusätzliche Chronik neben Find.Archive; native Archivgrenzen bleiben erhalten. Neue Standardbriefe werden bei Empfang idempotent archiviert, wenn noch nicht vorhanden. Keine Gameplay-Änderung. 
