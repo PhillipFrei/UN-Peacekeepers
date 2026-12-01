@@ -69,3 +69,6 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 - Native Brief-IDs und kritische Priorität im Spielstand persistieren; alte Berichtsüberschriften nur beim Anzeigen erkennen. Keine generische Einsatzbericht-Zeile mehr; keine globale UI-Anpassung. Native Priorität und Symbole unverändert.
 - Vorhandenes UN-Emblem im nativen Inhaltsbereich wichtiger Briefe nur bei sicherem Platz; native Bedienung und Scrollen gehen vor exakten Abständen. Standardbriefe und geschlossene Entscheidungen einmalig im nativen Archiv sichern, Zusatzangebotsinhalt nicht beim erneuten Öffnen überschreiben.
 - AP 2–6 (konkrete Zielverknüpfungen, Ereignisberichte, Questfortschritt/Belohnungen) noch offen; keine Gameplay-Änderung. Ingame-Abnahme ausstehend.
+
+## AP 2 – Sprungziele und Aktionen
+Native LookTargets und Questverknüpfungen durchgängig aus vorhandenen Ereignisreferenzen; gespeicherte Sammelziele, tatsächliche Umweltorte, Gefängnisziele, Ultimatum/Festnahme/Shuttle und Belohnungs-Questlink. Keine künstlichen Karten-/Personenziele, keine Replay-Aktionen oder Änderung der Spielregeln. Native Navigation und Archiv bleiben maßgeblich; UI-Laufzeittest ausstehend.

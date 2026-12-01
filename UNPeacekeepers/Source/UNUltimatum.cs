@@ -13,6 +13,7 @@ namespace UNPeacekeepers
     public sealed class UNUltimatum:GameComponent
     {
         Pawn selectedLeader,captureTarget;
+        Quest captureQuest;
         bool capturePending;
         int nextCheck,nextCaptureAttempt;
         public UNUltimatum(Game game){}
@@ -46,6 +47,7 @@ namespace UNPeacekeepers
         }
         public override void ExposeData()
         {
+            Scribe_References.Look(ref captureQuest,"unCaptureQuest");
             Scribe_References.Look(ref selectedLeader,"unSelectedLeader");Scribe_References.Look(ref captureTarget,"unCaptureTarget");
             Scribe_Values.Look(ref capturePending,"unCapturePending",false);Scribe_Values.Look(ref nextCaptureAttempt,"unCaptureNextAttempt",0);
         }
@@ -81,13 +83,13 @@ namespace UNPeacekeepers
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
         {
             if(part.resolved)return;part.resolved=true;part.failureReason=(int)reason;
-            UNCrimeMonitor.RecordCrime(20,"UNCrime_UltimatumRefused".Translate(),"ultimatum:"+part.quest.id);
-            captureTarget=part.target;capturePending=true;nextCaptureAttempt=Find.TickManager.TicksGame;
+            UNCrimeMonitor.RecordCrime(20,"UNCrime_UltimatumRefused".Translate(),"ultimatum:"+part.quest.id,UNNoticeTarget.ForThing(part.target));
+            captureTarget=part.target;captureQuest=part.quest;capturePending=true;nextCaptureAttempt=Find.TickManager.TicksGame;
             part.quest.End(QuestEndOutcome.Fail);
             string failureBody="UNN_UltimatumFailedBody".Translate(
                 UNQuestDisplay.Failure(reason),
                 part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString()).ToString();
-            UNNotice.Send("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig);
+            UNNotice.Send("UNN_UltimatumFailedTitle".Translate(),failureBody,LetterDefOf.ThreatBig,UNNotice.People(new[]{part.target}),part.quest);
         }
         internal void Surrender(QuestPart_UNUltimatum part)
         {
@@ -113,7 +115,7 @@ namespace UNPeacekeepers
             }
             LordMaker.MakeNewLord(un,new LordJob_UNCapture(target),map,pawns);
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_ArrestDeployed".Translate(target.LabelShortCap));
-            UNNotice.Send("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,target);
+            UNNotice.Send("UNCrime_ArrestTitle".Translate(),"UNN_ArrestBody".Translate(target.LabelShortCap),LetterDefOf.ThreatBig,UNNotice.People(new[]{target}.Concat(pawns)),captureQuest);
             return true;
         }
     }
@@ -150,6 +152,15 @@ namespace UNPeacekeepers
                     "\n"+UNQuestDisplay.Next(PickupStatus());
             }
         }
+        public override IEnumerable<GlobalTargetInfo> QuestLookTargets
+        {
+            get
+            {
+                if(target!=null&&!target.Dead&&CameraJumper.CanJump(target))yield return new GlobalTargetInfo(target);
+                if(shuttle?.shipThing!=null&&!shuttle.shipThing.Destroyed&&CameraJumper.CanJump(shuttle.shipThing))
+                    yield return new GlobalTargetInfo(shuttle.shipThing);
+            }
+        }
         public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);}
         public override void QuestPartTick()
         {
@@ -171,7 +182,7 @@ namespace UNPeacekeepers
                 if(UNMissionSites.TryPickup(target.Map,new List<Pawn>{target},Tag,out shuttle))
                     UNNotice.Send("UNN_UltimatumPickupTitle".Translate(),
                         "UNN_UltimatumPickupBody".Translate(quest.name,target.LabelShortCap,
-                            UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(deadline,now))),LetterDefOf.NeutralEvent,target);
+                            UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(deadline,now))),LetterDefOf.NeutralEvent,UNNotice.People(new[]{target},shuttle?.shipThing),quest);
             }
         }
         public override void Notify_QuestSignalReceived(Signal signal)

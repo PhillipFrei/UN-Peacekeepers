@@ -26,11 +26,11 @@ namespace UNPeacekeepers
         public int AssessmentPenalty=>UNCrimePolicy.PollutionPenalty(OwnedCells,EligibleCells);
         public string StatusText=>"UNCrime_PollutionStatus".Translate(OwnedCells,OwnedFraction.ToStringPercent(),AssessmentPenalty,wasteRemainder);
         public override void ExposeData(){Scribe_Values.Look(ref nextAssessment,"unPollutionNextAssessment",-1);Scribe_Values.Look(ref wasteRemainder,"unWasteRemainder",0);}
-        public void WasteDumped(int amount)
+        public void WasteDumped(int amount,PlanetTile tile)
         {
             int points=UNCrimePolicy.WastePenalty(ref wasteRemainder,amount);
             if(amount>0)PrisonMonitor.Instance?.BlockRecovery();
-            if(points>0)UNCrimeMonitor.RecordCrime(points,"UNCrime_WasteDump".Translate(amount));
+            if(points>0)UNCrimeMonitor.RecordCrime(points,"UNCrime_WasteDump".Translate(amount),target:UNNoticeTarget.ForTile(tile));
         }
         public override void GameComponentTick()
         {
@@ -42,7 +42,13 @@ namespace UNPeacekeepers
             if(OwnedCells>0)PrisonMonitor.Instance?.BlockRecovery();
             if(now<nextAssessment)return;
             nextAssessment=now+180000;
-            if(AssessmentPenalty>0)UNCrimeMonitor.RecordCrime(AssessmentPenalty,"UNCrime_PollutionAssessment".Translate(OwnedFraction.ToStringPercent()));
+            if(AssessmentPenalty>0)
+            {
+                var affected=Find.Maps.Where(m=>m.IsPlayerHome&&m.GetComponent<UNOwnedPollution>().cells.Count>0)
+                    .Select(m=>UNNoticeTarget.ForCell(m,m.cellIndices.IndexToCell(m.GetComponent<UNOwnedPollution>().cells.Min()),true)).ToList();
+                UNCrimeMonitor.RecordCrime(AssessmentPenalty,"UNCrime_PollutionAssessment".Translate(OwnedFraction.ToStringPercent()),target:affected.FirstOrDefault());
+                UNNotice.Instance?.AddPendingTargets(affected.Skip(1));
+            }
         }
         // Context lifetime is the exact synchronous emission operation, never a global 'last player action'.
         [ThreadStatic] internal static bool ownEmission;
@@ -75,7 +81,7 @@ namespace UNPeacekeepers
                 if(!isPolluted){owned.cells.Remove(i);return;}
                 if(__state||!__instance.IsPolluted(cell)||!ownEmission)return;
                 owned.cells.Add(i);PrisonMonitor.Instance?.BlockRecovery();
-                if(weaponEmission)UNCrimeMonitor.RecordCrime(1,"UNCrime_WeaponPollution".Translate());
+                if(weaponEmission)UNCrimeMonitor.RecordCrime(1,"UNCrime_WeaponPollution".Translate(),target:UNNoticeTarget.ForCell(___map,cell,true));
             }
         }
         [HarmonyPatch(typeof(CompPolluteOverTime),"Pollute")]
@@ -116,7 +122,7 @@ namespace UNPeacekeepers
         public override void Notify_AbandonedAtTile(PlanetTile tile)
         {
             // This callback is the player's explicit caravan discard action. It is valid even for purchased waste.
-            if(!abandoned){abandoned=true;owned=true;UNPollutionMonitor.Instance?.WasteDumped(parent.stackCount);}
+            if(!abandoned){abandoned=true;owned=true;UNPollutionMonitor.Instance?.WasteDumped(parent.stackCount,tile);}
         }
     }
 }

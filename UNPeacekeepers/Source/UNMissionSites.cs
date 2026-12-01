@@ -598,7 +598,16 @@ namespace UNPeacekeepers
             if(remaining.Any(p=>!ReadyToLeave(p,Find.TickManager.TicksGame)))return "UNQ_NextGuestStay".Translate();
             return "UNQ_NextDeparture".Translate();
         }
-        public override IEnumerable<GlobalTargetInfo> QuestLookTargets {get{if(destination?.Spawned==true)yield return new GlobalTargetInfo(destination);foreach(var p in targets)if(p!=null&&CameraJumper.CanJump(p))yield return new GlobalTargetInfo(p);}}
+        public override IEnumerable<GlobalTargetInfo> QuestLookTargets
+        {
+            get
+            {
+                if(destination?.Spawned==true)yield return new GlobalTargetInfo(destination);
+                foreach(var p in targets)if(p!=null&&!p.Dead&&CameraJumper.CanJump(p))yield return new GlobalTargetInfo(p);
+                if(shuttle?.shipThing!=null&&!shuttle.shipThing.Destroyed&&CameraJumper.CanJump(shuttle.shipThing))
+                    yield return new GlobalTargetInfo(shuttle.shipThing);
+            }
+        }
         public override IEnumerable<Faction> InvolvedFactions{get{if(supportedFaction!=null)yield return supportedFaction;if(enemyFaction!=null)yield return enemyFaction;}}
         public override bool QuestPartReserves(Pawn pawn)=>targets.Contains(pawn);
         public override bool QuestPartReserves(Faction faction)=>faction!=null&&faction==enemyFaction;
@@ -750,7 +759,7 @@ namespace UNPeacekeepers
                     UNNotice.Send("UNMIL_PickupTitle".Translate(),
                         "UNN_ElitePickupBody".Translate(quest.name,
                             string.Join(", ",targets.Select(p=>p.LabelShortCap.ToString())),
-                            UNQuestDisplay.Time(RemainingTicks)),LetterDefOf.NeutralEvent,targets[0]);
+                            UNQuestDisplay.Time(RemainingTicks)),LetterDefOf.NeutralEvent,UNNotice.People(targets,shuttle?.shipThing),quest);
             }
             if(shuttle!=null&&shuttle.shipThing.Destroyed&&!shuttleSent)Finish(false,UNMissionFailure.ShuttleLost);
         }
@@ -877,7 +886,7 @@ namespace UNPeacekeepers
                         "UNN_GuestPickupBody".Translate(quest.name,guestPickup.Count,
                             string.Join(", ",guestPickup.Select(p=>p.LabelShortCap.ToString())),
                             UNQuestDisplay.Time(RemainingTicks)),
-                        LetterDefOf.NeutralEvent,guestPickup[0]);
+                        LetterDefOf.NeutralEvent,UNNotice.People(guestPickup,shuttle?.shipThing),quest);
                 }
             }
             if(guestPickupActive&&!guestPickupAborting&&PickupLanded)

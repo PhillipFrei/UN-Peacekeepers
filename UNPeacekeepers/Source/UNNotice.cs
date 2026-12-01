@@ -4,10 +4,50 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace UNPeacekeepers
 {
+    // A real observed location, saved with a pending batch. Prefer a still valid
+    // person/thing, otherwise the recorded event cell, never the current map by guess.
+    public sealed class UNNoticeTarget : IExposable
+    {
+        Thing thing;
+        Map map;
+        IntVec3 cell=IntVec3.Invalid;
+        PlanetTile tile=PlanetTile.Invalid;
+        bool representative;
+        public static UNNoticeTarget ForThing(Thing t)=>t==null?null:new UNNoticeTarget
+            {thing=t,map=t.MapHeld,cell=t.PositionHeld};
+        public static UNNoticeTarget ForCell(Map m,IntVec3 c,bool representative=false)
+            =>m==null?null:new UNNoticeTarget{map=m,cell=c,representative=representative};
+        public static UNNoticeTarget ForTile(PlanetTile t)=>new UNNoticeTarget{tile=t};
+        internal bool Same(UNNoticeTarget other)
+        {
+            if(other==null)return false;
+            if(thing!=null||other.thing!=null)return thing!=null&&thing==other.thing;
+            if(map!=null||other.map!=null)return map!=null&&map==other.map&&
+                (representative&&other.representative||cell==other.cell);
+            return tile==other.tile;
+        }
+        internal GlobalTargetInfo? Resolve()
+        {
+            if(thing!=null&&!thing.Destroyed&&(!(thing is Pawn p)||!p.Dead)&&CameraJumper.CanJump(thing))
+                return new GlobalTargetInfo(thing);
+            if(map!=null&&Find.Maps.Contains(map)&&cell.IsValid&&cell.InBounds(map))
+                return new GlobalTargetInfo(cell,map);
+            if(tile!=PlanetTile.Invalid)return new GlobalTargetInfo(tile);
+            return null;
+        }
+        public void ExposeData()
+        {
+            Scribe_References.Look(ref thing,"thing");Scribe_References.Look(ref map,"map");
+            Scribe_Values.Look(ref cell,"cell",IntVec3.Invalid);Scribe_Values.Look(ref tile,"tile",PlanetTile.Invalid);
+            Scribe_Values.Look(ref representative,"representative",false);
+        }
+    }
+
     // Notifications only: never alter goodwill, crime points, or mission state.
     public sealed class UNNotice : GameComponent
     {
@@ -68,26 +108,36 @@ namespace UNPeacekeepers
 
         const int BatchTicks=2500; // One in-game hour; prevents pollution/combat letter spam.
         List<string> pending=new List<string>();
+        List<UNNoticeTarget> pendingTargets=new List<UNNoticeTarget>();
         int due=-1,rawTotal,deltaTotal;
         public UNNotice(Game game){}
         public static UNNotice Instance=>Current.Game?.GetComponent<UNNotice>();
-        public void QueueCrime(string reason,int raw,int delta)
+        public void QueueCrime(string reason,int raw,int delta,UNNoticeTarget target=null)
         {
             if(pending.Count==0)due=Find.TickManager.TicksGame+BatchTicks;
             pending.Add("UNN_CrimeLine".Translate(reason,raw,delta.ToString("+0;-0;0")).ToString());
             rawTotal+=raw;deltaTotal+=delta;
+            if(target!=null&&!pendingTargets.Any(t=>t.Same(target)))pendingTargets.Add(target);
+        }
+        internal void AddPendingTargets(IEnumerable<UNNoticeTarget> targets)
+        {
+            if(pending.Count==0)return;
+            foreach(var target in targets)
+                if(target!=null&&!pendingTargets.Any(t=>t.Same(target)))pendingTargets.Add(target);
         }
         public override void ExposeData()
         {
             Scribe_Collections.Look(ref ownedLetterIds,"unOwnedLetterIds",LookMode.Value);
             Scribe_Collections.Look(ref criticalLetterIds,"unCriticalLetterIds",LookMode.Value);
             Scribe_Collections.Look(ref pending,"unNoticePending",LookMode.Value);
+            Scribe_Collections.Look(ref pendingTargets,"unNoticeTargets",LookMode.Deep);
             Scribe_Values.Look(ref due,"unNoticeDue",-1);
             Scribe_Values.Look(ref rawTotal,"unNoticeRawTotal",0);
             Scribe_Values.Look(ref deltaTotal,"unNoticeDeltaTotal",0);
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 pending=pending??new List<string>();
+                pendingTargets=(pendingTargets??new List<UNNoticeTarget>()).Where(t=>t!=null).ToList();
                 ownedLetterIds=ownedLetterIds??new HashSet<string>();
                 criticalLetterIds=criticalLetterIds??new HashSet<string>();
             }
@@ -99,8 +149,9 @@ namespace UNPeacekeepers
             if(un==null)return;
             string detail=string.Join("\n",pending.GroupBy(x=>x).Select(g=>g.Count()==1?g.Key:"UNN_Repeated".Translate(g.Key,g.Count()).ToString()));
             string body="UNN_CrimeBody".Translate(detail,deltaTotal.ToString("+0;-0;0"),rawTotal,un.PlayerGoodwill,UNCrimeMonitor.Instance?.UnconsumedPoints??0).ToString();
-            Send("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent,critical:true);
-            pending.Clear();due=-1;rawTotal=0;deltaTotal=0;
+            SendReport("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent,
+                Targets(pendingTargets.Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)),true);
+            pendingTargets.Clear();pending.Clear();due=-1;rawTotal=0;deltaTotal=0;
         }
         // Individual reports already contain meaningful section headings. No generic banner.
         // Keep native line wrapping and paragraph breaks; the native dialog measures them.
@@ -112,9 +163,27 @@ namespace UNPeacekeepers
         internal static void Send(string title,string body,LetterDef def,LookTargets targets,Quest quest=null)
             =>SendReport(title,body,def,targets,false,quest);
 
+        internal static LookTargets Targets(IEnumerable<GlobalTargetInfo> candidates)
+        {
+            var valid=candidates?.Where(t=>CameraJumper.CanJump(t)).Distinct().ToList();
+            return valid?.Count>0?new LookTargets(valid):LookTargets.Invalid;
+        }
+        internal static LookTargets People(IEnumerable<Pawn> people,Thing additional=null)
+        {
+            var candidates=(people??Enumerable.Empty<Pawn>()).Where(p=>p!=null&&!p.Dead&&!p.Destroyed)
+                .Select(p=>new GlobalTargetInfo(p)).ToList();
+            if(additional!=null&&!additional.Destroyed)candidates.Add(new GlobalTargetInfo(additional));
+            return Targets(candidates);
+        }
+        internal static LookTargets QuestTargets(Quest quest,LookTargets original=null)
+        {
+            var targets=original?.targets??Enumerable.Empty<GlobalTargetInfo>();
+            return Targets(targets.Concat(quest?.QuestLookTargets??Enumerable.Empty<GlobalTargetInfo>()));
+        }
+
         private static void SendReport(string title,string body,LetterDef def,LookTargets targets,bool critical,Quest quest=null)
         {
-            var letter=LetterMaker.MakeLetter(title,Body(body,def,critical),def,lookTargets:targets,quest:quest);
+            var letter=LetterMaker.MakeLetter(title,Body(body,def,critical),def,lookTargets:QuestTargets(quest,targets),quest:quest);
             ReceivingLetters.GetOrCreateValue(letter);
             Find.LetterStack.ReceiveLetter(letter);
             Instance?.Remember(letter,critical);
@@ -125,16 +194,15 @@ namespace UNPeacekeepers
         {
             try
             {
-                var targets=quest?.QuestLookTargets.Where(t=>CameraJumper.CanJump(t)).ToList();
-                Send(title.Translate(),body,def,targets?.Count>0?new LookTargets(targets):LookTargets.Invalid,quest);
+                Send(title.Translate(),body,def,QuestTargets(quest),quest);
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Quest notification failed for "+quest?.id+": "+ex);}
         }
         public static string ObservedChange(int? before,int? after)
             =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
-        public static void EventLetter(string title,string body,LetterDef def)
+        public static void EventLetter(string title,string body,LetterDef def,LookTargets targets=null,Quest quest=null)
         {
-            try{Send(title.Translate(),body,def);}
+            try{Send(title.Translate(),body,def,targets??LookTargets.Invalid,quest);}
             catch(Exception ex){Log.Error("[UN Peacekeepers] Notification failed for "+title+": "+ex);}
         }
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)

@@ -547,7 +547,7 @@ namespace UNPeacekeepers
             if(stack.LettersListForReading.OfType<UNSupplementLetter>().Any(l=>l.quest==q))
             {r.supplementLetterSent=true;return;}
             var letter=(UNSupplementLetter)LetterMaker.MakeLetter("UNN_SupplementSpecificTitle".Translate(q.name),
-                UNSupplementLetter.Brief(q),DefDatabase<LetterDef>.GetNamed("UN_SupplementOfferLetter"),quest:q);
+                UNSupplementLetter.Brief(q),DefDatabase<LetterDef>.GetNamed("UN_SupplementOfferLetter"),lookTargets:UNNotice.QuestTargets(q),quest:q);
             letter.title="UNN_SupplementSpecificTitle".Translate(q.name);
             stack.ReceiveLetter(letter);
             if(!stack.LettersListForReading.Contains(letter))return;
@@ -589,8 +589,10 @@ namespace UNPeacekeepers
             parcel.notifiedBlockMask|=bit;
             UNNotice.EventLetter("UNN_PaymentBlockedTitle","UNN_PaymentBlockedBody".Translate(
                 parcel.reason??"—",parcel.Status,
-                (parcel.uncertain?"UNN_PaymentReview":"UNN_PaymentRetry").Translate()).ToString(),LetterDefOf.NegativeEvent);
+                (parcel.uncertain?"UNN_PaymentReview":"UNN_PaymentRetry").Translate()).ToString(),LetterDefOf.NegativeEvent,quest:ParcelQuest(parcel));
         }
+        static Quest ParcelQuest(UNSilverParcel parcel)=>parcel.questId<0?null:
+            Find.QuestManager.QuestsListForReading.FirstOrDefault(q=>q.id==parcel.questId);
         void DeliverParcel(UNSilverParcel parcel)
         {
             var reward=parcel.questId<0?null:Find.QuestManager.QuestsListForReading.FirstOrDefault(q=>q.id==parcel.questId)?.GetFirstPartOfType<UNMissionReward>();
@@ -675,7 +677,7 @@ namespace UNPeacekeepers
                 string bonus=parcel.coreMask==0?"":"\n"+"UNR_CoreDispatched".Translate(UNMissionReward.CoreNames(parcel.coreMask));
                 if(parcel.coreMask!=0)UNContact.Instance?.LogEvent(parcel.reason+" — "+"UNR_CoreDispatched".Translate(UNMissionReward.CoreNames(parcel.coreMask)));
                 UNNotice.Send("UNM_PaymentPodTitle".Translate(),"UNM_PaymentPodText".Translate(parcel.reason,amount).ToString()+bonus,
-                    LetterDefOf.PositiveEvent,new LookTargets(spot,map));
+                    LetterDefOf.PositiveEvent,new LookTargets(spot,map),ParcelQuest(parcel));
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Silver pod notification failed: "+ex);}
         }
@@ -814,7 +816,11 @@ namespace UNPeacekeepers
         {
             get
             {
-                if(!Available){yield return Option_Close;yield break;}
+                if(!Available)
+                {
+                    if(UNQuestDisplay.CanOpen(quest))yield return Option_ViewInQuestsTab("UNN_SupplementQuestLog",postpone:true);
+                    yield return Option_Close;yield break;
+                }
                 yield return new DiaOption("UNM_SupplementDecline".Translate()){resolveTree=true,action=()=>{
                     if(Available)UNMissionManager.Instance?.CloseSupplement(quest,false);
                     if(!Available){ArchiveClosed();Find.LetterStack.RemoveLetter(this);}

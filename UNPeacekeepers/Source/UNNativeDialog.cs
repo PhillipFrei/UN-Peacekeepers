@@ -30,8 +30,7 @@ namespace UNPeacekeepers
                 __state=(openingLetter,__instance.lookTargets,__instance.quest,filter);
                 openingLetter=UNNotice.Owns(__instance)?__instance:null;
                 if(!filter)return;
-                var available=__state.Targets?.targets.Where(target=>CameraJumper.CanJump(target)).ToList();
-                __instance.lookTargets=available?.Count>0?new LookTargets(available):LookTargets.Invalid;
+                __instance.lookTargets=UNNotice.QuestTargets(__instance.quest,__state.Targets);
                 if(!UNQuestDisplay.CanOpen(__instance.quest))__instance.quest=null;
             }
 

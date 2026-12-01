@@ -113,3 +113,6 @@ The ten-person initial delegation now uses a persistent native ChoiceLetter with
 
 ### AP 1 – Central native notification system
 New UN standard letters retain language-independent saved ownership/critical-priority metadata without a redundant report banner. Legacy report prefixes are recognized only for display. Native letter types, actions and archive remain authoritative; important UN dialogs use the existing emblem and accent when sufficient space permits. Closed supplemental offers keep their original content plus the recorded decision. No gameplay changes. In-game rendering, save/reload and mixed vanilla/mod letter verification remain open; event-specific navigation and reports follow later work packages.
+
+### AP 2 – Native navigation
+Event references are preserved for batched violations, actual affected prisoners, pollution sites, ultimatum/capture/shuttle letters and reward delivery quest links. Only valid targets and accessible quests are offered when opening native UN letters. Old notifications without recorded targets remain readable without invented links. No gameplay changes; in-game verification remains required.

@@ -61,3 +61,15 @@ assert 'nodeRoot.text=body' in native and 'bodyHeight+choiceReserve' in native
 assert 'unSupplementArchivedOutcome' in supplement and 'else ArchiveClosed();' in supplement and 'letter.ArchiveClosed();' in manager
 assert 'UNNotice.ArchiveOnce(this)' in supplement
 print('UI entry points verified: radio-only contracts, native quest redirects, scoped dialog palette and persistent delegation.')
+
+# AP2 navigation: preserve native types/choices, add only actual event and quest targets.
+assert 'unNoticeTargets' in notice and 'LookMode.Deep' in notice and 'pendingTargets.Clear();pending.Clear()' in notice
+assert 'Find.Maps.Contains(map)' in notice and 'CameraJumper.CanJump(t)' in notice
+assert 'UNNotice.QuestTargets(__instance.quest,__state.Targets)' in native
+assert 'UNNotice.People(assessmentTargets)' in src('PrisonMonitor')
+assert 'UNNoticeTarget.ForTile(tile)' in src('UNPollutionMonitor')
+assert 'UNNoticeTarget.ForThing(s.victim)' in src('UNCrimeMonitor')
+assert 'unCaptureQuest' in src('UNUltimatum') and 'QuestLookTargets' in src('UNUltimatum')
+assert 'UNNotice.People(guestPickup,shuttle?.shipThing),quest' in src('UNMissionSites')
+assert 'quest:ParcelQuest(parcel)' in manager and 'new LookTargets(spot,map),ParcelQuest(parcel)' in manager
+print('AP2 target sources, serialized batches, native navigation and quest links verified statically.')

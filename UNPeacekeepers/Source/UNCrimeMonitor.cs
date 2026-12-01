@@ -32,7 +32,7 @@ namespace UNPeacekeepers
             Instance.events.Add(new UNCrimeEvent{tick=Find.TickManager.TicksGame,points=rawPoints});
             PrisonMonitor.Instance?.BlockRecovery();
         }
-        public static void RecordCrime(int rawPoints,string reason,string uniqueEventKey=null)
+        public static void RecordCrime(int rawPoints,string reason,string uniqueEventKey=null,UNNoticeTarget target=null)
         {
             var un=Authorization.GetUN();var m=Instance;
             if(Current.ProgramState!=ProgramState.Playing||un==null||un.defeated||un.deactivated||m==null||rawPoints<=0)return;
@@ -40,7 +40,7 @@ namespace UNPeacekeepers
             ObserveExistingPenalty(rawPoints,reason);
             int before=un.PlayerGoodwill;
             UNContact.ApplyPrisonGoodwill(un,-rawPoints,reason);
-            UNNotice.Instance?.QueueCrime(reason,rawPoints,un.PlayerGoodwill-before);
+            UNNotice.Instance?.QueueCrime(reason,rawPoints,un.PlayerGoodwill-before,target);
         }
         bool Once(string key,int duration)
         {
@@ -70,7 +70,7 @@ namespace UNPeacekeepers
                 if((p.apparel?.WornApparel.Any(a=>IsRestricted(a.def))??false)||(p.equipment?.AllEquipmentListForReading.Any(e=>IsRestricted(e.def))??false))
                 {
                     current.Add(p.ThingID);
-                    if(equipmentInitialized&&!equipment.Contains(p.ThingID))RecordCrime(10,"UNCrime_Equipment".Translate(p.LabelShortCap),"equipment:"+p.ThingID+":"+now);
+                    if(equipmentInitialized&&!equipment.Contains(p.ThingID))RecordCrime(10,"UNCrime_Equipment".Translate(p.LabelShortCap),"equipment:"+p.ThingID+":"+now,UNNoticeTarget.ForThing(p));
                     PrisonMonitor.Instance?.BlockRecovery();
                 }
             }
@@ -93,7 +93,7 @@ namespace UNPeacekeepers
             if(!Once(key,60000))return;
             bool peaceful=map.Parent is Settlement && map.Parent.Faction==priorFaction;
             int points=UNCrimePolicy.Aggression(priorAlly,peaceful,UNContact.IsUN(priorFaction));
-            RecordCrime(points,(UNContact.IsUN(priorFaction)?"UNCrime_UNAttack":peaceful?"UNCrime_Settlement":"UNCrime_Aggression").Translate(priorFaction.Name));
+            RecordCrime(points,(UNContact.IsUN(priorFaction)?"UNCrime_UNAttack":peaceful?"UNCrime_Settlement":"UNCrime_Aggression").Translate(priorFaction.Name),target:UNNoticeTarget.ForThing(victim));
         }
         internal static bool Deliberate(Pawn attacker,Pawn victim)
         {
@@ -122,7 +122,7 @@ namespace UNPeacekeepers
                 var s=__state;var m=Instance;if(m==null)return;
                 if(s.victim.Faction==Faction.OfPlayer && s.source is Pawn attacker && attacker.Faction!=Faction.OfPlayer)m.NoteDefense(attacker);
                 if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
-                if(s.deliberate&&s.prisoner&&!s.victim.Dead)RecordCrime(5,"UNCrime_Abuse".Translate(s.victim.LabelShortCap),"abuse:"+s.victim.ThingID+":"+(Find.TickManager.TicksGame/60000));
+                if(s.deliberate&&s.prisoner&&!s.victim.Dead)RecordCrime(5,"UNCrime_Abuse".Translate(s.victim.LabelShortCap),"abuse:"+s.victim.ThingID+":"+(Find.TickManager.TicksGame/60000),UNNoticeTarget.ForThing(s.victim));
             }
             static Exception Finalizer(Exception __exception,DamageSnapshot __state){if(__state!=null)damageStack?.Remove(__state);return __exception;}
         }
@@ -133,23 +133,23 @@ namespace UNPeacekeepers
             {
                 var s=damageStack?.LastOrDefault(x=>x.victim==__instance);
                 if(s==null||!s.deliberate||s.source?.Faction!=Faction.OfPlayer)return;
-                if(s.prisoner)RecordCrime(25,"UNCrime_Execution".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID);
-                else if(s.downed)RecordCrime(25,"UNCrime_Downed".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID);
-                else if(!s.activeFighter && __instance.equipment?.Primary==null && !s.hostile && !(Instance?.Defense(__instance)??false))RecordCrime(30,"UNCrime_Civilian".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID);
+                if(s.prisoner)RecordCrime(25,"UNCrime_Execution".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID,UNNoticeTarget.ForThing(__instance));
+                else if(s.downed)RecordCrime(25,"UNCrime_Downed".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID,UNNoticeTarget.ForThing(__instance));
+                else if(!s.activeFighter && __instance.equipment?.Primary==null && !s.hostile && !(Instance?.Defense(__instance)??false))RecordCrime(30,"UNCrime_Civilian".Translate(__instance.LabelShortCap),"death:"+__instance.ThingID,UNNoticeTarget.ForThing(__instance));
             }
         }
         [HarmonyPatch(typeof(ExecutionUtility),nameof(ExecutionUtility.DoExecutionByCut))]
         static class Execution
         {
             static void Postfix(Pawn executioner,Pawn victim)
-            {if(executioner?.Faction==Faction.OfPlayer && victim?.Dead==true && victim.RaceProps.Humanlike)RecordCrime(25,"UNCrime_Execution".Translate(victim.LabelShortCap),"death:"+victim.ThingID);}
+            {if(executioner?.Faction==Faction.OfPlayer && victim?.Dead==true && victim.RaceProps.Humanlike)RecordCrime(25,"UNCrime_Execution".Translate(victim.LabelShortCap),"death:"+victim.ThingID,UNNoticeTarget.ForThing(victim.Corpse??(Thing)victim));}
         }
         [HarmonyPatch(typeof(Pawn_GuestTracker),nameof(Pawn_GuestTracker.SetGuestStatus))]
         static class Enslave
         {
             static void Prefix(Pawn_GuestTracker __instance,out bool __state){__state=__instance.IsSlave;}
             static void Postfix(Pawn_GuestTracker __instance,Pawn ___pawn,Faction newHost,GuestStatus guestStatus,bool __state)
-            {if(!__state&&__instance.IsSlave&&newHost==Faction.OfPlayer)RecordCrime(15,"UNCrime_Slavery".Translate(___pawn.LabelShortCap),"slave:"+___pawn.ThingID+":"+Find.TickManager.TicksGame);}
+            {if(!__state&&__instance.IsSlave&&newHost==Faction.OfPlayer)RecordCrime(15,"UNCrime_Slavery".Translate(___pawn.LabelShortCap),"slave:"+___pawn.ThingID+":"+Find.TickManager.TicksGame,UNNoticeTarget.ForThing(___pawn));}
         }
         [HarmonyPatch(typeof(Recipe_RemoveBodyPart),nameof(Recipe_RemoveBodyPart.ApplyOnPawn))]
         static class Harvest
@@ -157,7 +157,7 @@ namespace UNPeacekeepers
             static void Prefix(Recipe_RemoveBodyPart __instance,Pawn pawn,BodyPartRecord part,Pawn billDoer,out bool __state)
             {__state=UNPrisonCrimeRules.FindRule("Recipe",__instance.recipe?.defName)==null&&billDoer?.Faction==Faction.OfPlayer&&pawn.IsPrisonerOfColony&&HealthUtility.PartRemovalIntent(pawn,part)==BodyPartRemovalIntent.Harvest&&!pawn.health.hediffSet.PartIsMissing(part);}
             static void Postfix(Pawn pawn,BodyPartRecord part,bool __state)
-            {if(__state&&pawn.health.hediffSet.PartIsMissing(part))RecordCrime(part.depth==BodyPartDepth.Inside?20:15,(part.depth==BodyPartDepth.Inside?"UNCrime_Organ":"UNCrime_Mutilation").Translate(pawn.LabelShortCap),"harvest:"+pawn.ThingID+":"+part.Index+":"+Find.TickManager.TicksGame);}
+            {if(__state&&pawn.health.hediffSet.PartIsMissing(part))RecordCrime(part.depth==BodyPartDepth.Inside?20:15,(part.depth==BodyPartDepth.Inside?"UNCrime_Organ":"UNCrime_Mutilation").Translate(pawn.LabelShortCap),"harvest:"+pawn.ThingID+":"+part.Index+":"+Find.TickManager.TicksGame,UNNoticeTarget.ForThing(pawn));}
         }
 
         [HarmonyPatch(typeof(RecruitUtility),nameof(RecruitUtility.Recruit))]
@@ -165,7 +165,7 @@ namespace UNPeacekeepers
         {
             static void Prefix(Pawn pawn,Faction faction,out bool __state){__state=pawn.IsPrisonerOfColony && faction==Faction.OfPlayer;}
             static void Postfix(Pawn pawn,Faction faction,bool __state)
-            {if(__state&&pawn.Faction==Faction.OfPlayer&&!pawn.IsPrisoner)RecordCrime(5,"UNCrime_Recruit".Translate(pawn.LabelShortCap),"recruit:"+pawn.ThingID);}
+            {if(__state&&pawn.Faction==Faction.OfPlayer&&!pawn.IsPrisoner)RecordCrime(5,"UNCrime_Recruit".Translate(pawn.LabelShortCap),"recruit:"+pawn.ThingID,UNNoticeTarget.ForThing(pawn));}
         }
         [HarmonyPatch(typeof(CompReleaseGas),nameof(CompReleaseGas.StartRelease))]
         static class GasWeapon
@@ -174,14 +174,14 @@ namespace UNPeacekeepers
             {
                 if(___started || !(__instance.props is CompProperties_ReleaseGas props)||props.gasType!=GasType.ToxGas)return;
                 var wearer=(__instance.parent.ParentHolder as Pawn_ApparelTracker)?.pawn;
-                if(wearer?.Faction==Faction.OfPlayer)RecordCrime(30,"UNCrime_Chemical".Translate(),"gas:"+__instance.parent.ThingID+":"+Find.TickManager.TicksGame);
+                if(wearer?.Faction==Faction.OfPlayer)RecordCrime(30,"UNCrime_Chemical".Translate(),"gas:"+__instance.parent.ThingID+":"+Find.TickManager.TicksGame,UNNoticeTarget.ForThing(wearer));
             }
         }
         [HarmonyPatch(typeof(Projectile),nameof(Projectile.Launch),new[]{typeof(Thing),typeof(UnityEngine.Vector3),typeof(LocalTargetInfo),typeof(LocalTargetInfo),typeof(ProjectileHitFlags),typeof(bool),typeof(Thing),typeof(ThingDef)})]
         static class ChemicalProjectile
         {
             static void Postfix(Projectile __instance,Thing launcher)
-            {if(launcher?.Faction==Faction.OfPlayer&&__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID);}
+            {if(launcher?.Faction==Faction.OfPlayer&&__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID,UNNoticeTarget.ForThing(launcher));}
         }
     }
 }
