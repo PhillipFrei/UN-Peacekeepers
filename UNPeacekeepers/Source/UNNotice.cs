@@ -12,7 +12,7 @@ namespace UNPeacekeepers
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ChoiceLetter,object> OwnedLetters=
             new System.Runtime.CompilerServices.ConditionalWeakTable<ChoiceLetter,object>();
 
-        internal static bool Owns(ChoiceLetter letter)=>letter is UNSupplementLetter||
+        internal static bool Owns(ChoiceLetter letter)=>letter is UNSupplementLetter||letter is UNConventionLetter||
             UNQuestDisplay.Owns(letter.quest)||OwnedLetters.TryGetValue(letter,out _)||
             HasReportHeading(letter.Text.RawText);
 

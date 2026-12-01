@@ -31,14 +31,14 @@ namespace UNPeacekeepers
             int now=Find.TickManager.TicksGame;
             if(now<nextCheck)return;
             nextCheck=now+250;
-            if(state>=2||(leaveAt>=0&&now>=leaveAt))SendHome();
+            // Legacy state 4 discarded an unanswered decision when UN was temporarily absent.
+            if(state==4&&Authorization.GetUN() is Faction restored&&!restored.defeated&&!restored.deactivated)state=1;
+            if(state>=2||(leaveAt>=0&&now>=leaveAt))TrySendHome();
             if(Pending)
             {
                 var faction=Authorization.GetUN();
-                if(faction==null||faction.defeated||faction.deactivated){state=4;SendHome();return;}
-                // Windows aren't saved. Reconstruct only the unanswered decision,
-                // never the visitors or goodwill, when loading a pending encounter.
-                if(!Find.WindowStack.IsOpen<Dialog_UNConvention>())Find.WindowStack.Add(new Dialog_UNConvention());
+                if(faction==null||faction.defeated||faction.deactivated)return;
+                EnsureLetter();
                 return;
             }
             if(state!=0)return;
@@ -50,9 +50,16 @@ namespace UNPeacekeepers
             if(now<due)return;
             due=now+2500;
             var meeting=map.mapPawns.FreeColonistsSpawned[0].Position;
-            if(!CellFinder.TryFindRandomEdgeCellWith(c=>c.Standable(map)&&map.reachability.CanReach(c,meeting,PathEndMode.Touch,TraverseParms.For(TraverseMode.PassDoors)),map,CellFinder.EdgeRoadChance_Neutral,out IntVec3 entry))return;
+            if(!CellFinder.TryFindRandomEdgeCellWith(c=>c.Standable(map)&&map.reachability.CanReach(c,meeting,PathEndMode.Touch,TraverseParms.For(TraverseMode.PassDoors)),map,CellFinder.EdgeRoadChance_Neutral,out IntVec3 entry))
+            {
+                // A sealed base must not suppress the diplomatic contact. A safe edge
+                // position is sufficient; the native letter does not require walking to a pawn.
+                if(!CellFinder.TryFindRandomEdgeCellWith(c=>c.Standable(map),map,CellFinder.EdgeRoadChance_Neutral,out entry))
+                {Log.WarningOnce("[UN Peacekeepers] No safe entry for Geneva delegation; will retry.",83217091);return;}
+                meeting=entry;
+            }
             var kind=DefDatabase<PawnKindDef>.GetNamedSilentFail("UN_Peacekeeper");
-            if(kind==null)return;
+            if(kind==null){Log.WarningOnce("[UN Peacekeepers] Missing UN_Peacekeeper def; Geneva delegation will retry.",83217092);return;}
             try
             {
                 // Stage the whole delegation first. An incomplete spawn is rolled back.
@@ -69,18 +76,43 @@ namespace UNPeacekeepers
                 Log.Error("[UN Peacekeepers] Convention delegation could not arrive: "+ex);
                 return;
             }
-            Find.WindowStack.Add(new Dialog_UNConvention());
+            EnsureLetter();
         }
-        public void Resolve(bool accept)
+        void EnsureLetter()
+        {
+            if(!Pending||Find.LetterStack==null)return;
+            if(Find.LetterStack.LettersListForReading.OfType<UNConventionLetter>().Any())return;
+            var def=DefDatabase<LetterDef>.GetNamedSilentFail("UN_ConventionLetter");
+            if(def==null){Log.WarningOnce("[UN Peacekeepers] Missing Geneva decision LetterDef.",83217093);return;}
+            try
+            {
+                var letter=Find.Archive.ArchivablesListForReading.OfType<UNConventionLetter>().FirstOrDefault();
+                var target=DelegationTarget;
+                if(letter==null)letter=(UNConventionLetter)LetterMaker.MakeLetter("UNGC_Title".Translate(),UNConventionLetter.Brief(),def,
+                    lookTargets:target==null?LookTargets.Invalid:new LookTargets(target));
+                Find.LetterStack.ReceiveLetter(letter);
+            }
+            catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Geneva decision letter will retry: "+ex,83217094);}
+        }
+        internal bool Resolve(bool accept,UNConventionLetter letter)
         {
             var un=Authorization.GetUN();
-            if(un==null||un.defeated||un.deactivated)return;
-            if(!UNMissionPolicy.ResolveConvention(ref state,accept))return;
+            if(un==null||un.defeated||un.deactivated)return false;
+            int before=un.PlayerGoodwill;
+            if(!UNMissionPolicy.ResolveConvention(ref state,accept))return false;
             // Same sanctioned mutation path and exact-score patches as mission rewards.
             UNContact.ApplyPrisonGoodwill(un,accept?20:-20,(accept?"UNGC_Signed":"UNGC_Declined").Translate());
-            SendHome();
-            Messages.Message((accept?"UNGC_Signed":"UNGC_Declined").Translate()+" · "+
-                "UNGC_Result".Translate(un.PlayerGoodwill),accept?MessageTypeDefOf.PositiveEvent:MessageTypeDefOf.NeutralEvent,false);
+            int after=un.PlayerGoodwill;
+            letter.Text=UNConventionLetter.Brief()+"\n\n"+UNQuestDisplay.Section("UNGC_OutcomeTitle",
+                (accept?"UNGC_Signed":"UNGC_Declined").Translate()+"\n"+"UNGC_ObservedChange".Translate((after-before).ToString("+0;-0;0"),before,after));
+            Find.LetterStack.RemoveLetter(letter);
+            if(!Find.Archive.Contains(letter))Find.Archive.Add(letter);
+            TrySendHome();
+            return true;
+        }
+        void TrySendHome()
+        {
+            try{SendHome();}catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Geneva delegation departure will retry: "+ex,83217095);}
         }
         void SendHome()
         {
@@ -93,31 +125,38 @@ namespace UNPeacekeepers
             }
         }
     }
-    // Window contents, pause, scrolling, focus and choice input use the native node tree.
-    internal sealed class Dialog_UNConvention : Dialog_NodeTree
+    public sealed class UNConventionLetter : ChoiceLetter
     {
-        public Dialog_UNConvention():base(Decision(),title:"UNGC_Title".Translate()){}
-
-        private static DiaNode Decision()
-        {
-            var node=new DiaNode(UNQuestDisplay.Section("UNGC_Subtitle","UNGC_Body".Translate())+"\n\n"+
+        public override bool CanShowInLetterStack=>base.CanShowInLetterStack&&UNConvention.Instance?.Pending==true;
+        public override bool CanDismissWithRightClick=>false;
+        internal static string Brief()=>UNQuestDisplay.Section("UNGC_Subtitle","UNGC_Body".Translate())+"\n\n"+
                 UNQuestDisplay.Section("UNGC_PrinciplesTitle","UNGC_Principles".Translate())+"\n\n"+
-                UNQuestDisplay.Section("UNGC_EffectsTitle","UNGC_Effects".Translate()));
-            node.options.Add(new DiaOption("UNGC_Yes".Translate())
-                {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(true)});
-            node.options.Add(new DiaOption("UNGC_No".Translate())
-                {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(false)});
-            if(UNConvention.Instance?.DelegationTarget!=null)
-                node.options.Add(new DiaOption("UNGC_Jump".Translate())
+                UNQuestDisplay.Section("UNGC_EffectsTitle","UNGC_Effects".Translate());
+        public override IEnumerable<DiaOption> Choices
+        {
+            get
+            {
+                if(UNConvention.Instance?.Pending!=true){yield return Option_Close;yield break;}
+                var un=Authorization.GetUN();
+                if(un!=null&&!un.defeated&&!un.deactivated)
                 {
-                    action=()=>
+                    yield return new DiaOption("UNGC_Yes".Translate())
+                        {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(true,this)};
+                    yield return new DiaOption("UNGC_No".Translate())
+                        {resolveTree=true,action=()=>UNConvention.Instance?.Resolve(false,this)};
+                }
+                if(UNConvention.Instance?.DelegationTarget!=null)
+                    yield return new DiaOption("UNGC_Jump".Translate())
                     {
-                        var target=UNConvention.Instance?.DelegationTarget;
-                        if(target!=null)CameraJumper.TryJumpAndSelect(target);
-                    },
-                    linkLateBind=Decision
-                });
-            return UNNativeDialog.Style(node);
+                        resolveTree=true,
+                        action=()=>
+                        {
+                            var target=UNConvention.Instance?.DelegationTarget;
+                            if(target!=null)CameraJumper.TryJumpAndSelect(target);
+                        }
+                    };
+                yield return Option_Postpone;
+            }
         }
     }
 }

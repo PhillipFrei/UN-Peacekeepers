@@ -19,4 +19,6 @@ Declining: −20 UN goodwill
 
 The United Nations monitors compliance with the humanitarian principles regardless of your decision. UN goodwill remains within −100 to +100.</UNGC_Effects>
   <UNGC_Jump>Jump to delegation</UNGC_Jump>
+  <UNGC_OutcomeTitle>Decision of the colony</UNGC_OutcomeTitle>
+  <UNGC_ObservedChange>Actual goodwill change: {0} ({1} → {2}).</UNGC_ObservedChange>
 </LanguageData>

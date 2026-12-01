@@ -12,6 +12,7 @@ namespace UNPeacekeepers
     {
         private static readonly ConditionalWeakTable<DiaNode,object> Nodes=new ConditionalWeakTable<DiaNode,object>();
         private static readonly ConditionalWeakTable<Dialog_NodeTree,object> Windows=new ConditionalWeakTable<Dialog_NodeTree,object>();
+        private static readonly ConditionalWeakTable<Dialog_NodeTree,object> ConventionWindows=new ConditionalWeakTable<Dialog_NodeTree,object>();
         private static ChoiceLetter openingLetter;
 
         internal static DiaNode Style(DiaNode node)
@@ -54,6 +55,7 @@ namespace UNPeacekeepers
                 if(Nodes.TryGetValue(nodeRoot,out _)||
                    openingLetter!=null&&UNNotice.Owns(openingLetter)&&nodeRoot.text.RawText==openingLetter.Text.RawText)
                     Windows.GetOrCreateValue(__instance);
+                if(openingLetter is UNConventionLetter)ConventionWindows.GetOrCreateValue(__instance);
             }
         }
 
@@ -65,6 +67,11 @@ namespace UNPeacekeepers
                 if(!Windows.TryGetValue(__instance,out _)||rect.width<96||rect.height<176)return;
                 UNWidgets.Fill(rect,UNTheme.Window);
                 rect=rect.ContractedBy(UNTheme.Padding);
+                if(ConventionWindows.TryGetValue(__instance,out _)&&UNTheme.Emblem!=null&&rect.height>220)
+                {
+                    using(new UNTheme.Scope())GUI.DrawTexture(new Rect(rect.x,rect.y,42,42),UNTheme.Emblem,ScaleMode.ScaleToFit);
+                    rect.yMin+=42+UNTheme.Gap;
+                }
             }
         }
     }

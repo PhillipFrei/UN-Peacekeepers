@@ -44,8 +44,13 @@ supplement=manager.split('public sealed class UNSupplementLetter',1)[1]
 assert '.Accept(' not in supplement and 'Option_ViewInQuestsTab' in supplement
 assert 'UNUI_RadioRequired' in src('UNCentralWindow') and 'UNQuestDisplay.Open(quest)' in src('UNCentralWindow')
 assert 'if(!Owns(quest))return true;' in quest_ui and 'Complete(quest.id,false)' in quest_ui
-assert 'Dialog_UNConvention : Dialog_NodeTree' in convention and 'ResolveConvention(ref state,accept)' in convention
+assert 'UNConventionLetter : ChoiceLetter' in convention and 'ResolveConvention(ref state,accept)' in convention
 assert 'for(int i=0;i<10;i++)' in convention and 'accept?20:-20' in convention
 assert 'CameraJumper.TryJumpAndSelect(target)' in convention
+assert 'Dialog_UNConvention' not in convention and 'Find.LetterStack.ReceiveLetter(letter)' in convention
+assert 'Find.Archive.Contains(letter)' in convention and 'Find.Archive.Add(letter)' in convention
+assert 'UNGC_ObservedChange' in convention and 'state==4' in convention
+assert ET.parse(mod/'Defs/LetterDefs/UN_Convention.xml').findtext('LetterDef/icon')=='UN/Icon'
+assert 'letter is UNConventionLetter' in src('UNNotice')
 assert 'Windows.TryGetValue(__instance' in src('UNNativeDialog')
 print('UI entry points verified: radio-only contracts, native quest redirects, scoped dialog palette and persistent delegation.')

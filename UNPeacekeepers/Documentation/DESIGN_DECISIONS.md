@@ -61,3 +61,6 @@ Kinds 3–6 erhalten bei der ersten Kartenerzeugung mindestens sechs tatsächlic
 ## Verbindlicher UI-Stand seit dem 1. Dezember 2026
 
 [DESIGN_MASTER.md](DESIGN_MASTER.md) ist die verbindliche UI-Referenz. Native Briefe und das Questbuch bündeln die Einsatzinformationen. Die Zentrale verlinkt laufende Einsätze. Die Annahme regulärer und freiwilliger Verträge benötigt den tatsächlichen Funkkontakt. Nutzungs- und Darstellungsdetails stehen in [UI_DESIGN.md](UI_DESIGN.md).
+
+## Correction: Geneva Convention first contact
+- Use a native persistent ChoiceLetter with existing UN/Icon emblem in stack and dialog; no auto-opening overlay. Keep valid jump target and postpone, sign or decline. Archive the actual decision and observed goodwill delta; no repeat decision after loading. Retry missing letter, preserve unanswered old state and allow safe edge fallback if base sealed. Existing signed/declined states are never reset.

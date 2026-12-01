@@ -19,4 +19,6 @@ Ablehnung: −20 UN-Gunst
 
 Die Vereinten Nationen überwachen die Einhaltung der humanitären Grundsätze unabhängig von deiner Entscheidung. Die UN-Gunst bleibt im Bereich von −100 bis +100.</UNGC_Effects>
   <UNGC_Jump>Zur Delegation springen</UNGC_Jump>
+  <UNGC_OutcomeTitle>Entscheidung der Kolonie</UNGC_OutcomeTitle>
+  <UNGC_ObservedChange>Tatsächliche Gunständerung: {0} ({1} → {2}).</UNGC_ObservedChange>
 </LanguageData>

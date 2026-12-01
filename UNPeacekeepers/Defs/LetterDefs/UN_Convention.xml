@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <LetterDef>
+    <defName>UN_ConventionLetter</defName>
+    <letterClass>UNPeacekeepers.UNConventionLetter</letterClass>
+    <color>(0.62,0.84,1.0)</color>
+    <flashInterval>0</flashInterval>
+    <arriveSound>LetterArrive</arriveSound>
+    <icon>UN/Icon</icon>
+  </LetterDef>
+</Defs>
