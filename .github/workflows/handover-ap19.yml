@@ -1,0 +1,32 @@
+name: Export pinned AP19 handover source
+on:
+  push:
+    branches: [handover/ap19-source-export]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export exact AP19 commit and its history
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=ff9be06abd94d40d05f36eef9077a79cdb04cb90
+          test "$(git rev-parse "$ref^{tree}")" = "316b06180876cb02e4d22fc03f1506cb8fe07f05"
+          mkdir -p export
+          git archive --format=zip --prefix=UN-Peacekeepers-AP19/ "$ref" > export/AP19_GitHub_Quellcode.zip
+          git ls-tree -r "$ref" > export/AP19_GitHub_Tree.tsv
+          git branch ap19-pinned "$ref"
+          git bundle create export/AP19_GitHub_History.bundle refs/heads/ap19-pinned
+          git bundle verify export/AP19_GitHub_History.bundle
+          (cd export && sha256sum AP19_GitHub_Quellcode.zip AP19_GitHub_Tree.tsv AP19_GitHub_History.bundle > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AP19-pinned-source-handover
+          path: export/*
+          if-no-files-found: error
