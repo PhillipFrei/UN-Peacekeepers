@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ModMetaData><name>UN Peacekeepers – To Bully the Bullies</name><author>UN Peacekeepers Project</author><packageId>local.geneva.unpeacekeepers</packageId><supportedVersions><li>1.6</li></supportedVersions><modDependencies><li><packageId>vanillaexpanded.vfecore</packageId><displayName>Vanilla Expanded Framework</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl></li><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl></li></modDependencies><loadAfter><li>ludeon.rimworld.royalty</li><li>vanillaexpanded.vfecore</li><li>brrainz.harmony</li><li>ludeon.rimworld.biotech</li></loadAfter><description>UN Peacekeepers – Version 0.3.6 Alpha
+<ModMetaData><name>UN Peacekeepers – To Bully the Bullies</name><author>UN Peacekeepers Project</author><packageId>local.geneva.unpeacekeepers</packageId><supportedVersions><li>1.6</li><li>1.7</li></supportedVersions><modDependencies><li><packageId>vanillaexpanded.vfecore</packageId><displayName>Vanilla Expanded Framework</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl></li><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl></li></modDependencies><loadAfter><li>ludeon.rimworld.royalty</li><li>vanillaexpanded.vfecore</li><li>brrainz.harmony</li><li>ludeon.rimworld.biotech</li></loadAfter><description>UN Peacekeepers – Version 0.3.6 Alpha
 
 Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zivilisten, unterstütze andere Kolonien und halte die Genfer Konventionen ein. Dein Verhalten beeinflusst die diplomatische Gunst, militärische Hilfe und mögliche Sanktionen.
 
@@ -16,7 +16,7 @@ Die Vereinten Nationen als eigenständige Fraktion auf der RimWorld: Schütze Zi
 • Reguläre friedliche UN-Besuche über den normalen Storyteller-VisitorGroup-Incident; optionale Hospitality-Unterstützung für Gästebesuche, Besuchsbewertung und Rekrutierung. Keine neue Pflichtabhängigkeit.
 • Deutsch und Englisch im Spiel, dunkelblaue UN-Inhalte in nativen Fenstern, Annahme nur am Funk, Fortschritt und nächstem Schritt, anpassbare Missionsschwierigkeit, Einsatzstärke und Benachrichtigungen.
 
-RimWorld 1.6 | Benötigt Harmony und Vanilla Expanded Framework. Royalty für Shuttle-Einsätze, Biotech für Umweltmechaniken.
+RimWorld 1.6 / 1.7 (Test) | Benötigt Harmony und Vanilla Expanded Framework. Royalty für Shuttle-Einsätze, Biotech für Umweltmechaniken.
 
 Mac M3: fertig kompilierte verwaltete DLL; alle 29 genehmigten Dateipfade und bestehende Paket-ID erhalten.
 
