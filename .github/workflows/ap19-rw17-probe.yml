@@ -1,0 +1,39 @@
+name: AP19 RimWorld 1.7 compatibility probe
+on:
+  push:
+    branches: [test/ap19-rimworld-1.7]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Validate definitions and translations
+        run: python3 tools/verify_content.py
+      - name: Check release regressions
+        run: python3 tools/verify_regression.py
+      - name: Run existing boundary tests
+        run: dotnet run --project tests/RulesTests.csproj -c Release
+      - name: Verify unchanged 1.6 build and package
+        run: |
+          dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release
+          python3 tools/package.py
+      - name: Probe source compilation against RimWorld 1.7 references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('UNPeacekeepers/Source/UNPeacekeepers.csproj')
+          text=p.read_text()
+          assert 'net472' in text and '1.6.4871' in text
+          p.write_text(text.replace('net472','net10.0').replace('1.6.4871','1.7.5026-unstable').replace('<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/>',''))
+          PY
+          dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -o "${RUNNER_TEMP}/ap19-rw17"
