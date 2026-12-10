@@ -29,6 +29,15 @@ def check_recipe_rebalance(name, prior, expected):
         index=list(after).index(after.find('costList'))
         after.remove(after.find('costList'))
         after.insert(index,before.find('costList'))
+    # AP20 explicitly restricts the four equipment defs; no other equipment fields change.
+    for node in updated:
+        if node.findtext('defName') in {'UN_PeacekeeperArmor','UN_PeacekeeperHelmet','UN_ChargeRifle','UN_AbsoluteLiberation'}:
+            for field,value in [('tradeability','None'),('generateAllowChance','0')]:
+                assert node.findtext(field)==value
+                node.remove(node.find(field))
+            tags=node.find('thingSetMakerTags')
+            assert tags is not None and tags.attrib=={'Inherit':'False'} and len(tags)==0
+            node.remove(tags)
     if name==launcher:
         # Approved NPC launcher use: retain manual casting for player-controlled pawns.
         verb=next(x for x in updated if x.findtext('defName')=='UN_AbsoluteLiberation').find('verbs/li')
@@ -78,7 +87,9 @@ launcher_prior=subprocess.check_output(['git','show','152bddd7223edd12c853de253f
 check_recipe_rebalance(launcher,launcher_prior,{
     'UN_AbsoluteLiberation':({'Plasteel':320,'Uranium':120,'ComponentSpacer':16,'ComponentIndustrial':48},20,150000,13000),
 })
-for tag in ['packageId','supportedVersions','modDependencies','loadAfter']:
+# AP19 1.7 test branch explicitly adds supportedVersions; preserve that approved metadata.
+assert [x.text for x in ET.fromstring(current('UNPeacekeepers/About/About.xml')).find('supportedVersions')]==['1.6','1.7']
+for tag in ['packageId','modDependencies','loadAfter']:
     p='UNPeacekeepers/About/About.xml'
     assert ET.tostring(ET.fromstring(current(p)).find(tag))==ET.tostring(ET.fromstring(old(p)).find(tag)),tag
 # All saved fields used in the old sources still exist in each corresponding source file.

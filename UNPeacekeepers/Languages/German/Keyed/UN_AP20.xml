@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LanguageData>
+  <UN20_CargoBonus>UN-Rüstung, Frachtkapazität: {0}</UN20_CargoBonus>
+  <UN20_Rifleman>UN-Schütze</UN20_Rifleman>
+  <UN20_Heavy>UN-Schwerwaffensoldat</UN20_Heavy>
+  <UN20_Equip>UN-Soldaten ausrüsten</UN20_Equip>
+  <UN20_CannotEquip>Wähle einen lebenden Menschen der Spieler- oder UN-Fraktion, der die Ausrüstung verwenden kann. Ersetzte Ausrüstung bleibt im Inventar.</UN20_CannotEquip>
+  <UN20_PlayerFaction>Spielerfraktion</UN20_PlayerFaction>
+  <UN20_UNFaction>Vereinte Nationen</UN20_UNFaction>
+  <UN20_NoUNFaction>Vereinte Nationen (keine aktive Fraktion)</UN20_NoUNFaction>
+  <UN20_Spawn>UN-Soldaten erzeugen</UN20_Spawn>
+</LanguageData>

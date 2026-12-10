@@ -1,4 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net472</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>UNPeacekeepers</AssemblyName><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies><OutputPath>../Assemblies/</OutputPath></PropertyGroup>
-  <ItemGroup><PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" PrivateAssets="all"/><PackageReference Include="Lib.Harmony" Version="2.3.6" PrivateAssets="all" ExcludeAssets="runtime"/><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/></ItemGroup>
+  <PropertyGroup>
+    <RimWorldVersion Condition="'$(RimWorldVersion)' == ''">1.6</RimWorldVersion>
+    <TargetFramework Condition="'$(RimWorldVersion)' == '1.6'">net472</TargetFramework>
+    <TargetFramework Condition="'$(RimWorldVersion)' == '1.7'">net10.0</TargetFramework>
+    <RimWorldRefVersion Condition="'$(RimWorldVersion)' == '1.6'">1.6.4871</RimWorldRefVersion>
+    <RimWorldRefVersion Condition="'$(RimWorldVersion)' == '1.7'">1.7.5026-unstable</RimWorldRefVersion>
+    <LangVersion>latest</LangVersion><AssemblyName>UNPeacekeepers</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <OutputPath>../$(RimWorldVersion)/Assemblies/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Condition="'$(RimWorldManagedPath)' == ''" Version="$(RimWorldRefVersion)" PrivateAssets="all"/>
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" PrivateAssets="all" ExcludeAssets="runtime"/>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(RimWorldVersion)' == '1.6'"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(RimWorldManagedPath)' != ''">
+    <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManagedPath)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityStubs"><HintPath>$(RimWorldManagedPath)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
 </Project>

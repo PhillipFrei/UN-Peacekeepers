@@ -5,6 +5,20 @@ class Program
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Main()
     {
+        foreach (var name in new[] {"UN_PeacekeeperArmor","UN_PeacekeeperHelmet","UN_ChargeRifle","UN_AbsoluteLiberation"})
+            Check(UNEquipmentPolicy.Exclusive(name), "Exclusive equipment: " + name);
+        foreach (var name in new[] {null,"","UN_ChargeBullet","UN_LiberationRocket","UN_StationaryShield","Apparel_PowerArmor","Gun_ChargeRifle"})
+            Check(!UNEquipmentPolicy.Exclusive(name), "Unrelated item remains available: " + name);
+        Check(UNEquipmentPolicy.ManualKind("UN_ManualRifleman") && UNEquipmentPolicy.ManualKind("UN_ManualHeavy"), "Manual kinds recognized");
+        Check(!UNEquipmentPolicy.ManualKind("UN_Peacekeeper") && !UNEquipmentPolicy.ManualKind(null), "Mission kind and null untouched");
+        foreach (bool worn in new[] {false,true}) foreach (bool canCarry in new[] {false,true})
+            Check(UNEquipmentPolicy.CargoBonus(worn,canCarry)==(worn && canCarry ? 150f : 0f), "Cargo eligibility");
+        foreach (float original in new[] {0f,17.5f,35f,70f,200f})
+        {
+            Check(original+UNEquipmentPolicy.CargoBonus(true,true)==original+150f, "Additive cargo capacity at every body size");
+            Check(original+UNEquipmentPolicy.CargoBonus(false,true)==original, "No bonus after armor removal");
+        }
+        Console.WriteLine("AP20 equipment scope, manual-kind isolation and cargo boundaries passed.");
         // The persisted convention state survives a reload; duplicate or stale callbacks do nothing.
         foreach(bool accept in new[]{false,true})
         {

@@ -123,3 +123,6 @@ CBF ausschließlich über bedingte MayRequire-XML-Definitionen (CBF_Base_Faction
 
 ## AP19 – Gesamtprüfung
 AP15–18 und bisherige Regressionen gemeinsam geprüft. Restplätze gelten auch für inzwischen feindlich gewordene Unterstützungsfraktionen; friedliche Unterstützung unverändert. Dichte Stadtkarte: vollständige Suche nach fehlendem Rastertreffer; Krankenhaus-Eingang muss vom Übergabepunkt erreichbar sein. Keine weiteren Regeln, Assets oder Save-Felder geändert. CBF bleibt optional; direkte SiteMaker-CBF-Integration und individuelle Vorlagen im Spiel zu prüfen. Konsolidierter Testplan AP19_ACCEPTANCE.md; Ingame-Abnahme offen.
+
+## AP20 – ausdrücklich genehmigte Erweiterung
+Vier UN-Ausrüstungs-Defs exklusiv außerhalb allgemeinen Handels-/Zufallspools; vorhandene Gegenstände bewahren. Zwei manuelle, vollständig ausgerüstete Soldatenarten und vier native Debug-Aktionen mit Spieler-/UN-Auswahl. Pawn Editor optional. Getragene UN-Rüstung addiert einmalig 150 kg zur gemeinsamen Inventar-/Karawanenkapazität; bisheriger Hand-Tragstat unverändert. Keine weiteren Kampf-, Grafik-, Rezept-, Missions- oder Save-Änderungen. 1.7 ist primäre Nutzerzielversion, 1.6 zusätzlicher Build. Separate DLL-Ladeordner bei gleichem DLL-Namen und unveränderter Modidentität. API-Belege, Bedienung und offene Laufzeitabnahme: AP20_ACCEPTANCE.md.

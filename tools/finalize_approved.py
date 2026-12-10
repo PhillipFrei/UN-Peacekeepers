@@ -43,8 +43,9 @@ with zipfile.ZipFile(base) as b,zipfile.ZipFile(approved) as a:
 with zipfile.ZipFile(out) as z,zipfile.ZipFile(base) as b:
     assert z.testzip() is None
     for n,h in manifest.items():assert digest(z.read(prefix+n))==h,n
-    dll=prefix+'Assemblies/UNPeacekeepers.dll'
-    assert z.read(dll)==b.read(dll) and z.read(dll)[:2]==b'MZ'
+    for version in ['1.6','1.7']:
+        dll=prefix+version+'/Assemblies/UNPeacekeepers.dll'
+        assert z.read(dll)==b.read(dll) and z.read(dll)[:2]==b'MZ'
     assert digest(z.read(preview))==preview_hash
     assert not any({'Source','bin','obj','__MACOSX'}.intersection(Path(n).parts) or n.endswith('/Assembly-CSharp.dll') for n in z.namelist())
     for name in z.namelist():

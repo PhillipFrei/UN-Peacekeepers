@@ -38,3 +38,6 @@ AP15 genehmigt genau ein neues Weltkartenasset (28 insgesamt). Die vorherigen 27
 AP16 genehmigt genau einen zusätzlichen Dateipfad (About/ModIcon.png, byteidentisch mit AP9-Emblem; 29 insgesamt). Bisherige 28 Hashes, Preview und 20-PNG-Overlay unverändert. AP15 ist eine gültige Overlay-Quelle.
 
 AP18: CBF ist optionale Integration, kein verpflichtender modDependency- oder C#-Assembly-Verweis. Alle externen Definitionen müssen MayRequire-geschützt sein. Neue Kartengenerierung nur auf noch unbesuchten temporären UN-Einsatzkarten, vorhandene Gebäude bewahren, 29 geschützte Dateipfade und Preview unverändert. Ingame-Abnahme jeweils mit und ohne CBF.
+
+## AP20 – ausdrücklich genehmigte Erweiterung
+Vier UN-Ausrüstungs-Defs exklusiv außerhalb allgemeinen Handels-/Zufallspools; vorhandene Gegenstände bewahren. Zwei manuelle, vollständig ausgerüstete Soldatenarten und vier native Debug-Aktionen mit Spieler-/UN-Auswahl. Pawn Editor optional. Getragene UN-Rüstung addiert einmalig 150 kg zur gemeinsamen Inventar-/Karawanenkapazität; bisheriger Hand-Tragstat unverändert. Keine weiteren Kampf-, Grafik-, Rezept-, Missions- oder Save-Änderungen. 1.7 ist primäre Nutzerzielversion, 1.6 zusätzlicher Build. Separate DLL-Ladeordner bei gleichem DLL-Namen und unveränderter Modidentität. API-Belege, Bedienung und offene Laufzeitabnahme: AP20_ACCEPTANCE.md.

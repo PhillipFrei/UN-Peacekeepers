@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <PawnKindDef Name="UNManualSoldierBase" Abstract="True">
+    <race>Human</race><defaultFactionType>UN_Peacekeepers</defaultFactionType>
+    <combatPower>70</combatPower><isFighter>true</isFighter>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups><canBeScattered>false</canBeScattered>
+    <apparelMoney>0</apparelMoney><weaponMoney>0</weaponMoney>
+    <initialResistanceRange>15~24</initialResistanceRange><initialWillRange>3~5</initialWillRange>
+  </PawnKindDef>
+  <PawnKindDef ParentName="UNManualSoldierBase">
+    <defName>UN_ManualRifleman</defName><label>UN rifleman (manual)</label>
+  </PawnKindDef>
+  <PawnKindDef ParentName="UNManualSoldierBase">
+    <defName>UN_ManualHeavy</defName><label>UN heavy soldier (manual)</label>
+  </PawnKindDef>
+</Defs>

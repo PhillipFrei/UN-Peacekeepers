@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LanguageData>
+  <UN20_CargoBonus>UN armor cargo capacity: {0}</UN20_CargoBonus>
+  <UN20_Rifleman>UN rifleman</UN20_Rifleman>
+  <UN20_Heavy>UN heavy soldier</UN20_Heavy>
+  <UN20_Equip>Equip UN soldier</UN20_Equip>
+  <UN20_CannotEquip>Select a living player or UN human capable of using the equipment. Replaced gear is kept in inventory.</UN20_CannotEquip>
+  <UN20_PlayerFaction>Player faction</UN20_PlayerFaction>
+  <UN20_UNFaction>United Nations</UN20_UNFaction>
+  <UN20_NoUNFaction>United Nations (no active faction)</UN20_NoUNFaction>
+  <UN20_Spawn>Spawn UN soldiers</UN20_Spawn>
+</LanguageData>
