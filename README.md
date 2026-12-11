@@ -1,6 +1,6 @@
 # UN Peacekeepers 0.3.6 alpha — complete alpha release
 
-AP21 targets RimWorld **1.7** (also builds for 1.6). Absolute Liberation now uses nine randomized impact cells within a 22-cell radius, and reduces equipped pawn movement speed by 75%. See [AP21_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md).
+AP21.1 targets RimWorld **1.7** (also builds for 1.6). Absolute Liberation now uses nine randomized impact cells within a 22-cell radius, and reduces equipped pawn movement speed by 75%. Both base times are 20% above the original Doomsday launcher (4.5 s). See [AP21_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md).
 
 AP20 retained: Exclusive UN equipment, two fully equipped manual soldier kinds, four native debug actions, and **+150 kg** worn-armor cargo capacity. Optional Pawn Editor support; existing mission weapon distribution and approved graphics preserved. Installation and open in-game acceptance: [AP20_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP20_ACCEPTANCE.md). GitHub CI packages require the approved AP19 graphic overlay before installation.
 
@@ -101,7 +101,7 @@ The enemy faction reference, generated flag and pawn roster retain their save ke
 
 Absolute Liberation is a plasma cluster launcher; about 10% of newly generated UN soldiers receive it. Eligible advanced/elite rewards independently roll 5% for an AI persona core and 10% for a techprof subpersona core. Existing pawn equipment is not rerolled. Approved crafting costs and requirements remain: armor (450 plasteel, 150 uranium, 18 advanced components, one techprof core; crafting 15), helmet (150 plasteel, 150 uranium, three advanced components, one AI core; crafting 15), charge rifle (160 plasteel, eight advanced and 24 industrial components; crafting 16), Liberation (320 plasteel, 120 uranium, 16 advanced and 48 industrial components; crafting 20).
 
-Liberation targets 30–120 cells away, requires every planned blast to be at least five cells from the shooter when released, and has 4.5-second aim and cooldown before modifiers. No immunity after firing. UN content uses dark blue surfaces and light blue section headings. Upon acceptance a short native message confirms the assignment. The native quest log shows progress, time limits, rewards, the next step and eligible actions.
+Liberation targets 30–120 cells away, requires every planned blast to be at least five cells from the shooter when released, and has 5.4-second aim and cooldown before modifiers. No immunity after firing. UN content uses dark blue surfaces and light blue section headings. Upon acceptance a short native message confirms the assignment. The native quest log shows progress, time limits, rewards, the next step and eligible actions.
 
 ## Mac M3 installation
 

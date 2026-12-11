@@ -4,7 +4,7 @@
     <defName>UN_AbsoluteLiberation</defName>
     <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance><thingSetMakerTags Inherit="False" />
     <label>UN-Absolute Liberation</label>
-    <description>A reusable UN heavy launcher. Manually select a ground cell to launch nine rockets at randomly distributed impact cells within 22 cells of the target, at least eight cells apart. Each impact has a radius of 7.8 cells; the maximum area is about 60 cells across. The blast affects allies and enemies alike. All nine impact centers must lie within the map. Target range: 30–120 cells. At release, every planned blast must be at least five cells from the shooter. Aim and cooldown: 4.5 seconds each before modifiers. While equipped, movement speed is multiplied by 25% (−75%).</description>
+    <description>A reusable UN heavy launcher. Manually select a ground cell to launch nine rockets at randomly distributed impact cells within 22 cells of the target, at least eight cells apart. Each impact has a radius of 7.8 cells; the maximum area is about 60 cells across. The blast affects allies and enemies alike. All nine impact centers must lie within the map. Target range: 30–120 cells. At release, every planned blast must be at least five cells from the shooter. Aim and cooldown: 5.4 seconds each before modifiers. While equipped, movement speed is multiplied by 25% (−75%).</description>
     <techLevel>Spacer</techLevel>
     <graphicData>
       <texPath>UN/AbsoluteLiberation</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.65,1.65)</drawSize>
@@ -12,7 +12,7 @@
     <statBases>
       <MarketValue>13000</MarketValue><WorkToMake>150000</WorkToMake><Mass>8</Mass>
       <AccuracyTouch>1</AccuracyTouch><AccuracyShort>1</AccuracyShort><AccuracyMedium>1</AccuracyMedium><AccuracyLong>1</AccuracyLong>
-      <RangedWeapon_Cooldown>4.5</RangedWeapon_Cooldown>
+      <RangedWeapon_Cooldown>5.4</RangedWeapon_Cooldown>
     </statBases>
     <weaponTags Inherit="False"><li>UN_Liberation</li></weaponTags>
     <costList><Plasteel>320</Plasteel><Uranium>120</Uranium><ComponentSpacer>16</ComponentSpacer><ComponentIndustrial>48</ComponentIndustrial></costList>
@@ -28,7 +28,7 @@
     <verbs>
       <li>
         <verbClass>UNPeacekeepers.Verb_UNLiberation</verbClass><hasStandardCommand>true</hasStandardCommand>
-        <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>4.5</warmupTime><range>120</range><minRange>30</minRange>
+        <defaultProjectile>UN_LiberationRocket</defaultProjectile><warmupTime>5.4</warmupTime><range>120</range><minRange>30</minRange>
         <burstShotCount>1</burstShotCount><forcedMissRadius>0</forcedMissRadius>
         <onlyManualCast>true</onlyManualCast>
         <ai_RangedAlawaysShootGroundBelowTarget>true</ai_RangedAlawaysShootGroundBelowTarget>

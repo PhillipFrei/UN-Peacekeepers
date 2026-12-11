@@ -16,7 +16,7 @@ approved_paths={
 'UNPeacekeepers/Documentation/DESIGN_DECISIONS.md',
 'UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md',
 'UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md',
-'tools/verify_ap20.py','tools/verify_ap21.py','tools/package.py',
+'tools/verify_ap20.py','tools/verify_ap21.py','tools/verify_regression.py','tools/package.py',
 'tests/RulesTests.csproj','tests/Program.cs','.github/workflows/ap21.yml',
 }
 changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
@@ -26,7 +26,10 @@ a,b=ET.fromstring(old(p)),ET.fromstring(now(p))
 assert b[0].findtext('defName')=='UN_AbsoluteLiberation'
 assert 'randomly distributed' in b[0].findtext('description') and '−75%' in b[0].findtext('description')
 b[0].find('description').text=a[0].findtext('description')
-assert ET.tostring(a)==ET.tostring(b),'All gameplay XML except description must match AP20.'
+for field in ('statBases/RangedWeapon_Cooldown','verbs/li/warmupTime'):
+    assert a[0].findtext(field)=='4.5' and b[0].findtext(field)=='5.4'
+    b[0].find(field).text=a[0].findtext(field)
+assert ET.tostring(a)==ET.tostring(b),'All gameplay XML except approved description and timing must match AP20.'
 p='UNPeacekeepers/About/About.xml'
 a,b=ET.fromstring(old(p)),ET.fromstring(now(p))
 b.find('description').text=a.findtext('description')
@@ -45,4 +48,4 @@ assert s.count('Rand.RangeInclusive(')==1 and s.index('Rand.RangeInclusive(')>s.
 assert 'if(!UNLiberationPattern.TrySelect(candidates,0,out var fallback))return false;' in s
 assert 'plan=fallback;' in s
 assert 'foreach(var offset in plan)' in s
-print('AP21 scope PASS: AP20 identity, gameplay XML and other code retained; bounded pattern, eligibility and native movement part checked.')
+print('AP21.1 scope PASS: exact 120% base timings, AP20 identity, other gameplay XML and code retained; bounded pattern, eligibility and native movement part checked.')

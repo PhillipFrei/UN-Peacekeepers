@@ -46,7 +46,7 @@ def check_recipe_rebalance(name, prior, expected):
         verb.remove(ai)
         before=next(x for x in original if x.findtext('defName')=='UN_AbsoluteLiberation')
         after=next(x for x in updated if x.findtext('defName')=='UN_AbsoluteLiberation')
-        for path,value in [('statBases/RangedWeapon_Cooldown','4.5'),('verbs/li/warmupTime','4.5'),('verbs/li/range','120'),('verbs/li/minRange','30')]:
+        for path,value in [('statBases/RangedWeapon_Cooldown','5.4'),('verbs/li/warmupTime','5.4'),('verbs/li/range','120'),('verbs/li/minRange','30')]:
             assert after.findtext(path)==value,path
             if before.find(path) is None: verb.remove(after.find(path))
             else: after.find(path).text=before.findtext(path)
