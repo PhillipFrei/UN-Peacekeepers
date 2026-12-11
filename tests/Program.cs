@@ -307,6 +307,35 @@ class Program
         }
         Check(UNMissionPolicy.CoreMask(1,.05f,.10f)==0,"Exact probability boundaries");
         Check(UNMissionPolicy.LauncherChance==.10f,"UN launcher generation probability");
+        // AP21: random pattern, bounded radius/spacing, safe map clipping, and equipment-only speed.
+        var full=UNLiberationPattern.Candidates((x,z)=>true);
+        var clipped=UNLiberationPattern.Candidates((x,z)=>x>=-5&&z>=-15&&(x+30)*(x+30)+z*z>=13*13);
+        foreach(var candidates in new[]{full,clipped})
+        {
+            var patterns=new System.Collections.Generic.HashSet<string>();
+            for(int seed=0;seed<128;seed++)
+            {
+                Check(UNLiberationPattern.TrySelect(candidates,seed,out var salvo),"AP21 complete salvo");
+                Check(salvo.Length==9,"AP21 nine shots");
+                for(int i=0;i<salvo.Length;i++)
+                {
+                    var p=salvo[i];
+                    Check(p.X*p.X+p.Z*p.Z<=22*22,"AP21 radius");
+                    Check(candidates.Exists(c=>c.X==p.X&&c.Z==p.Z),"AP21 eligible map cell");
+                    for(int j=0;j<i;j++)
+                    {
+                        int dx=p.X-salvo[j].X,dz=p.Z-salvo[j].Z;
+                        Check(dx*dx+dz*dz>=8*8,"AP21 spacing");
+                    }
+                }
+                patterns.Add(string.Join(";",System.Linq.Enumerable.Select(salvo,p=>p.X+","+p.Z)));
+            }
+            Check(patterns.Count>120,"AP21 varied patterns");
+        }
+        Check(!UNLiberationPattern.TrySelect(UNLiberationPattern.Candidates((x,z)=>x*x+z*z<=1),0,out var partial)&&partial==null,"AP21 no partial salvo");
+        Check(UNLiberationPattern.Movement(4.6f,true)==4.6f*0.25f&&UNLiberationPattern.Movement(4.6f,false)==4.6f,"AP21 equipped-only movement");
+        Check(UNLiberationPattern.Movement(8f,true)==2f&&UNLiberationPattern.Movement(0f,true)==0f,"AP21 proportional movement");
+        Console.WriteLine("AP21 pattern and movement tests passed.");
         Console.WriteLine("All convention state, rescue scaling, prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }

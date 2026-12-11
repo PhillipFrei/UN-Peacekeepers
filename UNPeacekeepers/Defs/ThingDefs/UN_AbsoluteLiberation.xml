@@ -4,7 +4,7 @@
     <defName>UN_AbsoluteLiberation</defName>
     <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance><thingSetMakerTags Inherit="False" />
     <label>UN-Absolute Liberation</label>
-    <description>A reusable UN heavy launcher. Manually select a central ground cell to launch nine rockets at a fixed 3 by 3 grid. Each impact has a radius of 7.8 cells. The blast affects allies and enemies alike. All nine impact centers must lie within the map. Target range: 30–120 cells. At release, every planned blast must be at least five cells from the shooter. Aim and cooldown: 4.5 seconds each before modifiers.</description>
+    <description>A reusable UN heavy launcher. Manually select a ground cell to launch nine rockets at randomly distributed impact cells within 22 cells of the target, at least eight cells apart. Each impact has a radius of 7.8 cells; the maximum area is about 60 cells across. The blast affects allies and enemies alike. All nine impact centers must lie within the map. Target range: 30–120 cells. At release, every planned blast must be at least five cells from the shooter. Aim and cooldown: 4.5 seconds each before modifiers. While equipped, movement speed is multiplied by 25% (−75%).</description>
     <techLevel>Spacer</techLevel>
     <graphicData>
       <texPath>UN/AbsoluteLiberation</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.65,1.65)</drawSize>

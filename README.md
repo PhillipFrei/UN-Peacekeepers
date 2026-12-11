@@ -1,6 +1,8 @@
 # UN Peacekeepers 0.3.6 alpha — complete alpha release
 
-AP20 targets RimWorld **1.7** (also builds for 1.6). Exclusive UN equipment, two fully equipped manual soldier kinds, four native debug actions, and **+150 kg** worn-armor cargo capacity. Optional Pawn Editor support; existing mission weapon distribution and approved graphics preserved. Installation and open in-game acceptance: [AP20_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP20_ACCEPTANCE.md). GitHub CI packages require the approved AP19 graphic overlay before installation.
+AP21 targets RimWorld **1.7** (also builds for 1.6). Absolute Liberation now uses nine randomized impact cells within a 22-cell radius, and reduces equipped pawn movement speed by 75%. See [AP21_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md).
+
+AP20 retained: Exclusive UN equipment, two fully equipped manual soldier kinds, four native debug actions, and **+150 kg** worn-armor cargo capacity. Optional Pawn Editor support; existing mission weapon distribution and approved graphics preserved. Installation and open in-game acceptance: [AP20_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP20_ACCEPTANCE.md). GitHub CI packages require the approved AP19 graphic overlay before installation.
 
 
 Updated from live release/0.3.6-alpha HEAD `85412a0` with centralized quest completion, simplified automatic site clearance, individual guest stays and saved-quest repair. This is an experimental playable build for testing, not a claim that every scenario in the development document is finished. Target: RimWorld 1.6.4871, Harmony and VEF; Royalty for shuttle missions, Biotech for pollution. Managed DLL suitable for RimWorld on Mac M3.

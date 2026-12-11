@@ -22,6 +22,12 @@ for file in ['UN_Equipment.xml','UN_AbsoluteLiberation.xml']:
             assert node.findtext('generateAllowChance')=='0'
             tags=node.find('thingSetMakerTags');assert tags.attrib=={'Inherit':'False'} and len(tags)==0
             for key in ['tradeability','generateAllowChance','thingSetMakerTags']:node.remove(node.find(key))
+    # AP21 changes the launcher description only; compare every other AP20 field as before.
+    if file=='UN_AbsoluteLiberation.xml':
+        orig=next(n for n in before if n.findtext('defName')=='UN_AbsoluteLiberation')
+        changed=next(n for n in after if n.findtext('defName')=='UN_AbsoluteLiberation')
+        assert 'randomly distributed' in changed.findtext('description') and '−75%' in changed.findtext('description')
+        changed.find('description').text=orig.findtext('description')
     for tree in [before,after]:
         for n in tree.iter():
             if n.text is not None and not n.text.strip():n.text=None
