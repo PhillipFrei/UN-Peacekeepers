@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>UN_PeacefulArrest</defName>
+    <driverClass>UNPeacekeepers.JobDriver_UNPeacefulArrest</driverClass>
+    <reportString>restraining TargetA without violence.</reportString>
+    <playerInterruptible>true</playerInterruptible>
+    <suspendable>false</suspendable>
+    <casualInterruptible>false</casualInterruptible>
+    <checkOverrideOnDamage>Never</checkOverrideOnDamage>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+    <neverFleeFromEnemies>true</neverFleeFromEnemies>
+    <collideWithPawns>true</collideWithPawns>
+    <neverShowWeapon>true</neverShowWeapon>
+  </JobDef>
+</Defs>

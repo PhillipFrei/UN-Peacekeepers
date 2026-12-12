@@ -370,6 +370,13 @@ class Program
         Check(UNLiberationPattern.Movement(4.6f,true)==4.6f*0.25f&&UNLiberationPattern.Movement(4.6f,false)==4.6f,"AP21 equipped-only movement");
         Check(UNLiberationPattern.Movement(8f,true)==2f&&UNLiberationPattern.Movement(0f,true)==0f,"AP21 proportional movement");
         Console.WriteLine("AP21 pattern and movement tests passed.");
+        Check(UNPeacefulArrestPolicy.HoldTicks==300,"AP25 five normal-speed seconds");
+        for(int mask=0;mask<32;mask++)
+            Check(UNPeacefulArrestPolicy.CanHold((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0,(mask&16)!=0)==(mask==31),"AP25 all hold prerequisites");
+        for(int mask=0;mask<16;mask++)
+            Check(UNPeacefulArrestPolicy.ShouldReturn((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0)==(mask==15),"AP25 return only after successful full hold");
+        Check(UNPeacefulArrestPolicy.Adjacent(4,4,5,5)&&!UNPeacefulArrestPolicy.Adjacent(4,4,6,4),"AP25 adjacency");
+        Console.WriteLine("AP25 arrest policy tests passed.");
         Console.WriteLine("All convention state, rescue scaling, prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }

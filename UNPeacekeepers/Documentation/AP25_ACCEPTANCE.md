@@ -1,0 +1,19 @@
+# AP25 – Gewaltfreie Festnahme, Testversion
+
+Basis AP24: Git-Commit e1bf55ce19ce506e62d037b30747c5f6b9aa3eb8, finaler AP24-Test-ZIP mit SHA256 52f95b472cbcfa48259c73864e85d9a1a5a920f8828117ff77840731e7033a57. Das Git-Repository enthält weiterhin die ältere Grafikbasis; die finale AP25-ZIP muss mit den exakten AP24-Ressourcen erstellt werden. Keine Veröffentlichung auf Steam.
+
+## Umsetzung
+- Gizmo „Gewaltfreie Festnahme“ / „Nonviolent arrest“ auf normalen steuerbaren menschlichen Kolonisten, auch ohne UN-Ausrüstung oder Psikräfte. Vorläufig das vorhandene UN-Emblem als Icon; kein neues freigegebenes Grafikmotiv notwendig.
+- Nur lebende, stehende eigene Gefangene in einem nativen PrisonBreak-Lord sind zulässig. Keine freie Festnahme beliebiger NPCs. Erreichbarkeit und verfügbares Gefängnisbett vor Auftrag prüfen; Ziel und Bett reservieren. Keine zwei gleichzeitigen Festnahmen desselben Gefangenen.
+- Native Annäherung bis Touch; danach 300 Ticks (5 Sekunden bei Normalgeschwindigkeit), sichtbarer Fortschrittsbalken. Festnehmender kann in dieser Phase normal Schaden erleiden; sein Job verhindert native eigene Angriffe. Der festgehaltene Pawn bleibt im Ausbruchs-Lord; nur seine Bewegung ist lokal blockiert, nicht sein Nahkampf. Falls er noch nicht auf den Festnehmenden einschlägt und ein Nahkampfverb besitzt, normaler AttackMelee-Job mit begrenzter Ablaufzeit. Keine direkte Schadensauslösung, keine Immunität, kein künstliches Niederschlagen.
+- Abbruch bei fehlender Eignung, fehlender Nähe, Verlust des Betts, eigener Kampfunfähigkeit oder manuellem Jobwechsel. Nur solange der konkrete aktive Job gültig hält, ist die Zielbewegung blockiert. Die JobDriver-Zustände sind gespeichert; ein abgebrochener Job hinterlässt keine dauerhafte Fixierung.
+- Erst nach vollständigem Timer und erneuter Erreichbarkeitsprüfung den einzelnen PrisonBreak-Teilnehmer nativ aus dem Lord entfernen. Andere Ausbrecher bleiben unverändert. Die native Gefangenenverwaltung bleibt bestehen. Anschließend den normalen EscortPrisonerToBed-Job über den Job-Finalizer starten; keine Teleportation, keine Neurekrutierung oder Gefangenen-Neuanlage. Transport kann aus nativen Gründen noch scheitern.
+- Kein eigener Schaden am Gefangenen, keine Misshandlungswertung durch diese Aktion. Keine Änderung von UNCrimeMonitor, PrisonMonitor oder Spiel-HistoryEvents. Tatsächlicher Schaden durch andere Pawns, Geschütztürme, Ausrüstungseffekte/Fremdmods bleibt unverändert und kann weiter gewertet werden.
+- Keine Abklingzeit, Energiekosten oder Rüstungsanforderung. Alle AP24-Texturen und 29 geschützten Assets bleiben unverändert.
+
+## Abnahme im Spiel – offen
+1. Einen Ausbruch starten, normalen Kolonisten auswählen, Gizmo anklicken, stehenden Gefangenen wählen. Laufweg und Fortschrittsbalken prüfen, 300 Ticks ab Berührung. Gefangener bleibt unbeschädigt durch diesen Job, kann den Kolonisten mit normalen Angriffen verletzen. Bei Normalgeschwindigkeit ca. 5 Sekunden.
+2. Prüfen, dass nur der ausgewählte Pawn aufhört auszubrechen, andere weiter fliehen; keine Misshandlungs- oder Gunständerung durch die Aktion. Gefangenenstatus, Widerstand, Wille, Interaktionsmodus und frühere Verletzungen überprüfen. Nativen Transport bis zum Bett beobachten.
+3. Ohne Bett, unerreichbarer Gefangener, zweiter Wächter, Tod/Kampfunfähigkeit, Abbruch während der fünf Sekunden, Bettverlust, Zielverlust: keine erfolgreiche Festnahme und kein dauerhaft fixierter Pawn.
+4. Save/Load während Anmarsch, Festnahme und Rücktransport; Fortschritt bzw. native Jobfortsetzung prüfen. Keine doppelte Festnahme und keine verwaiste Bewegungsblockade.
+5. Native 1.6/1.7-API-Referenzen und Build decken keine Ingame-Kompatibilität mit RunAndGun, Prison-/Combat-Mods, Genen oder zusätzlichen On-hit-Effekten ab. Player.log und UN-Gunstprotokoll prüfen. AP23 und AP24 unverändert.

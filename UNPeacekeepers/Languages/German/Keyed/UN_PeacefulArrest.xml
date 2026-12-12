@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNA_Label>Gewaltfreie Festnahme</UNA_Label>
+  <UNA_Description>Einen ausbrechenden Gefangenen aus nächster Nähe fünf Spielsekunden lang festhalten. Der Gefangene kann normal zuschlagen; der Festnehmende schlägt nicht zurück. Bei Erfolg wird nur dieser Gefangene aus der Ausbruchsgruppe gelöst und zum Gefängnisbett gebracht. Ein erreichbares Gefängnisbett ist erforderlich.</UNA_Description>
+  <UNA_ActorUnavailable>Dieser Kolonist kann derzeit keine Festnahme durchführen.</UNA_ActorUnavailable>
+  <UNA_NoEscape>Es gibt keine ausbrechenden Gefangenen auf dieser Karte.</UNA_NoEscape>
+  <UNA_InvalidTarget>Wähle einen ausbrechenden, nicht kampfunfähigen Gefangenen deiner Kolonie.</UNA_InvalidTarget>
+  <UNA_Unreachable>Der Gefangene ist nicht erreichbar oder wird bereits festgenommen.</UNA_Unreachable>
+  <UNA_NoBed>Kein geeignetes erreichbares Gefängnisbett verfügbar.</UNA_NoBed>
+</LanguageData>

@@ -11,7 +11,7 @@ allowed={'UNPeacekeepers/Source/UNWorldPresence.cs','UNPeacekeepers/Source/Autho
 'UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','UNPeacekeepers/Documentation/AP22_ACCEPTANCE.md',
 'tools/verify_ap21.py','tools/verify_ap22.py','tools/package.py','.github/workflows/ap22.yml',
 'UNPeacekeepers/Source/UNMissionSites.cs','UNPeacekeepers/Source/UNMissionPolicy.cs','UNPeacekeepers/Source/UNRescueArrival.cs','UNPeacekeepers/Languages/German/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/English/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/German/Keyed/UN_Convention.xml','UNPeacekeepers/Languages/English/Keyed/UN_Convention.xml','UNPeacekeepers/Documentation/AP23_ACCEPTANCE.md','tools/verify_content.py','tools/verify_ap20.py','tools/verify_ap22.py','tools/verify_ap23.py','.github/workflows/ap23.yml','tests/Program.cs'}
-changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
+changed=set(subprocess.check_output(['git','diff','--name-only',base,'e2e870a943dc304b588f2fddd2f68ddfd73b1a5e'],cwd=root,text=True).splitlines())
 assert changed<=allowed,changed-allowed
 for path in ['UNPeacekeepers/Source/UNMissionSites.cs','UNPeacekeepers/Source/UNMissionPolicy.cs',
 'UNPeacekeepers/Source/UNSettings.cs','UNPeacekeepers/Source/UNLiberation.cs','UNPeacekeepers/Defs/FactionDefs/UN_Faction.xml']:

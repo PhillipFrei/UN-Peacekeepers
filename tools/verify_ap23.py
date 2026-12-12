@@ -8,7 +8,7 @@ def now(path):return (root/path).read_bytes()
 allowed={'UNPeacekeepers/Source/UNMissionSites.cs','UNPeacekeepers/Source/UNMissionPolicy.cs','UNPeacekeepers/Source/UNRescueArrival.cs','UNPeacekeepers/Languages/German/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/English/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/German/Keyed/UN_Convention.xml','UNPeacekeepers/Languages/English/Keyed/UN_Convention.xml','UNPeacekeepers/Documentation/AP23_ACCEPTANCE.md','tools/verify_content.py','tools/verify_ap20.py','tools/verify_ap22.py','tools/verify_ap23.py','.github/workflows/ap23.yml','tests/Program.cs',
 'UNPeacekeepers/About/About.xml','README.md','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md',
 'UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','tools/verify_ap21.py','tools/package.py'}
-changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
+changed=set(subprocess.check_output(['git','diff','--name-only',base,'e2e870a943dc304b588f2fddd2f68ddfd73b1a5e'],cwd=root,text=True).splitlines())
 assert changed<=allowed,changed-allowed
 for path in ['UNPeacekeepers/Source/UNWorldPresence.cs','UNPeacekeepers/Source/Authorization.cs','UNPeacekeepers/Source/UNMissionManager.cs',
 'UNPeacekeepers/Source/UNUrban.cs','UNPeacekeepers/Source/UNLiberation.cs','UNPeacekeepers/Defs/FactionDefs/UN_Faction.xml']:

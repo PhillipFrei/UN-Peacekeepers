@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UNA_Label>Nonviolent arrest</UNA_Label>
+  <UNA_Description>Restrain an escaping prisoner at close range for five game seconds. The prisoner can attack normally; the arresting colonist does not fight back. On success only that prisoner leaves the escape group and is escorted to a prison bed. Requires a reachable prison bed.</UNA_Description>
+  <UNA_ActorUnavailable>This colonist cannot perform an arrest right now.</UNA_ActorUnavailable>
+  <UNA_NoEscape>There are no escaping prisoners on this map.</UNA_NoEscape>
+  <UNA_InvalidTarget>Select a conscious escaping prisoner of your colony.</UNA_InvalidTarget>
+  <UNA_Unreachable>The prisoner is unreachable or already being restrained.</UNA_Unreachable>
+  <UNA_NoBed>No suitable reachable prison bed is available.</UNA_NoBed>
+</LanguageData>
