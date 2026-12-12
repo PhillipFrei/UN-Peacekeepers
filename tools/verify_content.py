@@ -266,9 +266,9 @@ print('AP16 native settings-list icon verified; no runtime patch needed.')
 
 # AP17: the cap is applied at all hostile spawn paths, not just storyteller points.
 policy=src('UNMissionPolicy')
-assert 'MaxMissionEnemies=150' in policy and 'Math.Min(MaxMissionEnemies,Math.Max(1,Math.Round(budget/75f' in policy
+assert 'MaxMissionEnemies=200' in policy and 'Math.Min(MissionEnemyCap(difficulty),Math.Max(1,Math.Round(budget/75f' in policy
 assert 'new HashSet<Pawn>(enemies.Where' in sites and 'existing.Add(p)' in sites
-assert 'return UNMissionPolicy.EnemySlots(existing.Count)' in sites
+assert 'return UNMissionPolicy.EnemySlots(existing.Count,difficulty)' in sites
 assert 'kind==6&&RemainingEnemySlots(map)==0' in sites
 assert 'center+new IntVec3(30,0,0),RemainingEnemySlots(map)' in sites
 assert 'count=Math.Min(count,RemainingEnemySlots(map))' in sites and 'i<count&&RemainingEnemySlots(map)>0' in sites

@@ -40,28 +40,62 @@ class Program
         Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,5f))==20,"Hard mission slider");
         Check(UNMissionPolicy.RescueGuardBudget(1000,1)==1500,"Storyteller scaling");
         Check(UNMissionPolicy.RescueGuardBudget(1000,2)==3000,"Slider applies once");
-        Check(UNMissionPolicy.MaxMissionEnemies==150,"Absolute mission enemy limit");
-        Check(UNMissionPolicy.RescueGuardCount(75*149)==149&&UNMissionPolicy.RescueGuardCount(75*150)==150&&UNMissionPolicy.RescueGuardCount(75*151)==150,"Medical cap boundary");
-        Check(UNMissionPolicy.RescueGuardCount(float.MaxValue)==150&&UNMissionPolicy.RescueGuardCount(float.PositiveInfinity)==150,"Extreme wealth saturates before integer conversion");
-        for(int existing=0;existing<=300;existing++)
-        for(int requested=0;requested<=300;requested++)
+        Check(UNMissionPolicy.MaxMissionEnemies==200,"Absolute mission enemy limit");
+        Check(UNMissionPolicy.MissionEnemyCap(.25f)==50&&UNMissionPolicy.MissionEnemyCap(.5f)==100&&
+            UNMissionPolicy.MissionEnemyCap(.75f)==150&&UNMissionPolicy.MissionEnemyCap(1f)==200&&
+            UNMissionPolicy.MissionEnemyCap(5f)==200,"Difficulty cap staircase");
+        Check(UNMissionPolicy.MissionEnemyCap(.3f)==60&&UNMissionPolicy.MissionEnemyCap(.7f)==140,"Percent rounding");
+        Check(UNMissionPolicy.MissionEnemyCap(float.NaN)==200&&UNMissionPolicy.MissionEnemyCap(float.NegativeInfinity)==50&&
+            UNMissionPolicy.MissionEnemyCap(float.PositiveInfinity)==200,"Invalid/extreme cap safety");
+        // Observed 106 uncapped guards at 25% implies approximately 21,200 storyteller points.
+        // Test the reference input without asserting that this was the actual game's point value.
+        foreach(float d in new[]{.25f,.5f,.75f,1f,5f})
         {
-            int accepted=UNMissionPolicy.LimitEnemySpawn(requested,existing);
-            Check(accepted==Math.Min(requested,Math.Max(0,150-existing)),"Remaining mission enemy slots");
-            int extra=UNMissionPolicy.LimitEnemySpawn(UNMissionPolicy.MilitaryDeficit(6,accepted),existing+accepted);
-            Check(existing>=150?accepted+extra==0:existing+accepted+extra<=150,"Native group and military fallback share one cap");
+            int cap=UNMissionPolicy.MissionEnemyCap(d);
+            Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(21200,d),d)==cap,"High-threat reference saturates at slider cap");
+            Check(UNMissionPolicy.RescueGuardCount(UNMissionPolicy.RescueGuardBudget(100,d),d)<cap,"Small colonies are not forced to cap");
+            Check(UNMissionPolicy.RescueGuardCount(75*(cap-1),d)==cap-1&&
+                UNMissionPolicy.RescueGuardCount(75*cap,d)==cap&&UNMissionPolicy.RescueGuardCount(75*(cap+1),d)==cap,"Medical cap boundary");
+            Check(UNMissionPolicy.RescueGuardCount(float.MaxValue,d)==cap&&UNMissionPolicy.RescueGuardCount(float.PositiveInfinity,d)==cap,"Extreme points saturate safely");
+            Check(UNMissionPolicy.RescueSpawnBudget(7950,50)==3750f&&UNMissionPolicy.RescueSpawnBudget(31800,200)==15000f,
+                "Excess headcount budget not converted into stronger guards");
+            Check(UNMissionPolicy.RescueSpawnBudget(300,4)==300&&UNMissionPolicy.RescueSpawnBudget(375,5)==375,"Normal guard power unchanged");
+            for(int existing=0;existing<=300;existing++)
+            for(int requested=0;requested<=300;requested++)
+            {
+                int accepted=UNMissionPolicy.LimitEnemySpawn(requested,existing,d);
+                Check(accepted==Math.Min(requested,Math.Max(0,cap-existing)),"Remaining mission enemy slots");
+                int extra=UNMissionPolicy.LimitEnemySpawn(UNMissionPolicy.MilitaryDeficit(6,accepted),existing+accepted,d);
+                Check(existing>=cap?accepted+extra==0:existing+accepted+extra<=cap,"Native group and military fallback share slider cap");
+            }
+            Check(UNMissionPolicy.EnemySlots(1,d)==cap-1&&UNMissionPolicy.EnemySlots(cap-1,d)==1&&UNMissionPolicy.EnemySlots(cap,d)==0,"Leader and existing opponents count");
+            Check(UNMissionPolicy.EnemySlots(int.MaxValue,d)==0&&UNMissionPolicy.EnemySlots(int.MinValue,d)==cap,"Safe slot bounds");
+            for(int existing=0;existing<=300;existing++)
+            {
+                int slots=UNMissionPolicy.EnemySlots(existing,d);
+                Check(UNMissionPolicy.SupportSpawnLimit(false,slots)==int.MaxValue,"Friendly support retains original scaling");
+                Check(UNMissionPolicy.SupportSpawnLimit(true,slots)==slots,"Hostile support consumes only remaining enemy slots");
+                int first=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,slots));
+                int second=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,UNMissionPolicy.EnemySlots(existing+first,d)));
+                Check(existing>=cap?first+second==0:existing+first+second<=cap,"Sequential hostile support respects slider cap");
+            }
         }
-        Check(UNMissionPolicy.EnemySlots(1)==149&&UNMissionPolicy.EnemySlots(149)==1&&UNMissionPolicy.EnemySlots(150)==0,"Leader and existing opponents count");
-        Check(UNMissionPolicy.EnemySlots(int.MaxValue)==0&&UNMissionPolicy.EnemySlots(int.MinValue)==150,"Safe slot bounds");
-        for(int existing=0;existing<=300;existing++)
+        Check(UNMissionPolicy.EdgeDepth(0,100,250,250)==0&&UNMissionPolicy.EdgeDepth(238,100,250,250)==11&&
+            UNMissionPolicy.EdgeDepth(237,100,250,250)==12,"Edge band boundaries");
+        Check(UNMissionPolicy.FairRescueEdge(11,144,400,400),"Fair border cell");
+        Check(!UNMissionPolicy.FairRescueEdge(12,100000,100000,0)&&
+            !UNMissionPolicy.FairRescueEdge(0,143,100000,0)&&
+            !UNMissionPolicy.FairRescueEdge(0,100000,399,0)&&
+            !UNMissionPolicy.FairRescueEdge(0,100000,9999,10000),"No center, entry overlap, patient proximity or distance advantage");
+        for(int x=0;x<250;x++)for(int z=0;z<250;z++)
         {
-            int slots=UNMissionPolicy.EnemySlots(existing);
-            Check(UNMissionPolicy.SupportSpawnLimit(false,slots)==int.MaxValue,"Friendly support retains original scaling");
-            Check(UNMissionPolicy.SupportSpawnLimit(true,slots)==slots,"Hostile support consumes only remaining enemy slots");
-            int first=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,slots));
-            int second=Math.Min(100,UNMissionPolicy.SupportSpawnLimit(true,UNMissionPolicy.EnemySlots(existing+first)));
-            Check(existing>=150?first+second==0:existing+first+second<=150,"Sequential hostile support respects cap");
+            long player=UNMissionPolicy.TileDistanceSquared(x,z,0,125);
+            long patient=UNMissionPolicy.TileDistanceSquared(x,z,125,125);
+            bool ok=UNMissionPolicy.FairRescueEdge(UNMissionPolicy.EdgeDepth(x,z,250,250),player,patient,15625);
+            if(ok)Check((x<12||x>=238||z<12||z>=238)&&player>=144&&patient>=15625,"Reference map fairness");
         }
+        Check(UNMissionPolicy.FairRescueEdge(0,249L*249,124L*124+125L*125,15625),"Opposite-side border candidate");
+        Console.WriteLine("AP23 difficulty cap, high-threat reference, guard budget and arrival geometry tests passed.");
         // The floor is independent of budget/difficulty, based on actual spawned count.
         for(int kind=-1;kind<=7;kind++)
         for(int actual=0;actual<=100;actual++)

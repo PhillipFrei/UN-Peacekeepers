@@ -11,7 +11,9 @@ for path in ['UNPeacekeepers/Defs/PawnKindDefs/UN_Pawns.xml','UNPeacekeepers/Def
              'UNPeacekeepers/Source/UNPawnEquipment.cs','UNPeacekeepers/Source/UNMissionSites.cs',
              'UNPeacekeepers/Source/UNMissionManager.cs','UNPeacekeepers/Source/UNMissionPolicy.cs',
              'UNPeacekeepers/Defs/AbilityDefs/UN_DeployShield.xml']:
-    assert old(path)==now(path),path
+    # AP23 explicitly changes these two mission files; AP20 is still checked against AP22.
+    checked=subprocess.check_output(['git','show','19cbd2b120ab539c1d63b8b07734e5b9462fbffd:'+path],cwd=root) if path.endswith(('/UNMissionSites.cs','/UNMissionPolicy.cs')) else now(path)
+    assert old(path)==checked,path
 exclusive={'UN_PeacekeeperArmor','UN_PeacekeeperHelmet','UN_ChargeRifle','UN_AbsoluteLiberation'}
 for file in ['UN_Equipment.xml','UN_AbsoluteLiberation.xml']:
     path='UNPeacekeepers/Defs/ThingDefs/'+file

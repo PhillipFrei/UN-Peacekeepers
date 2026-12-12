@@ -1,0 +1,46 @@
+name: AP23 RimWorld 1.6 and 1.7 builds and regression tests
+on:
+  push:
+    branches: [feature/ap23-mission-balance]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Validate XML, translations and AP1-23 regressions
+        run: |
+          python3 tools/verify_content.py
+          python3 tools/verify_regression.py
+          python3 tools/verify_ap20.py
+          python3 tools/verify_ap21.py
+          python3 tools/verify_ap22.py
+          python3 tools/verify_ap23.py
+      - name: Run existing and AP23 boundary tests
+        run: dotnet run --project tests/RulesTests.csproj -c Release
+      - name: Build RimWorld 1.6
+        run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.6
+      - name: Build RimWorld 1.7
+        run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.7
+      - name: Verify Harmony targets and XML API contracts for both versions
+        run: |
+          dotnet run --project tests/ApiContracts -c Release -- "$HOME/.nuget/packages/krafs.rimworld.ref/1.6.4871/ref/net472/Assembly-CSharp.dll"
+          dotnet run --project tests/ApiContracts -c Release -- "$HOME/.nuget/packages/krafs.rimworld.ref/1.7.5026-unstable/ref/net10.0/Assembly-CSharp.dll"
+      - name: Verify and package both builds
+        run: python3 tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UN-Peacekeepers-AP23-CI-base
+          path: |
+            UN_Peacekeepers_v0.3.6-alpha_AP23-CI-base.zip
+            UN_Peacekeepers_v0.3.6-alpha_AP23-CI-base.zip.sha256
+          if-no-files-found: error

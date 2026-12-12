@@ -406,6 +406,7 @@ namespace UNPeacekeepers
         public void RequestCompletion(bool success,UNMissionFailure reason=UNMissionFailure.Unknown)=>Finish(success,reason);
         private QuestPart_ExtraFaction custody;
         private bool started,generated,finished,shuttleSent,shuttleSatisfied,savedCollectionsMissing;
+        private bool arrivalGuardsPending;
         private int began=-1,nextPoll,failureReason;
         public UNMissionFailure FailureReason=>(UNMissionFailure)failureReason;
         private TransportShip shuttle;
@@ -778,6 +779,7 @@ namespace UNPeacekeepers
             Scribe_References.Look(ref supportedFaction,"unSupported");Scribe_References.Look(ref enemyFaction,"unEnemy");Scribe_References.Look(ref homeMap,"unHome");Scribe_References.Look(ref destination,"unDestination");
             Scribe_Collections.Look(ref goods,"unGoods",LookMode.Def);Scribe_Collections.Look(ref required,"unRequired",LookMode.Value);Scribe_Collections.Look(ref delivered,"unDelivered",LookMode.Value);Scribe_Collections.Look(ref baseRequired,"unBaseRequired",LookMode.Value);
             Scribe_Collections.Look(ref targets,"unTargets",LookMode.Reference);Scribe_Collections.Look(ref enemies,"unEnemies",LookMode.Reference);Scribe_Collections.Look(ref allies,"unAllies",LookMode.Reference);Scribe_Collections.Look(ref protectedThings,"unProtectedThings",LookMode.Reference);Scribe_Collections.Look(ref ownedStructures,"unOwnedStructures",LookMode.Reference);Scribe_Values.Look(ref supplement,"unSupplement");Scribe_Values.Look(ref achieved,"unAchieved");
+            Scribe_Values.Look(ref arrivalGuardsPending,"unArrivalGuardsPending",false);
             Scribe_Values.Look(ref bionicCase,"unBionicCase",false);Scribe_Values.Look(ref requiredLimbIndex,"unRequiredLimbIndex",-1);Scribe_Values.Look(ref requiredBionic,"unRequiredBionic");
             Scribe_Values.Look(ref started,"unStarted");Scribe_Values.Look(ref generated,"unGenerated");Scribe_Values.Look(ref finished,"unFinished");Scribe_Values.Look(ref shuttleSent,"unShuttleSent");Scribe_Values.Look(ref shuttleSatisfied,"unShuttleSatisfied");Scribe_Values.Look(ref began,"unBegan",-1);Scribe_References.Look(ref shuttle,"unShuttle");
             Scribe_Collections.Look(ref guestSince,"unGuestSince",LookMode.Value,LookMode.Value);
@@ -832,6 +834,10 @@ namespace UNPeacekeepers
         public void PollMission()
         {
             if(!started||finished||quest.State!=QuestState.Ongoing)return;
+            // Check arrival before the regular 250-tick poll throttle. Mission patients
+            // can already be player-faction pawns, so they cannot trigger this check.
+            if(arrivalGuardsPending&&RemainingTicks>0)TrySpawnArrivalGuards();
+            if(finished)return;
             if(Find.TickManager.TicksGame<nextPoll)return;nextPoll=Find.TickManager.TicksGame+250;
             if(HasGuestPhase&&AllGuestsDeparted()){Finish(true);return;}
             if(quest.TicksSinceAccepted>=durationTicks){Finish(false,UNMissionFailure.Deadline);return;}
@@ -1395,7 +1401,10 @@ namespace UNPeacekeepers
                 }
                 if(UNMissionPolicy.NeedsRescueGuards(kind))
                 {
-                    GenerateRescueGuards(map,center);
+                    // Map generation precedes the caravan/transport's actual entry.
+                    // The saved one-shot flag is set only for newly generated maps.
+                    arrivalGuardsPending=true;
+                    TrySpawnArrivalGuards();
                 }
                 else if(enemyFaction!=null)
                 {
@@ -1437,32 +1446,72 @@ namespace UNPeacekeepers
                 if(p!=null&&!p.Dead&&p.Faction!=null&&
                     (p.Faction==enemyFaction||p.Faction.HostileTo(Faction.OfPlayer)))
                     existing.Add(p);
-            return UNMissionPolicy.EnemySlots(existing.Count);
+            return UNMissionPolicy.EnemySlots(existing.Count,difficulty);
         }
         int SupportSlots(Map map,Faction faction)
         {
             bool hostile=faction!=null&&(faction==enemyFaction||faction.HostileTo(Faction.OfPlayer));
             return UNMissionPolicy.SupportSpawnLimit(hostile,hostile?RemainingEnemySlots(map):0);
         }
-        void GenerateRescueGuards(Map map,IntVec3 center)
+        void TrySpawnArrivalGuards()
         {
-            // Generate()'s persisted guard also protects reloads and repeat visits. Never
-            // top up an existing hostile group, including one supplied by another mod.
-            if(enemies.Count>0||map.mapPawns.AllPawnsSpawned.Any(p=>!p.Dead&&p.Faction!=null&&p.Faction.HostileTo(Faction.OfPlayer)))return;
+            if(!arrivalGuardsPending||finished||!UNMissionPolicy.NeedsRescueGuards(kind))return;
+            var map=destination?.Map;
+            if(map==null)return;
+            var arrivals=map.mapPawns.AllPawnsSpawned.Where(p=>p!=null&&!p.Dead&&
+                p.Faction==Faction.OfPlayer&&!targets.Contains(p)).Select(p=>p.Position).Distinct().ToList();
+            if(arrivals.Count==0)return;
+            var marker=HandoverMarker(map);
+            // Mark consumed before spawn; never duplicate groups after a partial failure or reload.
+            arrivalGuardsPending=false;
+            if(marker==null||targets.Any(p=>p==null||p.Dead))
+            {
+                Log.Warning("[UN Peacekeepers] AP23: rescue arrival has missing mission targets/marker; guards not duplicated.");
+                return;
+            }
+            var patients=targets.Where(p=>p.Spawned&&p.Map==map).Select(p=>p.Position).ToList();
+            patients.Add(marker.Position);
+            Rand.PushState(seed^0x17232023);
+            try{GenerateRescueGuards(map,marker.Position,arrivals,patients);}
+            finally{Rand.PopState();}
+        }
+        void GenerateRescueGuards(Map map,IntVec3 center,List<IntVec3> arrivals,List<IntVec3> patients)
+        {
+            // No new group on an externally occupied map: never move, remove or top up
+            // hostiles from another generator. Log this explicitly for diagnosis.
+            if(enemies.Count>0||map.mapPawns.AllPawnsSpawned.Any(p=>!p.Dead&&p.Faction!=null&&p.Faction.HostileTo(Faction.OfPlayer)))
+            {
+                Log.Message("[UN Peacekeepers] AP23 quest "+quest.id+": existing hostiles preserved; rescue generation skipped.");
+                return;
+            }
             if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
             if(enemyFaction==null){Finish(false,UNMissionFailure.Technical);return;}
-            // Old, unvisited saves did not store an enemy budget. Use their saved slider.
             if(enemyBudget<=0)enemyBudget=UNMissionPolicy.RescueGuardBudget(StorytellerUtility.DefaultThreatPointsNow(homeMap??map),difficulty);
-            int count=UNMissionPolicy.RescueGuardCount(enemyBudget);
-            // Hold a position away from the patients; the rescue remains possible on arrival.
-            IntVec3 guardPoint=CellFinder.RandomClosewalkCellNear((center+new IntVec3(35,0,0)).InBounds(map)?center+new IntVec3(35,0,0):center,map,8);
-            SpawnFighters(map,guardPoint,count,enemyBudget);
-            if(enemies.Count>0)LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(guardPoint,10f,35f),map,enemies);
+            int cap=UNMissionPolicy.MissionEnemyCap(difficulty);
+            int count=Math.Min(UNMissionPolicy.RescueGuardCount(enemyBudget,difficulty),RemainingEnemySlots(map));
+            var cells=UNRescueArrival.Select(map,center,arrivals,patients,count);
+            // No unfair central fallback and no compensating increase in per-guard power.
+            float spawnBudget=UNMissionPolicy.RescueSpawnBudget(enemyBudget,cells.Count);
+            if(cells.Count>0)
+            {
+                SpawnFighters(map,cells[0],cells.Count,spawnBudget,cells);
+                // Keep the existing defensive behavior, anchored in multiple border sectors.
+                foreach(var group in enemies.GroupBy(p=>UNRescueArrival.Sector(map,p.Position)))
+                {
+                    var force=group.ToList();
+                    if(force.Count>0)LordMaker.MakeNewLord(enemyFaction,new LordJob_DefendPoint(force[0].Position,10f,35f),map,force);
+                }
+            }
             foreach(var pawn in enemies)map.attackTargetsCache.UpdateTarget(pawn);
+            Log.Message("[UN Peacekeepers] AP23 quest "+quest.id+" rescue kind="+kind+" tier="+tier+
+                " difficulty="+difficulty+" budget="+enemyBudget+" cap="+cap+" requested="+count+
+                " eligibleEdgeCells="+cells.Count+" spawned="+enemies.Count+" arrivalCells="+arrivals.Count);
+            if(enemies.Count<count)Log.Warning("[UN Peacekeepers] AP23 quest "+quest.id+": fewer safe edge cells; no central fallback.");
         }
-        void SpawnFighters(Map map,IntVec3 point,int count,float budget)
+        void SpawnFighters(Map map,IntVec3 point,int count,float budget,List<IntVec3> exactCells=null)
         {
             count=Math.Min(count,RemainingEnemySlots(map));
+            if(exactCells!=null)count=Math.Min(count,exactCells.Count);
             if(count<=0)return;
             var options=UNMissionSites.Fighters(enemyFaction.def).ToList();
             if(options.Count==0)throw new InvalidOperationException("Mission enemy has no human combat pawn kinds.");
@@ -1471,8 +1520,9 @@ namespace UNPeacekeepers
             if(affordable.Count==0)affordable=options.Where(o=>o.kind.combatPower==options.Min(x=>x.kind.combatPower)).ToList();
             for(int i=0;i<count&&RemainingEnemySlots(map)>0;i++)
             {
+                if(exactCells!=null&&!UNRescueArrival.Free(map,exactCells[i]))continue;
                 var pawn=PawnGenerator.GeneratePawn(affordable.RandomElementByWeight(o=>Math.Max(.01f,o.selectionWeight)).kind,enemyFaction);
-                GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(point.InBounds(map)?point:map.Center,map,7),map);
+                GenSpawn.Spawn(pawn,exactCells!=null?exactCells[i]:CellFinder.RandomClosewalkCellNear(point.InBounds(map)?point:map.Center,map,7),map);
                 enemies.Add(pawn);
             }
         }

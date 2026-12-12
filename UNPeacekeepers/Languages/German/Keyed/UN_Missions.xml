@@ -26,7 +26,7 @@
   <UNM_Cancel>Auftrag abbrechen (−5 UN-Gunst)</UNM_Cancel>
   <UNM_CancelConfirm>Diesen angenommenen Auftrag abbrechen? Er gilt als gescheitert (−5 UN-Gunst); bereits abgegebene Waren werden nicht zurückgegeben.</UNM_CancelConfirm>
   <UNM_Difficulty>Missionsschwierigkeit: {0} %</UNM_Difficulty>
-  <UNM_DifficultyInfo>Skaliert Waren, Gegnerbudget und reguläres Silber. Gunst und Überschussumrechnung bleiben fest. Geänderte Konditionen werden vor Annahme erneut angezeigt; angenommene Aufträge behalten ihre Werte. Elite-Gunst +30 ist ein vorläufiger Balancewert.</UNM_DifficultyInfo>
+  <UNM_DifficultyInfo>Skaliert Waren, Gegnerbudget und reguläres Silber. Die erstmalig erzeugten Missionsgegner sind auf 50 bei 25 %, 100 bei 50 %, 150 bei 75 % und 200 ab 100 % begrenzt. Gunst und Überschussumrechnung bleiben fest. Geänderte Konditionen werden vor Annahme erneut angezeigt; angenommene Aufträge behalten ihre Werte. Elite-Gunst +30 ist ein vorläufiger Balancewert.</UNM_DifficultyInfo>
   <UNM_Supplement>Freiwillige Zusatzhilfe: {0}</UNM_Supplement>
   <UNM_Optional>Zusätzliche Hilfe ist möglich. Das Angebot läuft nach 3 Tagen ab; Nichtannahme ist folgenlos. Annahme zählt nicht gegen die fünf Missionsplätze, setzt aber die Inaktivitätsfrist zurück. Danach gelten eigenes Zeitlimit, volle Stufenbelohnung und −5 bei Scheitern. Das Ergebnis der Hauptmission bleibt bestehen.</UNM_Optional>
   <UNM_TermsChanged>Die Schwierigkeit wurde geändert. Die angezeigten Mengen und Belohnungen sind aktualisiert; bitte nochmals prüfen und dann annehmen.</UNM_TermsChanged>

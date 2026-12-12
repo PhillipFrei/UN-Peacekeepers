@@ -8,7 +8,7 @@
   <UNGC_Signed>Genfer Konvention unterzeichnet</UNGC_Signed>
   <UNGC_Declined>Genfer Konvention abgelehnt</UNGC_Declined>
   <UNGC_Result>Die UN-Gunst beträgt jetzt {0}.</UNGC_Result>
-  <UNGC_MissionThreat>Beim ersten Betreten der Einsatzkarte sind bewaffnete Gegner vor Ort. Ihre Stärke richtet sich nach den Storyteller-Bedrohungspunkten und dem UN-Missionsschwierigkeitsregler.</UNGC_MissionThreat>
+  <UNGC_MissionThreat>Beim ersten Eintreffen deiner Truppen werden eigene Missionsgegner an geeigneten Kartenrändern mit Abstand zu den Patienten erzeugt. Ihre Anzahl richtet sich nach Storyteller-Bedrohungspunkten und UN-Missionsschwierigkeit; bereits von Fremdmods erzeugte Gegner bleiben bestehen.</UNGC_MissionThreat>
   <UNGC_PrinciplesTitle>Humanitäre Grundsätze</UNGC_PrinciplesTitle>
   <UNGC_Principles>• Schutz der Zivilbevölkerung
 • Menschenwürdige Behandlung von Gefangenen

@@ -12,16 +12,41 @@ namespace UNPeacekeepers
         // 300 points / 75 = four early-game guards before the existing mission slider.
         public static float RescueGuardBudget(float threat,float difficulty)
             =>Math.Max(300f,Math.Max(0f,threat)*1.5f)*Math.Max(.25f,Math.Min(5f,difficulty));
-        public const int MaxMissionEnemies=150;
-        public static int EnemySlots(int existing)=>MaxMissionEnemies-Math.Min(MaxMissionEnemies,Math.Max(0,existing));
-        public static int LimitEnemySpawn(int requested,int existing)=>Math.Min(Math.Max(0,requested),EnemySlots(existing));
+        public const int MaxMissionEnemies=200;
+        // The slider applies once to the point budget and separately bounds the number
+        // of bodies; the latter is a ceiling, not a second point multiplier.
+        public static int MissionEnemyCap(float difficulty)
+            =>(int)Math.Round(MaxMissionEnemies*Math.Max(.25f,Math.Min(1f,float.IsNaN(difficulty)?1f:difficulty)),MidpointRounding.AwayFromZero);
+        public static int EnemySlots(int existing,float difficulty=1f)
+        {
+            int cap=MissionEnemyCap(difficulty);
+            return cap-Math.Min(cap,Math.Max(0,existing));
+        }
+        public static int LimitEnemySpawn(int requested,int existing,float difficulty=1f)
+            =>Math.Min(Math.Max(0,requested),EnemySlots(existing,difficulty));
         // A nominal support faction may have become hostile between offer and arrival.
         // Do not impose the enemy cap on actual friendly reinforcements.
         public static int SupportSpawnLimit(bool hostile,int remainingSlots)
             =>hostile?Math.Max(0,Math.Min(MaxMissionEnemies,remainingSlots)):int.MaxValue;
         // Clamp before integer conversion: huge modded storyteller budgets cannot overflow.
-        public static int RescueGuardCount(float budget)=>float.IsNaN(budget)?1:
-            (int)Math.Min(MaxMissionEnemies,Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero)));
+        public static int RescueGuardCount(float budget,float difficulty=1f)=>float.IsNaN(budget)?1:
+            (int)Math.Min(MissionEnemyCap(difficulty),Math.Max(1,Math.Round(budget/75f,MidpointRounding.AwayFromZero)));
+        // If the count is capped, do not transfer the unused budget into stronger guards.
+        public static float RescueSpawnBudget(float budget,int count)
+            =>count<=0||float.IsNaN(budget)?0f:
+                budget/75f>=count+.5f?75f*count:Math.Max(0f,budget);
+        public const int RescueEdgeDepth=12, RescuePlayerClearance=12, RescuePatientClearance=20;
+        public static int EdgeDepth(int x,int z,int width,int height)
+            =>Math.Min(Math.Min(x,width-1-x),Math.Min(z,height-1-z));
+        public static long TileDistanceSquared(int ax,int az,int bx,int bz)
+        {
+            long dx=(long)ax-bx,dz=(long)az-bz;
+            return dx*dx+dz*dz;
+        }
+        public static bool FairRescueEdge(int depth,long playerDistance,long patientDistance,long playerToPatients)
+            =>depth>=0&&depth<RescueEdgeDepth&&
+                playerDistance>=RescuePlayerClearance*RescuePlayerClearance&&
+                patientDistance>=RescuePatientClearance*RescuePatientClearance&&patientDistance>=playerToPatients;
         // Persisted state: 0 waiting, 1 offered, 2 signed, 3 declined.
         public static bool ResolveConvention(ref int state,bool accept)
         {if(state!=1)return false;state=accept?2:3;return true;}
