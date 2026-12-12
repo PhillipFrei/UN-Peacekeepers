@@ -7,7 +7,7 @@ required_design_docs = (
     'DESIGN_MASTER.md', 'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
     'NOTIFICATION_DESIGN.md', 'EQUIPMENT_DESIGN.md',
     'DESIGN_DECISIONS.md', 'DEVELOPMENT_RULES.md',
-    'APPROVED_ASSETS_SHA256.json', 'RELEASE_ACCEPTANCE.md', 'EMBLEM_AP9.md', 'AP14_ACCEPTANCE.md', 'MISSION_MARKER_AP15.md', 'MOD_ICON_AP16.md', 'URBAN_HANDOVER_AP18.md', 'AP19_ACCEPTANCE.md', 'AP20_ACCEPTANCE.md', 'AP21_ACCEPTANCE.md',
+    'APPROVED_ASSETS_SHA256.json', 'RELEASE_ACCEPTANCE.md', 'EMBLEM_AP9.md', 'AP14_ACCEPTANCE.md', 'MISSION_MARKER_AP15.md', 'MOD_ICON_AP16.md', 'URBAN_HANDOVER_AP18.md', 'AP19_ACCEPTANCE.md', 'AP20_ACCEPTANCE.md', 'AP21_ACCEPTANCE.md', 'AP22_ACCEPTANCE.md',
 )
 for name in required_design_docs:
     path = mod/'Documentation'/name
@@ -36,7 +36,7 @@ for version in ['1.6','1.7']:
     dll=mod/version/'Assemblies/UNPeacekeepers.dll'
     assert dll.read_bytes()[:2]==b'MZ' and dll.stat().st_size>10000
 assert ET.parse(mod/'LoadFolders.xml').getroot().find('v1.7') is not None
-out=root/'UN_Peacekeepers_v0.3.6-alpha_AP21-CI-base.zip'
+out=root/'UN_Peacekeepers_v0.3.6-alpha_AP22-CI-base.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for p in sorted(mod.rglob('*')):
         if p.is_file() and not {'Source','bin','obj'}.intersection(p.relative_to(mod).parts) and p.suffix != '.pdb':

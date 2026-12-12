@@ -21,6 +21,8 @@ namespace UNPeacekeepers
         public bool IsolationReady => isolationReady;
         private bool pendingNewGameGoodwill;
         private int nextMaintenanceTick = -1;
+        private int nextPresenceTick = -1;
+        private bool presenceReady;
         public Authorization(Game game) { }
         public static Authorization Instance => Current.Game?.GetComponent<Authorization>();
         public static bool Granted => Instance?.granted == true;
@@ -33,12 +35,23 @@ namespace UNPeacekeepers
             Scribe_Values.Look(ref granted, "unManufacturingGranted", false);
             Scribe_Values.Look(ref pendingNewGameGoodwill, "unPendingNewGameGoodwill", false);
         }
-        public override void StartedNewGame() { pendingNewGameGoodwill = true; nextMaintenanceTick = -1; }
-        public override void LoadedGame() { nextMaintenanceTick = -1; }
+        public override void StartedNewGame() { pendingNewGameGoodwill = true; nextMaintenanceTick = -1; nextPresenceTick = -1; presenceReady = false; }
+        public override void LoadedGame() { nextMaintenanceTick = -1; nextPresenceTick = -1; presenceReady = false; }
         public override void GameComponentTick()
         {
             if (Current.ProgramState != ProgramState.Playing || Find.FactionManager == null || Faction.OfPlayerSilentFail == null) return;
             int now = Find.TickManager.TicksGame;
+            if (!presenceReady)
+            {
+                // Let load callbacks and other faction-discovery mods finish first.
+                if (nextPresenceTick < 0) nextPresenceTick = now + 60;
+                else if (now >= nextPresenceTick)
+                {
+                    presenceReady = UNWorldPresence.Ensure();
+                    nextPresenceTick = now + 2500;
+                    if (presenceReady) nextMaintenanceTick = -1;
+                }
+            }
             if (nextMaintenanceTick < 0 || now >= nextMaintenanceTick)
             {
                 nextMaintenanceTick = now + 2500;

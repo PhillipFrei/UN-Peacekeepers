@@ -1,6 +1,6 @@
 # UN Peacekeepers 0.3.6 alpha — complete alpha release
 
-AP21.1 targets RimWorld **1.7** (also builds for 1.6). Absolute Liberation now uses nine randomized impact cells within a 22-cell radius, and reduces equipped pawn movement speed by 75%. Both base times are 20% above the original Doomsday launcher (4.5 s). See [AP21_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md).
+AP22 targets RimWorld **1.7** (also builds for 1.6). Missing UN faction and settlement are added after game start/load, using native world APIs, without rebuilding existing maps. AP21.1 Absolute Liberation uses nine randomized impact cells within a 22-cell radius, and reduces equipped pawn movement speed by 75%. Both base times are 20% above the original Doomsday launcher (4.5 s). See [AP21_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md).
 
 AP20 retained: Exclusive UN equipment, two fully equipped manual soldier kinds, four native debug actions, and **+150 kg** worn-armor cargo capacity. Optional Pawn Editor support; existing mission weapon distribution and approved graphics preserved. Installation and open in-game acceptance: [AP20_ACCEPTANCE.md](UNPeacekeepers/Documentation/AP20_ACCEPTANCE.md). GitHub CI packages require the approved AP19 graphic overlay before installation.
 

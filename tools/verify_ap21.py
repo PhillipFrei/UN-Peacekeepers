@@ -18,6 +18,9 @@ approved_paths={
 'UNPeacekeepers/Documentation/AP21_ACCEPTANCE.md',
 'tools/verify_ap20.py','tools/verify_ap21.py','tools/verify_regression.py','tools/package.py',
 'tests/RulesTests.csproj','tests/Program.cs','.github/workflows/ap21.yml',
+'UNPeacekeepers/Source/UNWorldPresence.cs','UNPeacekeepers/Source/Authorization.cs',
+'UNPeacekeepers/Languages/German/Keyed/UN_WorldPresence.xml','UNPeacekeepers/Languages/English/Keyed/UN_WorldPresence.xml',
+'UNPeacekeepers/Documentation/AP22_ACCEPTANCE.md','tools/verify_ap22.py','.github/workflows/ap22.yml',
 }
 changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
 assert changed<=approved_paths,changed-approved_paths
