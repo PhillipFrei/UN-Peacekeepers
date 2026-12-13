@@ -29,6 +29,15 @@ namespace UNPeacekeepers
                 .ThenBy(x=>x.pawn.thingIDNumber).First();
             score=ranked.score;return ranked.pawn;
         }
+        [HarmonyPatch(typeof(Pawn),nameof(Pawn.SetFaction))]
+        static class Rejoined
+        {
+            static void Postfix(Pawn __instance)
+            {
+                if(Current.ProgramState==ProgramState.Playing&&Eligible(__instance))
+                    UNUltimatum.Instance?.RestoreRejoinedPawn(__instance);
+            }
+        }
         // Only a completed native banishment qualifies, not an arbitrary faction
         // change, caravan, abduction, job change or removal from a map.
         [HarmonyPatch(typeof(PawnBanishUtility),nameof(PawnBanishUtility.Banish),new[]{typeof(Pawn),typeof(PlanetTile),typeof(bool)})]

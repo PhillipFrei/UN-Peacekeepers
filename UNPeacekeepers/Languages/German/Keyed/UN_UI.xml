@@ -35,7 +35,7 @@
   <UNUI_NewOffers>UN: Neue Missionsangebote verfügbar.</UNUI_NewOffers>
   <UNUI_CentralMissionSummary>Einsatzübersicht</UNUI_CentralMissionSummary>
   <UNUI_OpenQuestHint>Öffnet den laufenden Einsatz direkt im nativen Questbuch. Dort stehen aktuelle Fristen, Fortschritt und Bedingungen.</UNUI_OpenQuestHint>
-  <UNUI_LeaderHint>Anführer für eine mögliche Auslieferung benennen. Eine bereits festgelegte Zielperson eines laufenden Ultimatums oder Festnahmeauftrags kann nicht geändert werden.</UNUI_LeaderHint>
+  <UNUI_LeaderHint>Automatische Auswahl aus den drei dienstältesten freien erwachsenen Kolonisten. Die Verantwortung für offene Verstöße bleibt bis zur Erledigung bestehen.</UNUI_LeaderHint>
   <UNUI_RadioServices>Diplomatische Dienste</UNUI_RadioServices>
   <UNUI_RadioServicesHint>Wähle ein verfügbares Mandat, prüfe die militärischen Unterstützungsmöglichkeiten oder öffne die UN-Zentrale.</UNUI_RadioServicesHint>
   <UNUI_Requirements>Voraussetzungen</UNUI_Requirements>

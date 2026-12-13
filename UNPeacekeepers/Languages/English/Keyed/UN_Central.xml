@@ -41,7 +41,7 @@
   <UN_Central_AccessRules>ACCESS THRESHOLDS\nGoodwill|Access\n0|Ordinary UN orders\n+50|Advanced UN orders\n+75 and alliance|Reinforcements when deployment conditions are met; existing three-day cooldown, no goodwill charge\n+80|Elite orders\n+100 for 15 uninterrupted days|Permanent UN equipment manufacturing authorization. Ongoing probation resets below +100.\n−50 or worse|Military intervention against the colony</UN_Central_AccessRules>
   <UN_Central_InterventionRules>MILITARY ESCALATION\nGoodwill|Strength|Interval\n−50|×1.5|12 days\n−65|×2|9 days\n−80|×3|6 days\n−90|×4|4 days\n−100|×5|3 days\n\nValues interpolate between thresholds. First intervention after one day; subsequent timing starts from the last successful raid. Above −50 no new interventions begin. Actual storyteller points are multiplied by the goodwill factor and UN raid strength setting.</UN_Central_InterventionRules>
   <UN_Central_Leadership>Colony leadership</UN_Central_Leadership>
-  <UN_Central_SelectLeader>Choose your faction leader</UN_Central_SelectLeader>
+  <UN_Central_SelectLeader>Automatic leader selection</UN_Central_SelectLeader>
   <UN_Central_InactivityDue>Next inactivity penalty without a new acceptance</UN_Central_InactivityDue>
   <UN_Central_Environment>Environment – whole colony</UN_Central_Environment>
   <UN_Central_EnvironmentAction>Own pollution: next separate environmental penalty</UN_Central_EnvironmentAction>

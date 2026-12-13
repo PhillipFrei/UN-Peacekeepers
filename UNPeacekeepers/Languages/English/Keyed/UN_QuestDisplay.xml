@@ -39,7 +39,7 @@
   <UNQ_NextDeparture>Wait for every guest to depart safely.</UNQ_NextDeparture>
   <UNQ_GuestTime>Guest – {0} remaining</UNQ_GuestTime>
   <UNQ_UltimatumTarget>Selected leader: {0}</UNQ_UltimatumTarget>
-  <UNQ_NextLeader>Select a leader in UN Central.</UNQ_NextLeader>
+  <UNQ_NextLeader>The UN automatically identifies an eligible responsible leader.</UNQ_NextLeader>
   <UNQ_NextUltimatumHome>Bring the leader to a home map and wait for the pickup shuttle.</UNQ_NextUltimatumHome>
   <UNQ_LegacyProgress>Delivered: {0}/{1}</UNQ_LegacyProgress>
   <UNQ_NextLegacySupply>Deliver the remaining supplies through UN radio contact.</UNQ_NextLegacySupply>

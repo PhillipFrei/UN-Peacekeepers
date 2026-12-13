@@ -39,7 +39,7 @@
   <UNQ_NextDeparture>Sichere Abreise aller Gäste abwarten.</UNQ_NextDeparture>
   <UNQ_GuestTime>Gast – noch {0}</UNQ_GuestTime>
   <UNQ_UltimatumTarget>Ausgewählter Anführer: {0}</UNQ_UltimatumTarget>
-  <UNQ_NextLeader>Anführer in der UN-Zentrale auswählen.</UNQ_NextLeader>
+  <UNQ_NextLeader>Die UN ermittelt automatisch einen geeigneten verantwortlichen Anführer.</UNQ_NextLeader>
   <UNQ_NextUltimatumHome>Anführer zur Heimatkarte bringen und Abholshuttle abwarten.</UNQ_NextUltimatumHome>
   <UNQ_LegacyProgress>Abgegeben: {0}/{1}</UNQ_LegacyProgress>
   <UNQ_NextLegacySupply>Fehlende Hilfsgüter über die UN-Funkverbindung abgeben.</UNQ_NextLegacySupply>

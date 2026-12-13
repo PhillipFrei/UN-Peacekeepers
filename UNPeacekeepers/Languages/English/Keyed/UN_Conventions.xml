@@ -21,13 +21,13 @@
   <UNCrime_ArrestPending>Arrest pending: {0}. Named leader must be reachable on a home map.</UNCrime_ArrestPending>
   <UNCrime_ArrestTitle>UN – Targeted arrest operation</UNCrime_ArrestTitle>
   <UNCrime_LeaderLocked>The target of an active proceeding cannot be replaced.</UNCrime_LeaderLocked>
-  <UNCrime_LeaderStatus>Leader: {0} · unconsumed crime points over 10 days: {1}/100</UNCrime_LeaderStatus>
+  <UNCrime_LeaderStatus>Responsible leader: {0} · outstanding offence points: {1}/100</UNCrime_LeaderStatus>
   <UNCrime_NoCandidate>No eligible colonist on a loaded map</UNCrime_NoCandidate>
-  <UNCrime_NoLeader>Not selected</UNCrime_NoLeader>
+  <UNCrime_NoLeader>No eligible colonist</UNCrime_NoLeader>
   <UNCrime_UltimatumDelivered>Leader surrendered alive to the UN: {0}</UNCrime_UltimatumDelivered>
   <UNCrime_UltimatumRefused>UN ultimatum refused or expired</UNCrime_UltimatumRefused>
   <UNCrime_UltimatumStatus>UN ultimatum for {0} · {1:0.00} days remaining</UNCrime_UltimatumStatus>
-  <UNCrime_UltimatumTerms>At least 100 crime penalty points within ten days. Select your leader in UN Central and surrender them alive by UN shuttle within three days (+20 UN goodwill). The deadline runs even without selection. Expiry: −20 and a targeted arrest intervention.</UNCrime_UltimatumTerms>
+  <UNCrime_UltimatumTerms>At least 100 outstanding offence points. Surrender the automatically identified responsible leader alive by UN shuttle within three days (+20 UN goodwill). Banishment clears the outstanding points, death halves them; neither grants extra goodwill. Expiry: −20 and a targeted arrest intervention.</UNCrime_UltimatumTerms>
   <UNCrime_UltimatumTitle>UN surrender ultimatum</UNCrime_UltimatumTitle>
   <UNCrime_Experiment>Experiment on prisoner {0}: {1}</UNCrime_Experiment>
   <UNCrime_NegligentDeath>Negligent prisoner death: {0} ({1})</UNCrime_NegligentDeath>

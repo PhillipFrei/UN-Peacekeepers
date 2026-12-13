@@ -41,7 +41,7 @@
   <UN_Central_AccessRules>ZUGANGSSCHWELLEN\nGunst|Berechtigung\n0|Gewöhnliche UN-Aufträge\n+50|Fortgeschrittene UN-Aufträge\n+75 und Bündnis|Verstärkung bei erfüllten Einsatzbedingungen; unveränderte Abklingzeit von drei Tagen, kein eigener Gunstpreis\n+80|Elite-Aufträge\n+100 für 15 ununterbrochene Tage|Dauerhafte Herstellungsfreigabe für UN-Ausrüstung. Laufende Bewährung endet bei Gunst unter +100.\n−50 oder schlechter|Militärische Interventionen gegen die Kolonie</UN_Central_AccessRules>
   <UN_Central_InterventionRules>MILITÄRISCHE ESKALATION\nGunst|Stärke|Intervall\n−50|×1,5|12 Tage\n−65|×2|9 Tage\n−80|×3|6 Tage\n−90|×4|4 Tage\n−100|×5|3 Tage\n\nZwischenwerte werden stufenlos berechnet. Erste Intervention nach einem Spieltag; Folgeangriffe ab dem letzten erfolgreichen Raid. Über −50 beginnen keine neuen Interventionen. Tatsächliche Storyteller-Punkte werden mit Gunstfaktor und UN-Angriffsstärke multipliziert.</UN_Central_InterventionRules>
   <UN_Central_Leadership>Kolonieführung</UN_Central_Leadership>
-  <UN_Central_SelectLeader>Eigenen Fraktionsanführer wählen</UN_Central_SelectLeader>
+  <UN_Central_SelectLeader>Automatische Anführerbestimmung</UN_Central_SelectLeader>
   <UN_Central_InactivityDue>Nächster Inaktivitätsabzug ohne neue Auftragsannahme</UN_Central_InactivityDue>
   <UN_Central_Environment>Umwelt – gesamte Kolonie</UN_Central_Environment>
   <UN_Central_EnvironmentAction>Eigene Umweltbelastung: nächster separater Umweltabzug</UN_Central_EnvironmentAction>

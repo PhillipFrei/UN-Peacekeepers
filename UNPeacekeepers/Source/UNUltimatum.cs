@@ -51,22 +51,25 @@ namespace UNPeacekeepers
         }
         internal void ObserveViolation()
         {
+            if(!automaticInitialized)RefreshLeader();
             if(selectedLeader?.Dead==true)ResolveLeaderDeparture(selectedLeader,false);
+            RestoreRejoined();
             RefreshLeader();
         }
         void RestoreRejoined()
         {
             if(banishedDebt.Count==0)return;
-            foreach(var p in UNLeadership.Members())
-            {
-                if(!banishedDebt.TryGetValue(p.ThingID,out int points))continue;
-                banishedDebt.Remove(p.ThingID);
-                if(points<=0)continue;
-                if((UNCrimeMonitor.Instance?.UnconsumedPoints??0)==0&&!HasActive)
-                    selectedLeader=p;
-                UNCrimeMonitor.Instance?.RestoreBanishedPoints(points);
-                Messages.Message("UN27_Restored".Translate(p.LabelShortCap,points),MessageTypeDefOf.NegativeEvent,false);
-            }
+            foreach(var p in UNLeadership.Members())RestoreRejoinedPawn(p);
+        }
+        internal void RestoreRejoinedPawn(Pawn p)
+        {
+            if(!UNLeadership.Eligible(p)||!banishedDebt.TryGetValue(p.ThingID,out int points))return;
+            banishedDebt.Remove(p.ThingID);
+            if(points<=0)return;
+            if((UNCrimeMonitor.Instance?.UnconsumedPoints??0)==0&&!HasActive)
+                selectedLeader=p;
+            UNCrimeMonitor.Instance?.RestoreBanishedPoints(points);
+            Messages.Message("UN27_Restored".Translate(p.LabelShortCap,points),MessageTypeDefOf.NegativeEvent,false);
         }
         internal void ResolveLeaderDeparture(Pawn pawn,bool banished)
         {
@@ -118,6 +121,7 @@ namespace UNPeacekeepers
             ObserveCaptureReport(un);
             if(capturePending)
             {
+                if(captureTarget==null)captureTarget=selectedLeader;
                 if(captureTarget?.Dead==true)
                 {
                     var lost=captureTarget;

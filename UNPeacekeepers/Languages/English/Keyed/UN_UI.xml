@@ -35,7 +35,7 @@
   <UNUI_NewOffers>UN: New assignments are available.</UNUI_NewOffers>
   <UNUI_CentralMissionSummary>Operations overview</UNUI_CentralMissionSummary>
   <UNUI_OpenQuestHint>Opens the active operation in the native quest log, including current deadlines, progress and conditions.</UNUI_OpenQuestHint>
-  <UNUI_LeaderHint>Designate a leader for possible surrender. A target already assigned to an active ultimatum or pending arrest cannot be changed.</UNUI_LeaderHint>
+  <UNUI_LeaderHint>Automatically selected from the three longest-serving free adult colonists. Liability for outstanding offences remains until resolved.</UNUI_LeaderHint>
   <UNUI_RadioServices>Diplomatic services</UNUI_RadioServices>
   <UNUI_RadioServicesHint>Select an available mandate, review military assistance or open UN headquarters.</UNUI_RadioServicesHint>
   <UNUI_Requirements>Requirements</UNUI_Requirements>
