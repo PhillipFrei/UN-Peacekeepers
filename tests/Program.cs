@@ -377,6 +377,14 @@ class Program
             Check(UNPeacefulArrestPolicy.ShouldReturn((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0)==(mask==15),"AP25 return only after successful full hold");
         Check(UNPeacefulArrestPolicy.Adjacent(4,4,5,5)&&!UNPeacefulArrestPolicy.Adjacent(4,4,6,4),"AP25 adjacency");
         Console.WriteLine("AP25 arrest policy tests passed.");
+        foreach(UNGeneProcedurePolicy.Procedure mode in Enum.GetValues(typeof(UNGeneProcedurePolicy.Procedure)))
+        for(int mask=0;mask<4;mask++)
+        {
+            bool died=(mask&1)!=0,applied=(mask&2)!=0;
+            Check(UNGeneProcedurePolicy.Charge(mode,died,applied)==
+                (died||(mode!=UNGeneProcedurePolicy.Procedure.RipperCancel&&applied)),"AP26 completed treatment or actual lethal cancellation");
+        }
+        Console.WriteLine("AP26 gene procedure policy tests passed.");
         Console.WriteLine("All convention state, rescue scaling, prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }

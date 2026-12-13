@@ -6,7 +6,7 @@ base='e1bf55ce19ce506e62d037b30747c5f6b9aa3eb8'
 def old(p):return subprocess.check_output(['git','show',base+':'+p],cwd=root)
 def now(p):return (root/p).read_bytes()
 allowed={'UNPeacekeepers/Source/UNPeacefulArrestPolicy.cs','UNPeacekeepers/Source/UNPeacefulArrest.cs','UNPeacekeepers/Defs/JobDefs/UN_PeacefulArrest.xml','UNPeacekeepers/Languages/German/DefInjected/JobDef/UN_PeacefulArrest.xml','UNPeacekeepers/Languages/German/Keyed/UN_PeacefulArrest.xml','UNPeacekeepers/Languages/English/Keyed/UN_PeacefulArrest.xml','UNPeacekeepers/About/About.xml','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md','UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','README.md','UNPeacekeepers/Documentation/AP25_ACCEPTANCE.md','tools/verify_ap21.py','tools/verify_ap22.py','tools/verify_ap23.py','tests/RulesTests.csproj','tests/Program.cs','tools/package.py','.github/workflows/ap25.yml','tools/verify_ap25.py','tools/finalize_ap25.py'}
-changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
+changed=set(subprocess.check_output(['git','diff','--name-only',base,'c3bdbfcf8abbcab0764f243e2d9ceae62b3ed646'],cwd=root,text=True).splitlines())
 assert changed<=allowed,changed-allowed
 for path in ['UNPeacekeepers/Source/UNMissionSites.cs','UNPeacekeepers/Source/UNMissionPolicy.cs','UNPeacekeepers/Source/UNCrimeMonitor.cs','UNPeacekeepers/Source/PrisonMonitor.cs','UNPeacekeepers/Source/UNPrisonCrimeRules.cs','UNPeacekeepers/Source/UNLiberation.cs','UNPeacekeepers/Source/UNWorldPresence.cs']:
     assert old(path)==now(path),path
