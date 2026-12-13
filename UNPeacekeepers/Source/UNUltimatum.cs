@@ -17,9 +17,13 @@ namespace UNPeacekeepers
         bool capturePending;
         bool captureReportPending;
         int nextCheck,nextCaptureAttempt;
+        bool automaticInitialized;
+        double leaderScore;
+        Dictionary<string,int> banishedDebt=new Dictionary<string,int>();
         public UNUltimatum(Game game){}
         public static UNUltimatum Instance=>Current.Game?.GetComponent<UNUltimatum>();
         public Pawn SelectedLeader=>selectedLeader;
+        public string AutomaticLeaderText=>"UN27_LeaderAutomatic".Translate(selectedLeader?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),leaderScore.ToString("0.0"));
         public QuestPart_UNUltimatum Active=>Find.QuestManager.QuestsListForReading.Where(q=>q.State==QuestState.Ongoing).SelectMany(q=>q.PartsListForReading).OfType<QuestPart_UNUltimatum>().FirstOrDefault();
         public bool CaptureOperationActive=>capturePending||Find.Maps.Any(m=>m.lordManager.lords.Any(l=>l.LordJob is LordJob_UNCapture && l.ownedPawns.Count>0));
         public bool HasActive=>Active!=null||CaptureOperationActive;
@@ -33,37 +37,91 @@ namespace UNPeacekeepers
                 return "UNCrime_LeaderStatus".Translate(selectedLeader?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),UNCrimeMonitor.Instance?.UnconsumedPoints??0);
             }
         }
-        public void SelectLeaderMenu()
+        void RefreshLeader()
         {
+            var monitor=UNCrimeMonitor.Instance;
+            if(!automaticInitialized)
+            {
+                // Preserve an already issued AP26 target, not a manually chosen future target.
+                selectedLeader=Active?.target??(CaptureOperationActive?captureTarget:null);
+                automaticInitialized=true;
+            }
+            if(selectedLeader!=null&&(HasActive||(monitor?.UnconsumedPoints??0)>0))return;
+            selectedLeader=UNLeadership.Choose(out leaderScore);
+        }
+        internal void ObserveViolation()
+        {
+            if(selectedLeader?.Dead==true)ResolveLeaderDeparture(selectedLeader,false);
+            RefreshLeader();
+        }
+        void RestoreRejoined()
+        {
+            if(banishedDebt.Count==0)return;
+            foreach(var p in UNLeadership.Members())
+            {
+                if(!banishedDebt.TryGetValue(p.ThingID,out int points))continue;
+                banishedDebt.Remove(p.ThingID);
+                if(points<=0)continue;
+                if((UNCrimeMonitor.Instance?.UnconsumedPoints??0)==0&&!HasActive)
+                    selectedLeader=p;
+                UNCrimeMonitor.Instance?.RestoreBanishedPoints(points);
+                Messages.Message("UN27_Restored".Translate(p.LabelShortCap,points),MessageTypeDefOf.NegativeEvent,false);
+            }
+        }
+        internal void ResolveLeaderDeparture(Pawn pawn,bool banished)
+        {
+            if(pawn==null)return;
             var part=Active;
-            if(part?.target!=null || captureTarget!=null && capturePending){Messages.Message("UNCrime_LeaderLocked".Translate(),MessageTypeDefOf.RejectInput,false);return;}
-            var candidates=Find.Maps.SelectMany(m=>m.mapPawns.FreeColonistsSpawned).Where(p=>!p.Dead&&!p.IsSlave).Distinct().ToList();
-            var options=candidates.Select(p=>new FloatMenuOption(p.LabelShortCap,()=>{
-                selectedLeader=p;
-                if(part!=null)part.target=p;
-                if(capturePending)captureTarget=p;
-            })).ToList();
-            if(options.Count==0)options.Add(new FloatMenuOption("UNCrime_NoCandidate".Translate(),null));
-            Find.WindowStack.Add(new FloatMenu(options));
+            bool responsible=pawn==selectedLeader||pawn==part?.target||
+                (CaptureOperationActive&&pawn==captureTarget);
+            if(!responsible)return;
+            var monitor=UNCrimeMonitor.Instance;
+            int removed=monitor?.ReduceForLeaderDeparture(banished)??0;
+            if(banished&&removed>0)
+                banishedDebt[pawn.ThingID]=(banishedDebt.TryGetValue(pawn.ThingID,out int prior)?prior:0)+removed;
+            if(part?.target==pawn&&!part.resolved)
+            {
+                part.resolved=true;part.RecordResultName();part.RecordGoodwill(Authorization.GetUN()?.PlayerGoodwill,Authorization.GetUN()?.PlayerGoodwill);
+                part.departureResolution=banished?1:2;
+                part.failureReason=(int)UNMissionFailure.TargetLost;
+                part.quest.End(banished?QuestEndOutcome.Success:QuestEndOutcome.Fail);
+            }
+            if(captureTarget==pawn)
+            {
+                capturePending=false;captureReportPending=false;captureTarget=null;
+                foreach(var lord in Find.Maps.SelectMany(m=>m.lordManager.lords))
+                    if(lord.LordJob is LordJob_UNCapture job&&job.target==pawn)job.target=null;
+            }
+            selectedLeader=null;
+            // Do not wait for the next violation to choose a successor for residual debt.
+            selectedLeader=UNLeadership.Choose(out leaderScore);
+            Messages.Message((banished?"UN27_Banished":"UN27_Died").Translate(pawn.LabelShortCap,removed,monitor?.UnconsumedPoints??0),MessageTypeDefOf.NeutralEvent,false);
         }
         public override void ExposeData()
         {
             Scribe_References.Look(ref captureQuest,"unCaptureQuest");
             Scribe_References.Look(ref selectedLeader,"unSelectedLeader");Scribe_References.Look(ref captureTarget,"unCaptureTarget");
             Scribe_Values.Look(ref captureReportPending,"unCaptureReportPending",false);
+            Scribe_Values.Look(ref automaticInitialized,"unAutomaticLeaderInitialized",false);
+            Scribe_Values.Look(ref leaderScore,"unAutomaticLeaderScore",0d);
+            Scribe_Collections.Look(ref banishedDebt,"unBanishedLeaderDebt",LookMode.Value,LookMode.Value);
+            if(Scribe.mode==LoadSaveMode.PostLoadInit)banishedDebt=banishedDebt??new Dictionary<string,int>();
             Scribe_Values.Look(ref capturePending,"unCapturePending",false);Scribe_Values.Look(ref nextCaptureAttempt,"unCaptureNextAttempt",0);
         }
         public override void GameComponentTick()
         {
             int now=Find.TickManager.TicksGame;if(now<nextCheck)return;nextCheck=now+250;
             var un=Authorization.GetUN();if(un==null||un.defeated||un.deactivated)return;
+            RefreshLeader();
+            if(selectedLeader?.Dead==true)ResolveLeaderDeparture(selectedLeader,false);
+            RestoreRejoined();
             ObserveCaptureReport(un);
             if(capturePending)
             {
                 if(captureTarget?.Dead==true)
                 {
                     var lost=captureTarget;
-                    capturePending=false;captureTarget=null;
+                    ResolveLeaderDeparture(lost,false);
                     UNNotice.EventLetter("UNN_ArrestClosedTitle","UNN_ArrestCancelledBody".Translate(lost.LabelShortCap).ToString(),
                         LetterDefOf.NeutralEvent,quest:captureQuest);
                     return;
@@ -75,20 +133,20 @@ namespace UNPeacekeepers
                 }
                 return;
             }
-            if(HasActive||UNCrimeMonitor.Instance==null||UNCrimeMonitor.Instance.UnconsumedPoints<100)return;
+            if(HasActive||UNCrimeMonitor.Instance==null||UNCrimeMonitor.Instance.UnconsumedPoints<100||selectedLeader==null||selectedLeader.Dead)return;
             var quest=Quest.MakeRaw();quest.root=DefDatabase<QuestScriptDef>.GetNamed("UN_AccountabilityUltimatum");
             quest.name="UNCrime_UltimatumTitle".Translate();quest.description="UNCrime_UltimatumTerms".Translate();
-            var part=new QuestPart_UNUltimatum{inSignalEnable=quest.InitiateSignal,deadline=now+180000,target=selectedLeader?.Dead==false&&selectedLeader.Faction==Faction.OfPlayer?selectedLeader:null};
+            var part=new QuestPart_UNUltimatum{inSignalEnable=quest.InitiateSignal,deadline=now+180000,target=selectedLeader};
             quest.AddPart(part);Find.QuestManager.Add(quest);quest.Accept(null);
             int triggeringPoints=UNCrimeMonitor.Instance.UnconsumedPoints;
-            UNCrimeMonitor.Instance.ConsumePoints();
+            UNCrimeMonitor.Instance.LockPoints();
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_UltimatumTitle".Translate());
             string ultimatumBody="UNN_UltimatumBody".Translate(triggeringPoints,
                 part.target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString(),
                 UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(part.deadline,Find.TickManager.TicksGame))).ToString();
             UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig,
                 part.target!=null&&CameraJumper.CanJump(part.target)?new LookTargets(part.target):LookTargets.Invalid,quest);
-            if(part.target==null)SelectLeaderMenu();
+
         }
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
         {
@@ -115,6 +173,7 @@ namespace UNPeacekeepers
             part.RecordResultName();
             part.RecordGoodwill(before,after);
             part.quest.End(QuestEndOutcome.Success);
+            UNCrimeMonitor.Instance?.ConsumePoints();
             if(selectedLeader==part.target)selectedLeader=null;
             // Only the verified departure path calls Surrender; boarding alone is not success.
             if(part.quest.State==QuestState.EndedSuccess)
@@ -129,6 +188,7 @@ namespace UNPeacekeepers
             var parms=new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=un,tile=map.Tile,points=Math.Max(300f,StorytellerUtility.DefaultThreatPointsNow(map)*UNMod.Strength)};
             var pawns=PawnGroupMakerUtility.GeneratePawns(parms).Where(p=>p.RaceProps.Humanlike).ToList();
             if(pawns.Count==0)return false;
+            UNCommanders.Ensure(pawns,un);
             foreach(var p in pawns)
             {
                 // Capture detail carries clubs, not ranged demolition weapons. Equipment defs are untouched.
@@ -153,6 +213,7 @@ namespace UNPeacekeepers
             if(!confirmed&&target?.Dead!=true&&active)return;
             // This flag is notification-only; do not terminate or otherwise alter the operation.
             captureReportPending=false;
+            if(confirmed){UNCrimeMonitor.Instance?.ConsumePoints();if(selectedLeader==target)selectedLeader=null;}
             string result=confirmed?"UNN_ArrestConfirmed":target?.Dead==true?"UNN_ArrestTargetDead":"UNN_ArrestUnverified";
             string name=target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString();
             UNNotice.EventLetter("UNN_ArrestClosedTitle",result.Translate(name).ToString(),LetterDefOf.NeutralEvent,
@@ -161,7 +222,7 @@ namespace UNPeacekeepers
     }
     public sealed class QuestPart_UNUltimatum:QuestPartActivable
     {
-        public Pawn target;public int deadline,failureReason;public bool resolved,deadlineNoticeSent;
+        public Pawn target;public int deadline,failureReason,departureResolution;public bool resolved,deadlineNoticeSent;
         string resultName;
         int recordedBefore=UNSettlementReport.Unknown,recordedAfter=UNSettlementReport.Unknown;
         internal void RecordGoodwill(int? before,int? after)
@@ -191,10 +252,12 @@ namespace UNPeacekeepers
             var blocks=new List<UNQuestDisplay.Block>();
             if(quest==null)return blocks;
             blocks.Add(new UNQuestDisplay.Block("UNUI_Progress",UNQuestDisplay.Header(quest,UNMissionPolicy.TicksUntil(deadline,Find.TickManager.TicksGame))));
-            if(quest.State==QuestState.EndedFailed)blocks.Add(new UNQuestDisplay.Block("UNUI_Result",UNQuestDisplay.Failed((UNMissionFailure)failureReason)));
+            if(quest.State==QuestState.EndedFailed&&departureResolution==0)blocks.Add(new UNQuestDisplay.Block("UNUI_Result",UNQuestDisplay.Failed((UNMissionFailure)failureReason)));
             string name=resultName??target?.LabelShortCap.ToString()??"UNCrime_NoLeader".Translate().ToString();
             blocks.Add(new UNQuestDisplay.Block("UNQ_TargetStatus","UNQ_UltimatumTarget".Translate(name)));
             if(quest.State==QuestState.Ongoing)blocks.Add(new UNQuestDisplay.Block("UNUI_NextStep",PickupStatus()));
+            else if(departureResolution!=0)
+                blocks.Add(new UNQuestDisplay.Block("UNUI_Result",(departureResolution==1?"UN27_BanishOutcome":"UN27_DeathOutcome").Translate()));
             else if(quest.State==QuestState.EndedSuccess)
                 blocks.Add(new UNQuestDisplay.Block("UNUI_Result","UNQ_UltimatumCompleted".Translate()));
             if(quest.State==QuestState.EndedSuccess||quest.State==QuestState.EndedFailed)
@@ -211,11 +274,13 @@ namespace UNPeacekeepers
                     yield return new GlobalTargetInfo(shuttle.shipThing);
             }
         }
-        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);Scribe_Values.Look(ref resultName,"unUltimatumResultName");Scribe_Values.Look(ref recordedBefore,"unRecordedUltimatumBefore",UNSettlementReport.Unknown);Scribe_Values.Look(ref recordedAfter,"unRecordedUltimatumAfter",UNSettlementReport.Unknown);}
+        public override void ExposeData(){base.ExposeData();Scribe_References.Look(ref target,"target");Scribe_Values.Look(ref deadline,"deadline");Scribe_Values.Look(ref resolved,"resolved");Scribe_Values.Look(ref failureReason,"unFailureReason",0);Scribe_Values.Look(ref departureResolution,"unLeaderDepartureResolution",0);Scribe_References.Look(ref shuttle,"shuttle");Scribe_Values.Look(ref nextShuttle,"nextShuttle");Scribe_Values.Look(ref satisfied,"satisfied",false);Scribe_Values.Look(ref deadlineNoticeSent,"unDeadlineNoticeSent",false);Scribe_Values.Look(ref resultName,"unUltimatumResultName");Scribe_Values.Look(ref recordedBefore,"unRecordedUltimatumBefore",UNSettlementReport.Unknown);Scribe_Values.Look(ref recordedAfter,"unRecordedUltimatumAfter",UNSettlementReport.Unknown);}
         public override void QuestPartTick()
         {
             base.QuestPartTick();if(resolved)return;int now=Find.TickManager.TicksGame;
-            if(now>=deadline||target?.Dead==true){UNUltimatum.Instance?.Fail(this,now>=deadline?UNMissionFailure.Deadline:UNMissionFailure.TargetLost);return;}
+            if(target?.Dead==true){UNUltimatum.Instance?.ResolveLeaderDeparture(target,false);return;}
+            if(target==null){target=UNUltimatum.Instance?.SelectedLeader;}
+            if(now>=deadline){UNUltimatum.Instance?.Fail(this,UNMissionFailure.Deadline);return;}
             if(!deadlineNoticeSent&&UNMissionPolicy.TicksUntil(deadline,now)<=60000)
             {
                 deadlineNoticeSent=true;

@@ -278,8 +278,7 @@ namespace UNPeacekeepers
                 if(ultimatum.Active?.quest is Quest accountability&&UNQuestDisplay.CanOpen(accountability))
                     Label(width,ref y,"UNUI_AccountabilityQuestHint".Translate(),Amber);
                 else Label(width,ref y,ultimatum.StatusText,ultimatum.HasActive?Amber:Muted);
-                ActionButton(width,ref y,"UN_Central_SelectLeader".Translate(),ultimatum.SelectLeaderMenu,
-                    tooltip:"UNUI_LeaderHint".Translate());
+                Label(width,ref y,ultimatum.AutomaticLeaderText,Muted);
             }
         }
         private void ActionButton(float width,ref float y,string label,Action action,bool primary=false,string tooltip=null)

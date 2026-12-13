@@ -12,7 +12,7 @@ namespace UNPeacekeepers
         static void Postfix(Pawn __0)
         {
             var pawn=__0;
-            if(pawn?.kindDef?.defName!="UN_Peacekeeper"||!UNContact.IsUN(pawn.Faction)||pawn.equipment==null||
+            if((pawn?.kindDef?.defName!="UN_Peacekeeper"&&!UNCommanders.IsCommander(pawn))||!UNContact.IsUN(pawn.Faction)||pawn.equipment==null||
                 !pawn.RaceProps.ToolUser||!pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)||
                 pawn.WorkTagIsDisabled(WorkTags.Violent)||pawn.WorkTagIsDisabled(WorkTags.Shooting))return;
             try

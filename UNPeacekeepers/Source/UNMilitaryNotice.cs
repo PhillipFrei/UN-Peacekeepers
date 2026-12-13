@@ -15,7 +15,7 @@ namespace UNPeacekeepers
         sealed class Dispatch
         {
             public Faction faction;
-            public bool hostile;
+            public bool hostile,commanderAssigned;
             public readonly List<ChoiceLetter> letters=new List<ChoiceLetter>();
         }
         [ThreadStatic] static Dispatch current;
@@ -39,6 +39,20 @@ namespace UNPeacekeepers
                 catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Native military letter styling failed: "+ex,83197019);}
             }
             return success;
+        }
+        // Only the explicit hostile UN incident scope, never ordinary native or friendly groups.
+        [HarmonyPatch(typeof(PawnGroupMakerUtility),nameof(PawnGroupMakerUtility.GeneratePawns))]
+        static class AssignCommander
+        {
+            static void Postfix(PawnGroupMakerParms __0,ref IEnumerable<Pawn> __result)
+            {
+                var scope=current;
+                if(scope==null||!scope.hostile||scope.commanderAssigned||__0?.faction!=scope.faction||
+                    !UNContact.IsUN(scope.faction)||__0.groupKind!=PawnGroupKindDefOf.Combat)return;
+                var pawns=__result.ToList();
+                scope.commanderAssigned=UNCommanders.Ensure(pawns,scope.faction);
+                __result=pawns;
+            }
         }
         [HarmonyPatch]
         static class ReceiveNativeLetter

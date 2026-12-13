@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UN27_LeaderAutomatic>Automatisch anerkannter Anführer: {0} (Bewertung bei Auswahl: {1}/100)</UN27_LeaderAutomatic>
+  <UN27_Restored>{0} ist wieder Koloniemitglied. {1} durch Verbannung getilgte UN-Verstoßpunkte wurden wiederhergestellt.</UN27_Restored>
+  <UN27_Banished>Verantwortlicher Anführer {0} verbannt: {1} Verstoßpunkte getilgt. Offen: {2}.</UN27_Banished>
+  <UN27_Died>Verantwortlicher Anführer {0} gestorben: {1} Verstoßpunkte getilgt. Offen: {2}.</UN27_Died>
+  <UN27_BanishOutcome>Verantwortlicher Anführer verbannt; offene Verstöße getilgt. Keine zusätzliche Gunst.</UN27_BanishOutcome>
+  <UN27_DeathOutcome>Verantwortlicher Anführer gestorben; offene Verstoßpunkte halbiert. Keine zusätzliche Gunst.</UN27_DeathOutcome>
+</LanguageData>

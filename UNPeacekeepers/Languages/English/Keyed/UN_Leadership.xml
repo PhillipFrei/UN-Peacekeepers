@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UN27_LeaderAutomatic>Automatically recognized leader: {0} (score at selection: {1}/100)</UN27_LeaderAutomatic>
+  <UN27_Restored>{0} rejoined the colony. {1} UN offence points forgiven by banishment were restored.</UN27_Restored>
+  <UN27_Banished>Responsible leader {0} banished: {1} offence points cleared. Outstanding: {2}.</UN27_Banished>
+  <UN27_Died>Responsible leader {0} died: {1} offence points cleared. Outstanding: {2}.</UN27_Died>
+  <UN27_BanishOutcome>Responsible leader banished; outstanding offences cleared. No additional goodwill.</UN27_BanishOutcome>
+  <UN27_DeathOutcome>Responsible leader died; outstanding offence points halved. No additional goodwill.</UN27_DeathOutcome>
+</LanguageData>

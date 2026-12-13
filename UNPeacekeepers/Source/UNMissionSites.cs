@@ -744,7 +744,7 @@ namespace UNPeacekeepers
             if(homeMap==null||!Find.Maps.Contains(homeMap)||supportedFaction==null||supportedFaction.defeated||supportedFaction.deactivated)return false;
             if(destination!=null && (!destination.Spawned||destination.Faction!=supportedFaction))return false;
             if(destination==null && (Find.WorldObjects.AnyWorldObjectAt(tile)||UNMissionSites.Pending.Any(o=>o!=this&&o.tile==tile)))return false;
-            if(kind==6&&(targets.Count!=1||targets[0]==null||targets[0].Dead||targets[0].Spawned||targets[0].ParentHolder!=null||!Find.WorldPawns.Contains(targets[0])||UNMissionSites.Pending.Any(o=>o!=this&&o.targets.Contains(targets[0]))))return false;
+            if(kind==6&&(targets.Count!=1||targets[0]==null||targets[0]!=enemyFaction?.leader||targets[0].Dead||targets[0].Spawned||targets[0].ParentHolder!=null||!Find.WorldPawns.Contains(targets[0])||UNMissionSites.Pending.Any(o=>o!=this&&o.targets.Contains(targets[0]))))return false;
             if(UNMissionPolicy.NeedsRescueGuards(kind))
             {
                 if(!UNMissionSites.ValidRescueEnemy(enemyFaction,supportedFaction))enemyFaction=UNMissionSites.RescueEnemy(supportedFaction);
@@ -1396,7 +1396,7 @@ namespace UNPeacekeepers
                 else
                 {
                     var leader=targets[0];
-                    if(leader.Dead||leader.Spawned||leader.ParentHolder!=null){Finish(false,UNMissionFailure.TargetLost);return;}
+                    if(leader!=enemyFaction?.leader||leader.Dead||leader.Spawned||leader.ParentHolder!=null){Finish(false,UNMissionFailure.TargetLost);return;}
                     Find.WorldPawns.RemovePawn(leader);GenSpawn.Spawn(leader,CellFinder.RandomClosewalkCellNear(center,map,8),map);enemies.Add(leader);
                 }
                 if(UNMissionPolicy.NeedsRescueGuards(kind))

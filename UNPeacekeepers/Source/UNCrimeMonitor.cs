@@ -12,8 +12,8 @@ namespace UNPeacekeepers
     public sealed class UNCrimeEvent:IExposable
     {
         public int tick,points;
-        public bool consumed;
-        public void ExposeData(){Scribe_Values.Look(ref tick,"tick");Scribe_Values.Look(ref points,"points");Scribe_Values.Look(ref consumed,"consumed");}
+        public bool consumed,accountabilityLocked;
+        public void ExposeData(){Scribe_Values.Look(ref tick,"tick");Scribe_Values.Look(ref points,"points");Scribe_Values.Look(ref consumed,"consumed");Scribe_Values.Look(ref accountabilityLocked,"unAccountabilityLocked",false);}
     }
     public sealed class UNAttackRecord:IExposable
     {
@@ -30,12 +30,33 @@ namespace UNPeacekeepers
         int nextCheck;
         public UNCrimeMonitor(Game game){}
         public static UNCrimeMonitor Instance=>Current.Game?.GetComponent<UNCrimeMonitor>();
-        public int UnconsumedPoints=>events.Where(e=>!e.consumed && UNCrimePolicy.InWindow(Find.TickManager.TicksGame,e.tick)).Sum(e=>e.points);
+        bool Open(UNCrimeEvent e)=>UNLeadershipPolicy.Open(e.consumed,e.accountabilityLocked,UNCrimePolicy.InWindow(Find.TickManager.TicksGame,e.tick));
+        public int UnconsumedPoints=>events.Where(Open).Sum(e=>e.points);
+        internal void LockPoints(){foreach(var e in events.Where(Open))e.accountabilityLocked=true;}
+        internal bool HasLockedPoints=>events.Any(e=>!e.consumed&&e.accountabilityLocked&&e.points>0);
+        internal int ReduceForLeaderDeparture(bool banished)
+        {
+            int before=UnconsumedPoints;
+            int remaining=banished?0:UNLeadershipPolicy.AfterDeath(before), keep=remaining;
+            foreach(var e in events.Where(Open).ToList())
+            {
+                int next=Math.Min(e.points,keep);keep-=next;e.points=next;
+                if(next==0)e.consumed=true;
+                else e.accountabilityLocked=true;
+            }
+            return before-remaining;
+        }
+        internal void RestoreBanishedPoints(int points)
+        {
+            if(points>0)events.Add(new UNCrimeEvent{tick=Find.TickManager.TicksGame,points=points,accountabilityLocked=true});
+        }
         public void ConsumePoints(){foreach(var e in events)e.consumed=true;}
         public static void ObserveExistingPenalty(int rawPoints,string reason)
         {
             if(rawPoints<=0||Instance==null)return;
-            Instance.events.Add(new UNCrimeEvent{tick=Find.TickManager.TicksGame,points=rawPoints});
+            UNUltimatum.Instance?.ObserveViolation();
+            Instance.events.Add(new UNCrimeEvent{tick=Find.TickManager.TicksGame,points=rawPoints,
+                accountabilityLocked=Instance.HasLockedPoints||UNUltimatum.Instance?.HasActive==true});
             PrisonMonitor.Instance?.BlockRecovery();
         }
         public static void RecordCrime(int rawPoints,string reason,string uniqueEventKey=null,UNNoticeTarget target=null)
@@ -67,7 +88,7 @@ namespace UNPeacekeepers
         public override void GameComponentTick()
         {
             int now=Find.TickManager.TicksGame;if(now<nextCheck)return;nextCheck=now+250;
-            events.RemoveAll(e=>!UNCrimePolicy.InWindow(now,e.tick));
+            events.RemoveAll(e=>(e.consumed||!e.accountabilityLocked)&&!UNCrimePolicy.InWindow(now,e.tick));
             foreach(var key in seen.Where(k=>now>=k.Value).Select(k=>k.Key).ToList())seen.Remove(key);
             foreach(var key in defense.Where(k=>now>=k.Value).Select(k=>k.Key).ToList())defense.Remove(key);
             var current=new HashSet<string>();
