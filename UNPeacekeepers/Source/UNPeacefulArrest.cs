@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -32,7 +30,7 @@ namespace UNPeacekeepers
             =>RestUtility.FindBedFor(target,actor,true,false,GuestStatus.Prisoner);
         static void Reject(string key)=>Messages.Message(key.Translate(),MessageTypeDefOf.RejectInput,false);
 
-        static void Order(Pawn actor,Pawn target)
+        internal static void Order(Pawn actor,Pawn target)
         {
             if(!ActorReady(actor)||!Escaping(target)||actor.Map!=target.Map)
             {Reject("UNA_InvalidTarget");return;}
@@ -45,35 +43,6 @@ namespace UNPeacekeepers
             if(def==null){Reject("UNA_Unreachable");return;}
             actor.jobs.TryTakeOrderedJob(JobMaker.MakeJob(def,target,bed));
         }
-        [HarmonyPatch(typeof(Pawn),nameof(Pawn.GetGizmos))]
-        static class GizmoPatch
-        {
-            static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result,Pawn __instance)
-            {
-                foreach(var g in __result)yield return g;
-                if(!__instance.Spawned||!__instance.IsColonistPlayerControlled||!__instance.RaceProps.Humanlike)yield break;
-                var actor=__instance;
-                var command=new Command_Action{
-                    defaultLabel="UNA_Label".Translate(),defaultDesc="UNA_Description".Translate(),
-                    icon=ContentFinder<Texture2D>.Get("UN/Emblem",false),
-                    action=()=>{
-                        if(!ActorReady(actor)){Reject("UNA_ActorUnavailable");return;}
-                        var parameters=new TargetingParameters{
-                            canTargetPawns=true,canTargetHumans=true,canTargetAnimals=false,
-                            canTargetMechs=false,canTargetSelf=false,canTargetLocations=false,
-                            canTargetBuildings=false,canTargetItems=false,
-                            validator=t=>Escaping(t.Thing as Pawn)&&t.Thing.Map==actor.Map
-                        };
-                        Find.Targeter.BeginTargeting(parameters,t=>Order(actor,t.Thing as Pawn),actor);
-                    }
-                };
-                if(!ActorReady(actor))command.Disable("UNA_ActorUnavailable".Translate());
-                else if(!actor.Map.mapPawns.AllPawnsSpawned.Any(Escaping))
-                    command.Disable("UNA_NoEscape".Translate());
-                yield return command;
-            }
-        }
-
         // Restrict only the active holder's outgoing attacks. The prisoner, other
         // colonists, turrets and all crime/damage accounting remain untouched.
         [HarmonyPatch(typeof(Pawn),nameof(Pawn.TryStartAttack))]
@@ -107,6 +76,35 @@ namespace UNPeacekeepers
                         return false;
                 return true;
             }
+        }
+    }
+
+    // Native RimWorld 1.6/1.7 discovers concrete FloatMenuOptionProviders.
+    // No permanent gizmo, targeting mode, or interception of vanilla attacks.
+    public sealed class UNPeacefulArrestMenuProvider : FloatMenuOptionProvider
+    {
+        protected override bool Drafted=>true;
+        protected override bool Undrafted=>true;
+        protected override bool Multiselect=>false;
+        protected override bool RequiresManipulation=>true;
+
+        protected override FloatMenuOption GetSingleOptionFor(Pawn clickedPawn,FloatMenuContext context)
+        {
+            var actor=context.FirstSelectedPawn;
+            if(!UNPeacefulArrest.ActorReady(actor)||!UNPeacefulArrest.Escaping(clickedPawn)||
+                actor.Map!=clickedPawn.Map)return null;
+
+            string label="UNA_Label".Translate().ToString()+" ("+clickedPawn.LabelShortCap+")";
+            if(!actor.CanReserveAndReach(clickedPawn,PathEndMode.Touch,Danger.Deadly))
+                return new FloatMenuOption(label+": "+"UNA_Unreachable".Translate(),null);
+            var bed=UNPeacefulArrest.FindBed(actor,clickedPawn);
+            if(!UNPeacefulArrest.BedReady(actor,bed)||!actor.CanReach(bed,PathEndMode.Touch,Danger.Deadly))
+                return new FloatMenuOption(label+": "+"UNA_NoBed".Translate(),null);
+            if(DefDatabase<JobDef>.GetNamedSilentFail(UNPeacefulArrest.JobName)==null)
+                return new FloatMenuOption(label+": "+"UNA_Unreachable".Translate(),null);
+
+            // Revalidate at click time via the unchanged existing order method.
+            return new FloatMenuOption(label,()=>UNPeacefulArrest.Order(actor,clickedPawn));
         }
     }
 

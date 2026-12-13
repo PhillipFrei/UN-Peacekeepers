@@ -40,6 +40,12 @@ Method("RimWorld.Pawn_AbilityTracker","GetAbility","RimWorld.Ability","RimWorld.
 Method("RimWorld.PawnGroupMakerUtility","GeneratePawns","System.Collections.Generic.IEnumerable`1<Verse.Pawn>","RimWorld.PawnGroupMakerParms","System.Boolean");
 Method("Verse.MapComponent","MapComponentTick","System.Void");
 Check(Type("RimWorld.Ability").Methods.Any(m=>m.Name=="get_CanCast"&&(m.ReturnType.FullName=="System.Boolean"||m.ReturnType.FullName=="Verse.AcceptanceReport")),"Ability.CanCast API");
+var menuProvider=Type("RimWorld.FloatMenuOptionProvider");
+foreach(var property in new[]{"Drafted","Undrafted","Multiselect","RequiresManipulation"})
+    Check(menuProvider.Methods.Any(m=>m.Name=="get_"+property&&m.IsVirtual&&m.ReturnType.FullName=="System.Boolean"),"Native context menu provider "+property);
+Check(Method("RimWorld.FloatMenuOptionProvider","GetSingleOptionFor","Verse.FloatMenuOption","Verse.Pawn","RimWorld.FloatMenuContext").IsVirtual,"Native pawn context option");
+Method("RimWorld.FloatMenuContext","get_FirstSelectedPawn","Verse.Pawn");
+var menuInit=Method("RimWorld.FloatMenuMakerMap","Init","System.Void");
 // Reference assemblies have stub bodies. Only run implementation checks on real code.
 bool realBody=capacity.HasBody && capacity.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && (float)i.Operand == 35f);
 if (realBody)

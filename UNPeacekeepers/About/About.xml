@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ModMetaData><name>UN Peacekeepers – To Bully the Bullies</name><author>UN Peacekeepers Project</author><packageId>local.geneva.unpeacekeepers</packageId><supportedVersions><li>1.6</li><li>1.7</li></supportedVersions><modDependencies><li><packageId>vanillaexpanded.vfecore</packageId><displayName>Vanilla Expanded Framework</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl></li><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl></li></modDependencies><loadAfter><li>ludeon.rimworld.royalty</li><li>vanillaexpanded.vfecore</li><li>brrainz.harmony</li><li>ludeon.rimworld.biotech</li></loadAfter><description>UN Peacekeepers – Version 0.3.6 Alpha – AP28 Test
+<ModMetaData><name>UN Peacekeepers – To Bully the Bullies</name><author>UN Peacekeepers Project</author><packageId>local.geneva.unpeacekeepers</packageId><supportedVersions><li>1.6</li><li>1.7</li></supportedVersions><modDependencies><li><packageId>vanillaexpanded.vfecore</packageId><displayName>Vanilla Expanded Framework</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl></li><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl></li></modDependencies><loadAfter><li>ludeon.rimworld.royalty</li><li>vanillaexpanded.vfecore</li><li>brrainz.harmony</li><li>ludeon.rimworld.biotech</li></loadAfter><description>UN Peacekeepers – Version 0.3.6 Alpha – AP29 Test
+
+AP29 Test: Gewaltfreie Festnahme im Rechtsklick-Menü ausbrechender Gefangener, kein dauerhaftes Gizmo.
+AP29 Test: Nonviolent arrest in escaping prisoners' context menu, no permanent gizmo.
+
+AP28 Fix: Commander-Ausrüstung, Gruppengenerierung und seitliche Rüstungspassform korrigiert (Ingame-Test offen).
+AP28 Fix: Commander gear, group generation and side-view armor fit corrected (in-game test pending).
 
 AP28 Test: Körpergenaue UN- und Kommandantenrüstung, Kommandanten-Schild und feste UN-Truppenrollen.
 AP28 Test: Body-fitted UN and commander armor, commander-only shield and fixed UN troop roles.

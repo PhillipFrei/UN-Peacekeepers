@@ -1,0 +1,51 @@
+name: AP29 RimWorld 1.6 and 1.7 builds
+on:
+  push:
+    branches: [feature/ap29-context-arrest]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Historical AP1-27 gates on exact approved AP27 commit
+        run: |
+          git worktree add --detach /tmp/un-ap27-baseline 4827b44c36a30e26918bc3969c4dd122b329b99e
+          cd /tmp/un-ap27-baseline
+          for script in verify_content verify_regression verify_ap20 verify_ap21 verify_ap22 verify_ap23 verify_ap25 verify_ap26 verify_ap27; do python3 tools/$script.py; done
+      - name: AP28 gates on exact AP28 Fix baseline
+        run: |
+          git worktree add --detach /tmp/un-ap28-fix-baseline 9d157f75b6d304f17a86394dfc9371bffb48cbd6
+          cd /tmp/un-ap28-fix-baseline
+          python3 tools/verify_ap28.py
+      - name: Validate current AP29 content and rules
+        run: |
+          python3 tools/verify_content.py
+          python3 tools/verify_ap29.py
+          dotnet run --project tests/RulesTests.csproj -c Release
+      - name: Build RimWorld 1.6
+        run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.6
+      - name: Build RimWorld 1.7
+        run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.7
+      - name: Check both API contracts
+        run: |
+          dotnet run --project tests/ApiContracts -c Release -- "$HOME/.nuget/packages/krafs.rimworld.ref/1.6.4871/ref/net472/Assembly-CSharp.dll"
+          dotnet run --project tests/ApiContracts -c Release -- "$HOME/.nuget/packages/krafs.rimworld.ref/1.7.5026-unstable/ref/net10.0/Assembly-CSharp.dll"
+      - name: Package verified CI base
+        run: python3 tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UN-Peacekeepers-AP29-CI-base
+          path: |
+            UN_Peacekeepers_v0.3.6-alpha_AP29-CI-base.zip
+            UN_Peacekeepers_v0.3.6-alpha_AP29-CI-base.zip.sha256
+          if-no-files-found: error
