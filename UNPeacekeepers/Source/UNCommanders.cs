@@ -18,11 +18,33 @@ namespace UNPeacekeepers
         static bool Military(Pawn p,Faction faction)=>p!=null&&p.Faction==faction&&
             p.RaceProps.Humanlike&&UNEquipmentPolicy.MilitaryKind(p.kindDef?.defName);
         static bool Replaceable(Pawn p)=>p!=null&&!p.Spawned&&p.ParentHolder==null;
+        static bool GearMatches(Pawn p)
+        {
+            if(p==null)return false;
+            string kind=p.kindDef?.defName;
+            bool commander=kind==KindName;
+            string armor=commander?UNEquipmentPolicy.CommanderArmor:"UN_PeacekeeperArmor";
+            string helmet=commander?UNEquipmentPolicy.CommanderHelmet:"UN_PeacekeeperHelmet";
+            string weapon=kind==UNEquipmentPolicy.Heavy?"UN_AbsoluteLiberation":"UN_ChargeRifle";
+            return p.apparel?.WornApparel.Any(a=>a.def.defName==armor)==true&&
+                p.apparel.WornApparel.Any(a=>a.def.defName==helmet)&&p.equipment?.Primary?.def?.defName==weapon;
+        }
         internal static Pawn GenerateFieldPawn(string kindName,Faction faction)
         {
             var kind=DefDatabase<PawnKindDef>.GetNamed(kindName);
-            return PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind,faction,
+            var p=PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind,faction,
                 forceGenerateNewPawn:true,mustBeCapableOfViolence:true));
+            // Never mutate a faction leader or a pre-existing held pawn. Native
+            // required-apparel generation normally succeeds; equip a fresh pawn
+            // explicitly only when another generator prevented the required gear.
+            if(p==null||p==faction.leader||!Replaceable(p))
+                throw new InvalidOperationException("UN field generation did not return a fresh unheld pawn.");
+            if(!GearMatches(p)&&(!UNManualSoldiers.Equip(p,kindName==UNEquipmentPolicy.Heavy,kindName==KindName)||!GearMatches(p)))
+            {
+                Release(p);
+                throw new InvalidOperationException("Could not equip required UN field gear for "+kindName);
+            }
+            return p;
         }
         // Keep reused/world pawns safe, including the actual faction leader.
         internal static void Release(Pawn p)
@@ -33,9 +55,11 @@ namespace UNPeacekeepers
         static bool Replace(List<Pawn> pawns,Pawn old,string kind,Faction faction)
         {
             if(!Replaceable(old))return false;
-            var fresh=GenerateFieldPawn(kind,faction);
-            if(fresh==null||fresh==faction.leader||fresh.kindDef?.defName!=kind)
-            {if(fresh!=null&&fresh!=faction.leader)Release(fresh);return false;}
+            Pawn fresh;
+            try{fresh=GenerateFieldPawn(kind,faction);}
+            catch(Exception ex)
+            {Log.Warning("[UN Peacekeepers] UN field slot replacement failed; native pawn retained: "+ex.Message);return false;}
+            if(fresh.kindDef?.defName!=kind||!GearMatches(fresh)){Release(fresh);return false;}
             pawns[pawns.IndexOf(old)]=fresh;
             Release(old);
             return true;
@@ -43,7 +67,12 @@ namespace UNPeacekeepers
         internal static List<Pawn> GenerateCapture(PawnGroupMakerParms parms)
         {
             bool previous=captureGroup;captureGroup=true;
-            try{return PawnGroupMakerUtility.GeneratePawns(parms).Where(p=>p.RaceProps.Humanlike).ToList();}
+            try
+            {
+                var all=PawnGroupMakerUtility.GeneratePawns(parms).ToList();
+                foreach(var nonhuman in all.Where(p=>!p.RaceProps.Humanlike))Release(nonhuman);
+                return all.Where(p=>p.RaceProps.Humanlike).ToList();
+            }
             finally{captureGroup=previous;}
         }
         internal static bool Ensure(List<Pawn> pawns,Faction faction,bool heavyAllowed=true,bool fieldGroup=true)
@@ -80,6 +109,11 @@ namespace UNPeacekeepers
                     if(!Replace(pawns,p,role,faction))
                     {Log.WarningOnce("[UN Peacekeepers] Could not assign a UN role; native pawn retained.",83228002);break;}
                 }
+            // An old world pawn may have the right kind but obsolete AP27 armor
+            // or the former randomly assigned launcher. Replace its deployment
+            // slot with a fresh correctly equipped pawn instead of altering it.
+            foreach(var p in pawns.Where(p=>Military(p,faction)&&p!=faction.leader&&!GearMatches(p)).ToList())
+                if(Replaceable(p))Replace(pawns,p,p.kindDef.defName,faction);
             bool exact=roles.All(role=>pawns.Count(p=>Military(p,faction)&&p.kindDef.defName==role)==desired[role]);
             if(!exact)Log.WarningOnce("[UN Peacekeepers] UN group role quota could not be satisfied without replacing protected pawns.",83228003);
             return exact;
