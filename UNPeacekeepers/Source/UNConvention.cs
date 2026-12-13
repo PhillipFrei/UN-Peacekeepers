@@ -64,6 +64,9 @@ namespace UNPeacekeepers
             {
                 // Stage the whole delegation first. An incomplete spawn is rolled back.
                 for(int i=0;i<10;i++)visitors.Add(UNCommanders.GenerateFieldPawn(UNEquipmentPolicy.KindForSlot(i,10),un));
+                if(visitors.Count!=10||!UNCommanders.Ensure(visitors,un))
+                    throw new InvalidOperationException("Geneva delegation incomplete: "+UNCommanders.Composition(visitors,un));
+                Log.Message("[UN Peacekeepers AP28 Fix] Geneva delegation: "+UNCommanders.Composition(visitors,un));
                 foreach(var pawn in visitors)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(entry,map,8),map);
                 LordMaker.MakeNewLord(un,new LordJob_DefendPoint(meeting,8f,20f),map,visitors);
                 state=1;leaveAt=now+60000;

@@ -18,7 +18,7 @@ namespace UNPeacekeepers
         static bool Military(Pawn p,Faction faction)=>p!=null&&p.Faction==faction&&
             p.RaceProps.Humanlike&&UNEquipmentPolicy.MilitaryKind(p.kindDef?.defName);
         static bool Replaceable(Pawn p)=>p!=null&&!p.Spawned&&p.ParentHolder==null;
-        static bool GearMatches(Pawn p)
+        internal static bool GearMatches(Pawn p)
         {
             if(p==null)return false;
             string kind=p.kindDef?.defName;
@@ -114,9 +114,18 @@ namespace UNPeacekeepers
             // slot with a fresh correctly equipped pawn instead of altering it.
             foreach(var p in pawns.Where(p=>Military(p,faction)&&p!=faction.leader&&!GearMatches(p)).ToList())
                 if(Replaceable(p))Replace(pawns,p,p.kindDef.defName,faction);
-            bool exact=roles.All(role=>pawns.Count(p=>Military(p,faction)&&p.kindDef.defName==role)==desired[role]);
+            bool exact=roles.All(role=>pawns.Count(p=>Military(p,faction)&&p.kindDef.defName==role)==desired[role])&&
+                pawns.Where(p=>Military(p,faction)&&p!=faction.leader).All(GearMatches);
             if(!exact)Log.WarningOnce("[UN Peacekeepers] UN group role quota could not be satisfied without replacing protected pawns.",83228003);
             return exact;
+        }
+        internal static string Composition(IEnumerable<Pawn> pawns,Faction faction)
+        {
+            var members=pawns.Where(p=>Military(p,faction)).ToList();
+            return "military="+members.Count+" commander="+members.Count(IsCommander)+
+                " heavy="+members.Count(p=>p.kindDef.defName==UNEquipmentPolicy.Heavy)+
+                " rifleman="+members.Count(p=>p.kindDef.defName==UNEquipmentPolicy.Rifleman)+
+                " fullyEquipped="+members.Count(GearMatches);
         }
     }
 }

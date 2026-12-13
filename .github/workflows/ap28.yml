@@ -1,7 +1,7 @@
 name: AP28 RimWorld 1.6 and 1.7 builds
 on:
   push:
-    branches: [feature/ap28-commander-equipment-groups]
+    branches: [feature/ap28-commander-equipment-groups, feature/ap28-fix]
   workflow_dispatch:
 permissions:
   contents: read

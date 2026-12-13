@@ -34,13 +34,39 @@ namespace UNPeacekeepers
     [HarmonyPatch(typeof(PawnGenerator),nameof(PawnGenerator.GeneratePawn),new[]{typeof(PawnGenerationRequest)})]
     internal static class UNMilitaryGeneration
     {
-        static void Prefix(ref PawnGenerationRequest __0)
+        // A regular UN_Commander selected in Pawn Editor is not a manual kind.
+        // Generate the selected military kind as a fresh adult, even with no
+        // faction/player faction and a caller requesting no native equipment.
+        // Do not touch foreign factions or loaded/already spawned pawns.
+        static bool Allowed(Faction f)=>f==null||f.IsPlayer||UNContact.IsUN(f);
+        [HarmonyPriority(Priority.Last)]
+        static void Prefix(ref PawnGenerationRequest __0,out bool __state)
         {
-            if(!UNContact.IsUN(__0.Faction)||!UNEquipmentPolicy.MilitaryKind(__0.KindDef?.defName))return;
+            __state=Allowed(__0.Faction)&&UNEquipmentPolicy.MilitaryKind(__0.KindDef?.defName);
+            if(!__state)return;
             __0.MustBeCapableOfViolence=true;
+            __0.ForceGenerateNewPawn=true;
+            __0.ForceNoGear=false;
+            __0.AllowedDevelopmentalStages=DevelopmentalStage.Adult;
             var previous=__0.ValidatorPreGear;
             __0.ValidatorPreGear=p=>(previous==null||previous(p))&&
                 !p.WorkTagIsDisabled(WorkTags.Shooting)&&p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation);
+        }
+        [HarmonyPriority(Priority.Last)]
+        static void Postfix(Pawn __result,bool __state)
+        {
+            if(!__state||__result==null||__result.Spawned||__result.ParentHolder!=null||
+                !Allowed(__result.Faction)||!UNEquipmentPolicy.MilitaryKind(__result.kindDef?.defName))return;
+            try
+            {
+                if(!UNCommanders.GearMatches(__result)&&
+                    !UNManualSoldiers.Equip(__result,__result.kindDef.defName==UNEquipmentPolicy.Heavy,
+                        __result.kindDef.defName==UNEquipmentPolicy.Commander))
+                    Log.Warning("[UN Peacekeepers AP28 Fix] Explicit military equipment failed for "+__result.kindDef.defName);
+                if(!UNCommanders.GearMatches(__result))
+                    Log.Warning("[UN Peacekeepers AP28 Fix] Incomplete gear after generation for "+__result.kindDef.defName);
+            }
+            catch(Exception ex){Log.Error("[UN Peacekeepers AP28 Fix] Military gear generation failed: "+ex);}
         }
     }
 }

@@ -24,15 +24,19 @@ namespace UNPeacekeepers
                 }
                 __0.MustBeCapableOfViolence = true;
                 __0.ForceGenerateNewPawn = true;
+                __0.ForceNoGear = false;
+                __0.AllowedDevelopmentalStages = DevelopmentalStage.Adult;
                 var previous = __0.ValidatorPreGear;
                 __0.ValidatorPreGear = p => (previous == null || previous(p)) &&
                     !p.WorkTagIsDisabled(WorkTags.Shooting) && p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation);
             }
+            [HarmonyPriority(Priority.Last)]
             static void Postfix(Pawn __result)
             {
                 if (UNEquipmentPolicy.ManualKind(__result?.kindDef?.defName) &&
                     (__result.Faction == null || __result.Faction.IsPlayer || UNContact.IsUN(__result.Faction)))
-                    Equip(__result, __result.kindDef.defName == "UN_ManualHeavy", __result.kindDef.defName == "UN_ManualCommander");
+                    if(!Equip(__result, __result.kindDef.defName == "UN_ManualHeavy", __result.kindDef.defName == "UN_ManualCommander"))
+                        Log.Warning("[UN Peacekeepers AP28 Fix] Manual pawn equipment failed: "+__result.kindDef.defName);
             }
         }
 

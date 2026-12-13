@@ -50,7 +50,24 @@ namespace UNPeacekeepers
             {
                 if(!UNContact.IsUN(__0?.faction)||__result==null)return;
                 var pawns=__result.ToList();
-                UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
+                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
+                Log.Message("[UN Peacekeepers AP28 Fix] Native group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
+                __result=pawns;
+            }
+        }
+        // Some callers use a concrete group maker instead of the utility.
+        // Normalize its completed list before spawn; the outer utility is an
+        // idempotent final check, including all normal raid/visitor paths.
+        [HarmonyPatch(typeof(PawnGroupMaker),nameof(PawnGroupMaker.GeneratePawns),new[]{typeof(PawnGroupMakerParms),typeof(bool)})]
+        static class AssignDirectGroup
+        {
+            [HarmonyPriority(Priority.Last)]
+            static void Postfix(PawnGroupMakerParms __0,ref IEnumerable<Pawn> __result)
+            {
+                if(!UNContact.IsUN(__0?.faction)||__result==null)return;
+                var pawns=__result.ToList();
+                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
+                Log.Message("[UN Peacekeepers AP28 Fix] Direct group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
                 __result=pawns;
             }
         }
