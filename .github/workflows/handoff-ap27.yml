@@ -1,0 +1,31 @@
+name: AP27 handoff source export
+on:
+  push:
+    branches: [handoff/ap27-source-export]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export exact AP27 development revision and history
+        run: |
+          set -euo pipefail
+          revision=4827b44c36a30e26918bc3969c4dd122b329b99e
+          mkdir -p handoff
+          git archive --format=zip --prefix=UN-Peacekeepers-AP27-Source/ "$revision" > handoff/AP27_GitHub_Quellcode.zip
+          git branch ap27-snapshot "$revision"
+          git bundle create handoff/AP27_GitHub_History.bundle refs/heads/ap27-snapshot
+          git bundle verify handoff/AP27_GitHub_History.bundle
+          git ls-tree -r "$revision" > handoff/AP27_GitHub_Tree.tsv
+          git log --format='%H %ad %s' --date=iso-strict "$revision" > handoff/AP27_GitHub_History.txt
+          git rev-parse "$revision" > handoff/AP27_COMMIT.txt
+          (cd handoff && sha256sum AP27_GitHub_Quellcode.zip AP27_GitHub_History.bundle AP27_GitHub_Tree.tsv AP27_GitHub_History.txt AP27_COMMIT.txt > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AP27-source-handoff
+          path: handoff/
+          if-no-files-found: error
