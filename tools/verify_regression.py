@@ -69,7 +69,7 @@ for name in defs:
         prior=old(name)
         expected=prior.replace(b'<factionIconPath>UN/Icon</factionIconPath>',b'<factionIconPath>UN/Emblem</factionIconPath>').replace(
             b'<settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>',b'<settlementTexturePath>UN/Emblem</settlementTexturePath>')
-        assert expected!=prior and current(name)==expected,name
+        assert expected!=prior and current(name)==expected.replace(b'<fixedLeaderKinds><li>UN_Peacekeeper</li></fixedLeaderKinds>',b'<fixedLeaderKinds><li>UN_Commander</li></fixedLeaderKinds>'),name
     elif name=='UNPeacekeepers/Defs/LetterDefs/UN_Supplement.xml':
         prior=old(name)
         expected=prior.replace(b'    <arriveSound>LetterArrive</arriveSound>',b'    <arriveSound>LetterArrive</arriveSound>\n    <icon>UN/Emblem</icon>')

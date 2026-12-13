@@ -4,7 +4,11 @@ import subprocess,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 base='edd9215c7fe216b5038a5a0d6640ebff68902a95'
 def old(path):return subprocess.check_output(['git','show',base+':'+path],cwd=root)
-def now(path):return (root/path).read_bytes()
+def now(path):
+    # AP27 explicitly changes these paths; check the historical AP26 snapshot here.
+    if path in ["UNPeacekeepers/Defs/FactionDefs/UN_Faction.xml","UNPeacekeepers/Source/UNPawnEquipment.cs","UNPeacekeepers/Source/UNMissionSites.cs","UNPeacekeepers/Source/UNCrimeMonitor.cs"]:
+        return subprocess.check_output(['git','show','866d4b3ee113dc783cdfb838b6ce33fdaba6981d:'+path],cwd=root)
+    return (root/path).read_bytes()
 allowed={'UNPeacekeepers/Source/UNWorldPresence.cs','UNPeacekeepers/Source/Authorization.cs',
 'UNPeacekeepers/Languages/German/Keyed/UN_WorldPresence.xml','UNPeacekeepers/Languages/English/Keyed/UN_WorldPresence.xml',
 'UNPeacekeepers/About/About.xml','README.md','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md',

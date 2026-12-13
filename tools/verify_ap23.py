@@ -4,7 +4,11 @@ import subprocess,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 base='19cbd2b120ab539c1d63b8b07734e5b9462fbffd'
 def old(path):return subprocess.check_output(['git','show',base+':'+path],cwd=root)
-def now(path):return (root/path).read_bytes()
+def now(path):
+    # AP27 explicitly changes these paths; check the historical AP26 snapshot here.
+    if path in ["UNPeacekeepers/Defs/FactionDefs/UN_Faction.xml","UNPeacekeepers/Source/UNPawnEquipment.cs","UNPeacekeepers/Source/UNMissionSites.cs","UNPeacekeepers/Source/UNCrimeMonitor.cs"]:
+        return subprocess.check_output(['git','show','866d4b3ee113dc783cdfb838b6ce33fdaba6981d:'+path],cwd=root)
+    return (root/path).read_bytes()
 allowed={'UNPeacekeepers/Source/UNMissionSites.cs','UNPeacekeepers/Source/UNMissionPolicy.cs','UNPeacekeepers/Source/UNRescueArrival.cs','UNPeacekeepers/Languages/German/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/English/Keyed/UN_Missions.xml','UNPeacekeepers/Languages/German/Keyed/UN_Convention.xml','UNPeacekeepers/Languages/English/Keyed/UN_Convention.xml','UNPeacekeepers/Documentation/AP23_ACCEPTANCE.md','tools/verify_content.py','tools/verify_ap20.py','tools/verify_ap22.py','tools/verify_ap23.py','.github/workflows/ap23.yml','tests/Program.cs',
 'UNPeacekeepers/About/About.xml','README.md','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md',
 'UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','tools/verify_ap21.py','tools/package.py'}

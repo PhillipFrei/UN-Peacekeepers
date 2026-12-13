@@ -385,6 +385,13 @@ class Program
                 (died||(mode!=UNGeneProcedurePolicy.Procedure.RipperCancel&&applied)),"AP26 completed treatment or actual lethal cancellation");
         }
         Console.WriteLine("AP26 gene procedure policy tests passed.");
+        Check(UNLeadershipPolicy.SeniorCandidates==3,"AP27 senior candidate count");
+        Check(UNLeadershipPolicy.Score(100,100,20,1000,1000,20)==100,"AP27 full score");
+        Check(UNLeadershipPolicy.Score(100,100,0,0,1000,0)==50,"AP27 tenure weight");
+        Check(UNLeadershipPolicy.Score(50,100,20,1000,1000,20)==75,"AP27 other weights");
+        Check(UNLeadershipPolicy.AfterDeath(101)==50&&UNLeadershipPolicy.AfterDeath(100)==50&&UNLeadershipPolicy.AfterDeath(1)==0,"AP27 death halves aggregate");
+        Check(UNLeadershipPolicy.Open(false,true,false)&&!UNLeadershipPolicy.Open(true,true,true)&&!UNLeadershipPolicy.Open(false,false,false),"AP27 locked debts persist, consumed do not");
+        Console.WriteLine("AP27 leadership policy tests passed.");
         Console.WriteLine("All convention state, rescue scaling, prison, intervention, supply, mission pool, silver, core reward, pollution and crime-window assertions passed.");
     }
 }
