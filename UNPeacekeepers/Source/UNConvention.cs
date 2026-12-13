@@ -63,7 +63,7 @@ namespace UNPeacekeepers
             try
             {
                 // Stage the whole delegation first. An incomplete spawn is rolled back.
-                for(int i=0;i<10;i++)visitors.Add(PawnGenerator.GeneratePawn(kind,un));
+                for(int i=0;i<10;i++)visitors.Add(UNCommanders.GenerateFieldPawn(UNEquipmentPolicy.KindForSlot(i,10),un));
                 foreach(var pawn in visitors)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(entry,map,8),map);
                 LordMaker.MakeNewLord(un,new LordJob_DefendPoint(meeting,8f,20f),map,visitors);
                 state=1;leaveAt=now+60000;

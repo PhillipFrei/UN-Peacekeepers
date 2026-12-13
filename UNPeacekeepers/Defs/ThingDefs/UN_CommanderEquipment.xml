@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelMakeableBase">
+    <defName>UN_CommanderArmor</defName>
+    <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance><thingSetMakerTags Inherit="False" /><label>UN-Commander Armor</label><description>Heavy UN command power armor with enhanced combat actuators, 50% higher armor protection, and an exclusive stationary shield generator.</description><techLevel>Spacer</techLevel>
+    <graphicData><texPath>UNCommander/Armor</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>13000</MarketValue><MaxHitPoints>800</MaxHitPoints><Mass>15</Mass><Flammability>0.05</Flammability><ArmorRating_Sharp>3.6</ArmorRating_Sharp><ArmorRating_Blunt>1.5</ArmorRating_Blunt><ArmorRating_Heat>1.8</ArmorRating_Heat><Insulation_Cold>140</Insulation_Cold><Insulation_Heat>24</Insulation_Heat><EquipDelay>8.5</EquipDelay><WorkToMake>150000</WorkToMake></statBases>
+    <equippedStatOffsets><MoveSpeed>0.5</MoveSpeed><MeleeDamageFactor>2.0</MeleeDamageFactor><MeleeCooldownFactor>-0.5</MeleeCooldownFactor><AimingDelayFactor>-0.5</AimingDelayFactor><CarryingCapacity>75</CarryingCapacity></equippedStatOffsets>
+    <apparel><bodyPartGroups><li>Torso</li><li>Neck</li><li>Shoulders</li><li>Arms</li><li>Legs</li><li>Hands</li><li>Feet</li></bodyPartGroups><layers><li>Middle</li><li>Shell</li></layers><wornGraphicPath>Things/Pawn/Humanlike/Apparel/UNCommanderArmor/UNCommanderArmor</wornGraphicPath><tags><li>UN_CommanderArmor</li></tags><abilities><li>UN_DeployShield</li></abilities><defaultOutfitTags><li>Soldier</li></defaultOutfitTags><useDeflectMetalEffect>true</useDeflectMetalEffect></apparel>
+    <costList><Plasteel>675</Plasteel><Uranium>225</Uranium><ComponentSpacer>27</ComponentSpacer><TechprofSubpersonaCore>1</TechprofSubpersonaCore></costList>
+    <recipeMaker><recipeUsers Inherit="False"><li>FabricationBench</li></recipeUsers><researchPrerequisite>Fabrication</researchPrerequisite><skillRequirements><Crafting>15</Crafting></skillRequirements><unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef><researchPrerequisites><li>UN_ManufacturingAuthorization</li></researchPrerequisites></recipeMaker>
+    <thingCategories Inherit="False"><li>ApparelArmor</li></thingCategories>
+    
+  </ThingDef>
+  <ThingDef ParentName="ApparelMakeableBase">
+    <defName>UN_CommanderHelmet</defName>
+    <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance><thingSetMakerTags Inherit="False" /><label>UN-Commander Helmet</label><description>Reinforced UN command helmet with gold rank details and 50% higher armor protection.</description><techLevel>Spacer</techLevel>
+    <graphicData><texPath>UNCommander/Helmet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>3000</MarketValue><MaxHitPoints>360</MaxHitPoints><Mass>2</Mass><Flammability>0.05</Flammability><ArmorRating_Sharp>3.6</ArmorRating_Sharp><ArmorRating_Blunt>1.5</ArmorRating_Blunt><ArmorRating_Heat>1.8</ArmorRating_Heat><Insulation_Cold>8</Insulation_Cold><Insulation_Heat>4</Insulation_Heat><EquipDelay>3</EquipDelay><WorkToMake>52500</WorkToMake></statBases>
+    <apparel><bodyPartGroups><li>FullHead</li></bodyPartGroups><layers><li>Overhead</li></layers><wornGraphicPath>UNCommander/Helmet</wornGraphicPath><tags><li>UN_CommanderHelmet</li></tags><defaultOutfitTags><li>Soldier</li></defaultOutfitTags><useDeflectMetalEffect>true</useDeflectMetalEffect></apparel>
+    <equippedStatOffsets><ShootingAccuracyPawn>3</ShootingAccuracyPawn></equippedStatOffsets><costList><Plasteel>225</Plasteel><ComponentSpacer>5</ComponentSpacer><Uranium>225</Uranium><AIPersonaCore>1</AIPersonaCore></costList><recipeMaker><recipeUsers Inherit="False"><li>FabricationBench</li></recipeUsers><researchPrerequisite>Fabrication</researchPrerequisite><skillRequirements><Crafting>15</Crafting></skillRequirements><unfinishedThingDef>UnfinishedTechArmor</unfinishedThingDef><researchPrerequisites><li>UN_ManufacturingAuthorization</li></researchPrerequisites></recipeMaker><thingCategories Inherit="False"><li>ApparelArmor</li></thingCategories>
+  </ThingDef>
+</Defs>

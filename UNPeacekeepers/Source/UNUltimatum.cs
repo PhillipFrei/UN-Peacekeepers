@@ -190,9 +190,9 @@ namespace UNPeacekeepers
             Map map=target.Map;
             if(!CellFinder.TryFindRandomEdgeCellWith(c=>c.Standable(map)&&map.reachability.CanReach(c,target,PathEndMode.Touch,TraverseParms.For(TraverseMode.PassDoors)),map,CellFinder.EdgeRoadChance_Neutral,out IntVec3 entry))return false;
             var parms=new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=un,tile=map.Tile,points=Math.Max(300f,StorytellerUtility.DefaultThreatPointsNow(map)*UNMod.Strength)};
-            var pawns=PawnGroupMakerUtility.GeneratePawns(parms).Where(p=>p.RaceProps.Humanlike).ToList();
+            var pawns=UNCommanders.GenerateCapture(parms);
             if(pawns.Count==0)return false;
-            UNCommanders.Ensure(pawns,un);
+            UNCommanders.Ensure(pawns,un,false);
             foreach(var p in pawns)
             {
                 // Capture detail carries clubs, not ranged demolition weapons. Equipment defs are untouched.

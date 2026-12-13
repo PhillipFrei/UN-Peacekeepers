@@ -32,18 +32,18 @@ namespace UNPeacekeepers
             {
                 if (UNEquipmentPolicy.ManualKind(__result?.kindDef?.defName) &&
                     (__result.Faction == null || __result.Faction.IsPlayer || UNContact.IsUN(__result.Faction)))
-                    Equip(__result, __result.kindDef.defName == "UN_ManualHeavy");
+                    Equip(__result, __result.kindDef.defName == "UN_ManualHeavy", __result.kindDef.defName == "UN_ManualCommander");
             }
         }
 
-        internal static bool Equip(Pawn pawn, bool heavy)
+        internal static bool Equip(Pawn pawn, bool heavy, bool commander=false)
         {
             if (pawn?.apparel == null || pawn.equipment == null || pawn.inventory == null ||
                 !pawn.RaceProps.Humanlike || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent) ||
                 pawn.WorkTagIsDisabled(WorkTags.Shooting) || !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))
                 return false;
-            var armor = DefDatabase<ThingDef>.GetNamed("UN_PeacekeeperArmor");
-            var helmet = DefDatabase<ThingDef>.GetNamed("UN_PeacekeeperHelmet");
+            var armor = DefDatabase<ThingDef>.GetNamed(commander ? UNEquipmentPolicy.CommanderArmor : "UN_PeacekeeperArmor");
+            var helmet = DefDatabase<ThingDef>.GetNamed(commander ? UNEquipmentPolicy.CommanderHelmet : "UN_PeacekeeperHelmet");
             if (!ApparelUtility.HasPartsToWear(pawn, armor) || !ApparelUtility.HasPartsToWear(pawn, helmet)) return false;
             foreach (var def in new[] { armor, helmet })
             {
@@ -60,7 +60,7 @@ namespace UNPeacekeepers
                 if (apparel.Wearer != pawn)
                 { pawn.inventory.innerContainer.TryAdd(apparel, false); return false; }
             }
-            var weaponDef = DefDatabase<ThingDef>.GetNamed(heavy ? "UN_AbsoluteLiberation" : "UN_ChargeRifle");
+            var weaponDef = DefDatabase<ThingDef>.GetNamed(heavy && !commander ? "UN_AbsoluteLiberation" : "UN_ChargeRifle");
             if (pawn.equipment.Primary?.def != weaponDef)
             {
                 var old = pawn.equipment.Primary;
@@ -83,6 +83,8 @@ namespace UNPeacekeepers
         static void Rifleman() => ChooseFaction(false, false);
         [DebugAction("UN Peacekeepers", "Spawn heavy soldier / Schwerwaffensoldat", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         static void Heavy() => ChooseFaction(true, false);
+        [DebugAction("UN Peacekeepers", "Spawn commander / Kommandant", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        static void Commander() => ChooseFaction(false, false, true);
         [DebugAction("UN Peacekeepers", "Spawn squad / Trupp", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         static void Squad() => ChooseFaction(false, true);
         [DebugAction("UN Peacekeepers", "Equip existing pawn / Pawn ausrüsten", allowedGameStates = AllowedGameStates.PlayingOnMap)]
@@ -90,26 +92,27 @@ namespace UNPeacekeepers
         {
             Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> {
                 new FloatMenuOption("UN20_Rifleman".Translate(), () => EquipTool(false)),
-                new FloatMenuOption("UN20_Heavy".Translate(), () => EquipTool(true)) }));
+                new FloatMenuOption("UN20_Heavy".Translate(), () => EquipTool(true)),
+                new FloatMenuOption("UN28_Commander".Translate(), () => EquipTool(false, true)) }));
         }
-        static void EquipTool(bool heavy)
+        static void EquipTool(bool heavy, bool commander=false)
         {
             DebugTools.curTool = new DebugTool("UN20_Equip".Translate(), () => {
                 var pawn = UI.MouseCell().GetFirstPawn(Find.CurrentMap);
-                if (pawn == null || !(pawn.Faction?.IsPlayer == true || UNContact.IsUN(pawn.Faction)) || !Equip(pawn, heavy))
+                if (pawn == null || !(pawn.Faction?.IsPlayer == true || UNContact.IsUN(pawn.Faction)) || !Equip(pawn, heavy, commander))
                     Messages.Message("UN20_CannotEquip".Translate(), MessageTypeDefOf.RejectInput, false);
             });
         }
-        static void ChooseFaction(bool heavy, bool squad)
+        static void ChooseFaction(bool heavy, bool squad, bool commander=false)
         {
             var options = new List<FloatMenuOption> {
-                new FloatMenuOption("UN20_PlayerFaction".Translate(), () => SpawnTool(Faction.OfPlayer, heavy, squad)) };
+                new FloatMenuOption("UN20_PlayerFaction".Translate(), () => SpawnTool(Faction.OfPlayer, heavy, squad, commander)) };
             var un = Find.FactionManager.AllFactionsListForReading.FirstOrDefault(f => UNContact.IsUN(f) && !f.defeated && !f.deactivated);
-            if (un != null) options.Add(new FloatMenuOption("UN20_UNFaction".Translate(), () => SpawnTool(un, heavy, squad)));
+            if (un != null) options.Add(new FloatMenuOption("UN20_UNFaction".Translate(), () => SpawnTool(un, heavy, squad, commander)));
             else options.Add(new FloatMenuOption("UN20_NoUNFaction".Translate(), null));
             Find.WindowStack.Add(new FloatMenu(options));
         }
-        static void SpawnTool(Faction faction, bool heavy, bool squad)
+        static void SpawnTool(Faction faction, bool heavy, bool squad, bool commander)
         {
             DebugTools.curTool = new DebugTool("UN20_Spawn".Translate(), () => {
                 var map = Find.CurrentMap;
@@ -117,7 +120,9 @@ namespace UNPeacekeepers
                 if (!cell.InBounds(map) || !cell.Standable(map)) return;
                 for (int i = 0; i < (squad ? 4 : 1); i++)
                 {
-                    var kind = DefDatabase<PawnKindDef>.GetNamed((squad ? i == 3 : heavy) ? "UN_ManualHeavy" : "UN_ManualRifleman");
+                    string role=squad ? UNEquipmentPolicy.KindForSlot(i,4) : commander ? UNEquipmentPolicy.Commander : heavy ? UNEquipmentPolicy.Heavy : UNEquipmentPolicy.Rifleman;
+                    var kind = DefDatabase<PawnKindDef>.GetNamed(role==UNEquipmentPolicy.Commander ? "UN_ManualCommander" :
+                        role==UNEquipmentPolicy.Heavy ? "UN_ManualHeavy" : "UN_ManualRifleman");
                     var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction, forceGenerateNewPawn: true,
                         mustBeCapableOfViolence: true));
                     GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(cell, map, 3), map);

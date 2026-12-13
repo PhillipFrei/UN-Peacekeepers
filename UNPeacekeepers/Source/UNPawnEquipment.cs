@@ -12,12 +12,12 @@ namespace UNPeacekeepers
         static void Postfix(Pawn __0)
         {
             var pawn=__0;
-            if((pawn?.kindDef?.defName!="UN_Peacekeeper"&&!UNCommanders.IsCommander(pawn))||!UNContact.IsUN(pawn.Faction)||pawn.equipment==null||
+            if((!UNEquipmentPolicy.MilitaryKind(pawn?.kindDef?.defName)&&pawn?.kindDef?.defName!="UN_Trader")||!UNContact.IsUN(pawn.Faction)||pawn.equipment==null||
                 !pawn.RaceProps.ToolUser||!pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)||
                 pawn.WorkTagIsDisabled(WorkTags.Violent)||pawn.WorkTagIsDisabled(WorkTags.Shooting))return;
             try
             {
-                bool launcher=Rand.ChanceSeeded(UNMissionPolicy.LauncherChance,pawn.thingIDNumber^0x314E554C);
+                bool launcher=pawn.kindDef.defName==UNEquipmentPolicy.Heavy;
                 var def=DefDatabase<ThingDef>.GetNamed(launcher?"UN_AbsoluteLiberation":"UN_ChargeRifle");
                 if(pawn.equipment.Primary?.def==def)return;
                 // The old random weapon budget is lower than the new market prices.
@@ -28,6 +28,19 @@ namespace UNPeacekeepers
                 pawn.equipment.AddEquipment(weapon);
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] UN weapon generation failed: "+ex);}
+        }
+    }
+
+    [HarmonyPatch(typeof(PawnGenerator),nameof(PawnGenerator.GeneratePawn),new[]{typeof(PawnGenerationRequest)})]
+    internal static class UNMilitaryGeneration
+    {
+        static void Prefix(ref PawnGenerationRequest __0)
+        {
+            if(!UNContact.IsUN(__0.Faction)||!UNEquipmentPolicy.MilitaryKind(__0.KindDef?.defName))return;
+            __0.MustBeCapableOfViolence=true;
+            var previous=__0.ValidatorPreGear;
+            __0.ValidatorPreGear=p=>(previous==null||previous(p))&&
+                !p.WorkTagIsDisabled(WorkTags.Shooting)&&p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation);
         }
     }
 }

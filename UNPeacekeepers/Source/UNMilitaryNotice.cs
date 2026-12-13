@@ -15,7 +15,7 @@ namespace UNPeacekeepers
         sealed class Dispatch
         {
             public Faction faction;
-            public bool hostile,commanderAssigned;
+            public bool hostile;
             public readonly List<ChoiceLetter> letters=new List<ChoiceLetter>();
         }
         [ThreadStatic] static Dispatch current;
@@ -40,17 +40,17 @@ namespace UNPeacekeepers
             }
             return success;
         }
-        // Only the explicit hostile UN incident scope, never ordinary native or friendly groups.
+        // All native UN group makers, including callers from other mods. Materialize
+        // exactly once; native incident, lord, faction and point budget stay in charge.
         [HarmonyPatch(typeof(PawnGroupMakerUtility),nameof(PawnGroupMakerUtility.GeneratePawns))]
         static class AssignCommander
         {
+            [HarmonyPriority(Priority.Last)]
             static void Postfix(PawnGroupMakerParms __0,ref IEnumerable<Pawn> __result)
             {
-                var scope=current;
-                if(scope==null||!scope.hostile||scope.commanderAssigned||__0?.faction!=scope.faction||
-                    !UNContact.IsUN(scope.faction)||__0.groupKind!=PawnGroupKindDefOf.Combat)return;
+                if(!UNContact.IsUN(__0?.faction)||__result==null)return;
                 var pawns=__result.ToList();
-                scope.commanderAssigned=UNCommanders.Ensure(pawns,scope.faction);
+                UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
                 __result=pawns;
             }
         }

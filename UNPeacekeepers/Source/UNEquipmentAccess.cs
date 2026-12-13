@@ -55,7 +55,7 @@ namespace UNPeacekeepers
         {
             static void Postfix(Pawn __0, StringBuilder __1, ref float __result)
             {
-                bool worn = __0?.apparel?.WornApparel.Any(a => a.def.defName == "UN_PeacekeeperArmor") == true;
+                bool worn = __0?.apparel?.WornApparel.Any(a => UNEquipmentPolicy.Armor(a.def.defName)) == true;
                 float bonus = UNEquipmentPolicy.CargoBonus(worn, __0 != null && MassUtility.CanEverCarryAnything(__0));
                 if (bonus == 0f) return;
                 __result += bonus;

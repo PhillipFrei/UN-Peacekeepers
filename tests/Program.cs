@@ -5,7 +5,7 @@ class Program
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Main()
     {
-        foreach (var name in new[] {"UN_PeacekeeperArmor","UN_PeacekeeperHelmet","UN_ChargeRifle","UN_AbsoluteLiberation"})
+        foreach (var name in new[] {"UN_PeacekeeperArmor","UN_PeacekeeperHelmet","UN_ChargeRifle","UN_AbsoluteLiberation","UN_CommanderArmor","UN_CommanderHelmet"})
             Check(UNEquipmentPolicy.Exclusive(name), "Exclusive equipment: " + name);
         foreach (var name in new[] {null,"","UN_ChargeBullet","UN_LiberationRocket","UN_StationaryShield","Apparel_PowerArmor","Gun_ChargeRifle"})
             Check(!UNEquipmentPolicy.Exclusive(name), "Unrelated item remains available: " + name);
@@ -19,6 +19,22 @@ class Program
             Check(original+UNEquipmentPolicy.CargoBonus(false,true)==original, "No bonus after armor removal");
         }
         Console.WriteLine("AP20 equipment scope, manual-kind isolation and cargo boundaries passed.");
+        foreach(var n in new[]{0,1,2,3,9,10,20,29,30,31,59,60,61,100,150,200,300})
+        {
+            int c=0,h=0,r=0;
+            for(int i=0;i<n;i++)
+            {
+                string kind=UNEquipmentPolicy.KindForSlot(i,n);
+                if(kind==UNEquipmentPolicy.Commander)c++;
+                else if(kind==UNEquipmentPolicy.Heavy)h++;
+                else if(kind==UNEquipmentPolicy.Rifleman)r++;
+                Check(UNEquipmentPolicy.KindForSlot(i,n,false)!=UNEquipmentPolicy.Heavy,"Nonlethal capture role");
+            }
+            Check(c==(int)Math.Ceiling(n/30.0)&&h==n/10&&c+h+r==n,"AP28 fixed troop quotas "+n);
+        }
+        Check(UNEquipmentPolicy.ManualKind("UN_ManualCommander")&&UNEquipmentPolicy.Armor("UN_CommanderArmor")&&!UNEquipmentPolicy.Armor("UN_CommanderHelmet"),"AP28 commander gear/manual");
+        Check(!UNEquipmentPolicy.MilitaryKind("UN_Trader")&&!UNEquipmentPolicy.MilitaryKind("Mech_Militor"),"AP28 civilian/mech exclusion");
+        Console.WriteLine("AP28 group composition and equipment boundaries passed.");
         // The persisted convention state survives a reload; duplicate or stale callbacks do nothing.
         foreach(bool accept in new[]{false,true})
         {

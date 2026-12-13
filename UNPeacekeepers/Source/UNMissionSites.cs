@@ -1561,7 +1561,16 @@ namespace UNPeacekeepers
             if(points<=0||maxCount<=0||faction?.def.pawnGroupMakers==null)return new List<Pawn>();
             // Native generation keeps its pawn-kind and difficulty selection. Bound
             // the sequence before spawning; support groups keep their old budget.
-            var pawns=PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=faction,tile=map.Tile,points=points,generateFightersOnly=true,dontUseSingleUseRocketLaunchers=true},false).Take(maxCount).ToList();
+            var generated=PawnGroupMakerUtility.GeneratePawns(new PawnGroupMakerParms{groupKind=PawnGroupKindDefOf.Combat,faction=faction,tile=map.Tile,points=points,generateFightersOnly=true,dontUseSingleUseRocketLaunchers=true},false);
+            List<Pawn> pawns;
+            if(UNContact.IsUN(faction))
+            {
+                var all=generated.ToList();
+                pawns=all.Take(maxCount).ToList();
+                foreach(var extra in all.Skip(maxCount))UNCommanders.Release(extra);
+                UNCommanders.Ensure(pawns,faction);
+            }
+            else pawns=generated.Take(maxCount).ToList();
             foreach(var pawn in pawns)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(center.InBounds(map)?center:map.Center,map,10),map);
             return pawns;
         }

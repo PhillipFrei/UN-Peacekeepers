@@ -13,4 +13,7 @@
   <PawnKindDef ParentName="UNManualSoldierBase">
     <defName>UN_ManualHeavy</defName><label>UN heavy soldier (manual)</label>
   </PawnKindDef>
+  <PawnKindDef ParentName="UNManualSoldierBase">
+    <defName>UN_ManualCommander</defName><label>UN commander (manual)</label>
+  </PawnKindDef>
 </Defs>

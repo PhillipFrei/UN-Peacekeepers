@@ -33,6 +33,13 @@ Method("Verse.PawnGenerator", "GeneratePawn", "Verse.Pawn", "Verse.PawnGeneratio
 Method("RimWorld.Pawn_AbilityTracker", "Notify_TemporaryAbilitiesChanged", "System.Void");
 Method("LudeonTK.DebugTool", ".ctor", "System.Void", "System.String", "System.Action", "System.Action");
 Field("LudeonTK.DebugActionAttribute", "allowedGameStates", "LudeonTK.AllowedGameStates");
+Method("RimWorld.Ability","Activate","System.Boolean","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
+Method("RimWorld.Ability","GizmoDisabled","System.Boolean","System.String&");
+Method("RimWorld.Ability","GetJob","Verse.AI.Job","Verse.LocalTargetInfo","Verse.LocalTargetInfo");
+Method("RimWorld.Pawn_AbilityTracker","GetAbility","RimWorld.Ability","RimWorld.AbilityDef","System.Boolean");
+Method("RimWorld.PawnGroupMakerUtility","GeneratePawns","System.Collections.Generic.IEnumerable`1<Verse.Pawn>","RimWorld.PawnGroupMakerParms","System.Boolean");
+Method("Verse.MapComponent","MapComponentTick","System.Void");
+Check(Type("RimWorld.Ability").Methods.Any(m=>m.Name=="get_CanCast"&&(m.ReturnType.FullName=="System.Boolean"||m.ReturnType.FullName=="Verse.AcceptanceReport")),"Ability.CanCast API");
 // Reference assemblies have stub bodies. Only run implementation checks on real code.
 bool realBody=capacity.HasBody && capacity.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && (float)i.Operand == 35f);
 if (realBody)
