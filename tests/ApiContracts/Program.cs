@@ -46,6 +46,10 @@ foreach(var property in new[]{"Drafted","Undrafted","Multiselect","RequiresManip
 Check(Method("RimWorld.FloatMenuOptionProvider","GetSingleOptionFor","Verse.FloatMenuOption","Verse.Pawn","RimWorld.FloatMenuContext").IsVirtual,"Native pawn context option");
 Method("RimWorld.FloatMenuContext","get_FirstSelectedPawn","Verse.Pawn");
 var menuInit=Method("RimWorld.FloatMenuMakerMap","Init","System.Void");
+Method("Verse.RaceProperties","get_IsMechanoid","System.Boolean");
+Method("RimWorld.PawnGroupKindWorker_Normal","GeneratePawns","System.Void","RimWorld.PawnGroupMakerParms","RimWorld.PawnGroupMaker","System.Collections.Generic.List<Verse.Pawn>","System.Boolean");
+Method("RimWorld.PawnsArrivalModeWorker","Arrive","System.Void","System.Collections.Generic.List<Verse.Pawn>","RimWorld.IncidentParms");
+Method("RimWorld.PawnsArrivalModeWorker_EdgeWalkIn","Arrive","System.Void","System.Collections.Generic.List<Verse.Pawn>","RimWorld.IncidentParms");
 // Reference assemblies have stub bodies. Only run implementation checks on real code.
 bool realBody=capacity.HasBody && capacity.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && (float)i.Operand == 35f);
 if (realBody)

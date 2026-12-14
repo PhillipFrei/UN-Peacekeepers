@@ -50,8 +50,8 @@ namespace UNPeacekeepers
             {
                 if(!UNContact.IsUN(__0?.faction)||__result==null)return;
                 var pawns=__result.ToList();
-                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
-                Log.Message("[UN Peacekeepers AP28 Fix] Native group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
+                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement",__0.groupKind==PawnGroupKindDefOf.Combat);
+                Log.Message("[UN Peacekeepers AP30] Native group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
                 __result=pawns;
             }
         }
@@ -66,10 +66,64 @@ namespace UNPeacekeepers
             {
                 if(!UNContact.IsUN(__0?.faction)||__result==null)return;
                 var pawns=__result.ToList();
-                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement");
-                Log.Message("[UN Peacekeepers AP28 Fix] Direct group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
+                bool exact=UNCommanders.Ensure(pawns,__0.faction,UNCommanders.HeavyAllowed,__0.groupKind?.defName!="Settlement",__0.groupKind==PawnGroupKindDefOf.Combat);
+                Log.Message("[UN Peacekeepers AP30] Direct group "+__0.groupKind?.defName+": "+UNCommanders.Composition(pawns,__0.faction)+" exact="+exact);
                 __result=pawns;
             }
+        }
+        // The normal worker fills this native List directly. This also covers
+        // callers that bypass both public iterator wrappers. Scope only Combat.
+        [HarmonyPatch(typeof(PawnGroupKindWorker_Normal),"GeneratePawns",new[]{typeof(PawnGroupMakerParms),typeof(PawnGroupMaker),typeof(List<Pawn>),typeof(bool)})]
+        static class AssignWorkerGroup
+        {
+            [HarmonyPriority(Priority.Last)]
+            static void Postfix(PawnGroupMakerParms __0,List<Pawn> __2)
+            {
+                if(!UNContact.IsUN(__0?.faction)||__0.groupKind!=PawnGroupKindDefOf.Combat||
+                    __2==null||__2.Count==0)return;
+                bool exact=UNCommanders.Ensure(__2,__0.faction,UNCommanders.HeavyAllowed,true,true);
+                Log.Message("[UN Peacekeepers AP30] Combat worker: "+UNCommanders.Composition(__2,__0.faction)+" exact="+exact);
+            }
+        }
+
+        // TryGenerateRaidInfo may delegate to RaidStrategyWorker.SpawnThreats
+        // rather than the group utility, and it already spawns before returning.
+        // Native arrival workers are the final safe boundary BEFORE spawning.
+        // Patch only declared concrete native Arrive implementations, not all
+        // Pawn.SpawnSetup calls. A foreign mod's fully custom spawn is not claimed.
+        [HarmonyPatch]
+        static class BeforeRaidArrival
+        {
+            static IEnumerable<MethodBase> TargetMethods()
+            {
+                return typeof(PawnsArrivalModeWorker).Assembly.GetTypes()
+                    .Where(t=>typeof(PawnsArrivalModeWorker).IsAssignableFrom(t))
+                    .SelectMany(t=>AccessTools.GetDeclaredMethods(t))
+                    .Where(m=>m.Name=="Arrive"&&!m.IsAbstract&&!m.IsStatic&&m.ReturnType==typeof(void)&&
+                        m.GetParameters().Select(p=>p.ParameterType).SequenceEqual(new[]{typeof(List<Pawn>),typeof(IncidentParms)}));
+            }
+            [HarmonyPriority(Priority.Last)]
+            static void Prefix(List<Pawn> __0,IncidentParms __1)
+            {
+                if(!UNContact.IsUN(__1?.faction)||__1.raidStrategy==null||__0==null||__0.Count==0||
+                    __0.Any(p=>p==null||p.Spawned))return;
+                bool exact=UNCommanders.Ensure(__0,__1.faction,UNCommanders.HeavyAllowed,true,true);
+                Log.Message("[UN Peacekeepers AP30] Before raid arrival: "+UNCommanders.Composition(__0,__1.faction)+" exact="+exact);
+            }
+        }
+        internal static void ReportAP30()
+        {
+            try
+            {
+                var methods=Harmony.GetAllPatchedMethods().Where(m=>
+                    Harmony.GetPatchInfo(m)?.Owners.Contains("local.geneva.unpeacekeepers.authorization")==true).ToList();
+                int arrival=methods.Count(m=>m.Name=="Arrive"&&typeof(PawnsArrivalModeWorker).IsAssignableFrom(m.DeclaringType));
+                int groups=methods.Count(m=>m.Name=="GeneratePawns"&&
+                    (m.DeclaringType==typeof(PawnGroupMakerUtility)||m.DeclaringType==typeof(PawnGroupMaker)||
+                     m.DeclaringType==typeof(PawnGroupKindWorker_Normal)));
+                Log.Message("[UN Peacekeepers AP30] Registered group hooks="+groups+" native arrival hooks="+arrival);
+            }
+            catch(Exception ex){Log.Warning("[UN Peacekeepers AP30] Could not inspect registered patches: "+ex.Message);}
         }
         [HarmonyPatch]
         static class ReceiveNativeLetter

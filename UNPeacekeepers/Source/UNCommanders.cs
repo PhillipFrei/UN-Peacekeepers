@@ -18,6 +18,28 @@ namespace UNPeacekeepers
         static bool Military(Pawn p,Faction faction)=>p!=null&&p.Faction==faction&&
             p.RaceProps.Humanlike&&UNEquipmentPolicy.MilitaryKind(p.kindDef?.defName);
         static bool Replaceable(Pawn p)=>p!=null&&!p.Spawned&&p.ParentHolder==null;
+        static bool CombatMech(Pawn p,Faction faction)=>p!=null&&p.Faction==faction&&
+            p.RaceProps.IsMechanoid;
+        // Keep the number of generated combat slots, replacing only excess
+        // unspawned UN mechs. Never recruit, delete or re-equip a held pawn.
+        // Prefer replacing high combatPower mechs first to limit upward drift
+        // in realized points; the incident's original points are not changed.
+        static bool LimitCombatMechs(List<Pawn> pawns,Faction faction)
+        {
+            int humans=pawns.Count(p=>Military(p,faction));
+            var mechs=pawns.Where(p=>CombatMech(p,faction)).ToList();
+            int excess=UNEquipmentPolicy.ExcessMechs(humans,mechs.Count);
+            if(excess==0)return true;
+            int replaced=0;
+            foreach(var mech in mechs.Where(Replaceable).OrderByDescending(p=>p.kindDef.combatPower))
+            {
+                if(replaced>=excess)break;
+                if(Replace(pawns,mech,UNEquipmentPolicy.Rifleman,faction))replaced++;
+            }
+            bool exact=replaced==excess;
+            if(!exact)Log.Error("[UN Peacekeepers AP30] Mech cap could not be fulfilled safely: replaced "+replaced+" of "+excess+"; original protected or failed slots retained.");
+            return exact;
+        }
         internal static bool GearMatches(Pawn p)
         {
             if(p==null)return false;
@@ -75,7 +97,7 @@ namespace UNPeacekeepers
             }
             finally{captureGroup=previous;}
         }
-        internal static bool Ensure(List<Pawn> pawns,Faction faction,bool heavyAllowed=true,bool fieldGroup=true)
+        internal static bool Ensure(List<Pawn> pawns,Faction faction,bool heavyAllowed=true,bool fieldGroup=true,bool combatGroup=false)
         {
             if(!UNContact.IsUN(faction)||pawns==null||pawns.Count==0)return false;
             // Do not send the saved faction leader as a field officer. A settlement
@@ -86,6 +108,8 @@ namespace UNPeacekeepers
                     if(!Replace(pawns,leader,leader.kindDef.defName,faction))
                         Log.WarningOnce("[UN Peacekeepers] Native group contains an already held/spawned UN leader; left intact.",83228001);
             }
+            // Nonlethal capture keeps its existing dedicated human-only path.
+            bool mechCap=!combatGroup||!heavyAllowed||LimitCombatMechs(pawns,faction);
             var military=pawns.Where(p=>Military(p,faction)).ToList();
             int total=military.Count;
             if(total==0)return false;
@@ -117,12 +141,13 @@ namespace UNPeacekeepers
             bool exact=roles.All(role=>pawns.Count(p=>Military(p,faction)&&p.kindDef.defName==role)==desired[role])&&
                 pawns.Where(p=>Military(p,faction)&&p!=faction.leader).All(GearMatches);
             if(!exact)Log.WarningOnce("[UN Peacekeepers] UN group role quota could not be satisfied without replacing protected pawns.",83228003);
-            return exact;
+            return exact&&mechCap;
         }
         internal static string Composition(IEnumerable<Pawn> pawns,Faction faction)
         {
             var members=pawns.Where(p=>Military(p,faction)).ToList();
-            return "military="+members.Count+" commander="+members.Count(IsCommander)+
+            int mechs=pawns.Count(p=>CombatMech(p,faction));
+            return "military="+members.Count+" mechs="+mechs+" mechLimit="+UNEquipmentPolicy.MaxMechs(members.Count+mechs)+" commander="+members.Count(IsCommander)+
                 " heavy="+members.Count(p=>p.kindDef.defName==UNEquipmentPolicy.Heavy)+
                 " rifleman="+members.Count(p=>p.kindDef.defName==UNEquipmentPolicy.Rifleman)+
                 " fullyEquipped="+members.Count(GearMatches);

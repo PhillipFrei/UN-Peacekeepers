@@ -35,6 +35,19 @@ class Program
         Check(UNEquipmentPolicy.ManualKind("UN_ManualCommander")&&UNEquipmentPolicy.Armor("UN_CommanderArmor")&&!UNEquipmentPolicy.Armor("UN_CommanderHelmet"),"AP28 commander gear/manual");
         Check(!UNEquipmentPolicy.MilitaryKind("UN_Trader")&&!UNEquipmentPolicy.MilitaryKind("Mech_Militor"),"AP28 civilian/mech exclusion");
         Console.WriteLine("AP28 group composition and equipment boundaries passed.");
+        // Exhaustively check generated mixtures, including mech-only and no-mech groups.
+        for(int total=0;total<=300;total++)
+            for(int initialMechs=0;initialMechs<=total;initialMechs++)
+            {
+                int excess=UNEquipmentPolicy.ExcessMechs(total-initialMechs,initialMechs);
+                int mechs=initialMechs-excess,human=total-mechs;
+                Check(mechs==Math.Min(initialMechs,total/5)&&mechs*5<=total,"AP30 strict mech cap");
+                Check(human+mechs==total&&human*5>=total*4,"AP30 count/human majority");
+                Check(total==0||UNEquipmentPolicy.Commanders(human)>=1,"AP30 commander in nonempty combat group");
+                Check(UNEquipmentPolicy.ExcessMechs(human,mechs)==0,"AP30 idempotent composition");
+            }
+        Check(UNEquipmentPolicy.MaxMechs(3)==0&&UNEquipmentPolicy.MaxMechs(10)==2&&UNEquipmentPolicy.MaxMechs(20)==4&&UNEquipmentPolicy.MaxMechs(200)==40,"AP30 agreed examples");
+        Console.WriteLine("AP30 human majority and mech ceiling: 45,451 initial mixtures passed.");
         // The persisted convention state survives a reload; duplicate or stale callbacks do nothing.
         foreach(bool accept in new[]{false,true})
         {

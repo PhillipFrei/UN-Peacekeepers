@@ -1568,7 +1568,7 @@ namespace UNPeacekeepers
                 var all=generated.ToList();
                 pawns=all.Take(maxCount).ToList();
                 foreach(var extra in all.Skip(maxCount))UNCommanders.Release(extra);
-                UNCommanders.Ensure(pawns,faction);
+                UNCommanders.Ensure(pawns,faction,combatGroup:true);
             }
             else pawns=generated.Take(maxCount).ToList();
             foreach(var pawn in pawns)GenSpawn.Spawn(pawn,CellFinder.RandomClosewalkCellNear(center.InBounds(map)?center:map.Center,map,10),map);
