@@ -53,6 +53,15 @@ Console.WriteLine("AP30 optional direct worker signature present="+(directWorker
 Method("RimWorld.PawnGroupMaker","GeneratePawns","System.Collections.Generic.IEnumerable`1<Verse.Pawn>","RimWorld.PawnGroupMakerParms","System.Boolean");
 Method("RimWorld.PawnsArrivalModeWorker","Arrive","System.Void","System.Collections.Generic.List`1<Verse.Pawn>","RimWorld.IncidentParms");
 Method("RimWorld.PawnsArrivalModeWorker_EdgeWalkIn","Arrive","System.Void","System.Collections.Generic.List`1<Verse.Pawn>","RimWorld.IncidentParms");
+Method("Verse.AI.AttackTargetsCache","GetPotentialTargetsFor","System.Collections.Generic.List`1<Verse.AI.IAttackTarget>","Verse.AI.IAttackTargetSearcher");
+Method("Verse.AI.IAttackTargetSearcher","get_Thing","Verse.Thing");
+Method("Verse.Pawn","TryGetAttackVerb","Verse.Verb","Verse.Thing","System.Boolean","System.Boolean");
+Method("RimWorld.Pawn_MeleeVerbs","TryGetMeleeVerb","Verse.Verb","Verse.Thing");
+Method("Verse.AI.Pawn_JobTracker","CheckForJobOverride","System.Void","System.Single","System.Boolean");
+Check(Method("Verse.AI.ThinkNode_Conditional","Satisfied","System.Boolean","Verse.Pawn").IsAbstract,"Native conditional think-node contract");
+Check(Type("RimWorld.JobGiver_AIFightEnemies").BaseType.FullName=="RimWorld.JobGiver_AIFightEnemy","Native combat job giver");
+Field("Verse.ThinkTreeDef","insertTag","System.String");
+Field("Verse.ThinkTreeDef","insertPriority","System.Single");
 // Reference assemblies have stub bodies. Only run implementation checks on real code.
 bool realBody=capacity.HasBody && capacity.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && (float)i.Operand == 35f);
 if (realBody)

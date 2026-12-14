@@ -9,8 +9,8 @@ using Verse.AI.Group;
 
 namespace UNPeacekeepers
 {
-    // Local defensive orders, not faction diplomacy. The original lord and duty
-    // are never replaced. Records expire and native AI resumes automatically.
+    // Temporary, directed self-defence facts, not tactical orders or faction diplomacy.
+    // The original lord, duty and native job selection remain authoritative.
     public sealed class UNDefenseOrder:IExposable
     {
         public Pawn defender;
@@ -30,6 +30,7 @@ namespace UNPeacekeepers
         List<UNDefenseOrder> orders=new List<UNDefenseOrder>();
         readonly Dictionary<Pawn,UNDefenseOrder> byPawn=new Dictionary<Pawn,UNDefenseOrder>();
         int nextCheck;
+        readonly HashSet<Pawn> pendingNativeChecks=new HashSet<Pawn>();
         public UNDefense(Game game){}
         public static UNDefense Instance=>Current.Game?.GetComponent<UNDefense>();
 
@@ -39,10 +40,17 @@ namespace UNPeacekeepers
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 orders=orders??new List<UNDefenseOrder>();
-                // A missing attacker still needs cleanup of its persisted owned job.
+                // Retain AP13 save keys. Old owned jobs expire natively, at most
+                // their existing expiryInterval; never claim or cancel a new job.
                 orders.RemoveAll(o=>o?.defender==null);
                 byPawn.Clear();
-                foreach(var o in orders)byPawn[o.defender]=o;
+                pendingNativeChecks.Clear();
+                foreach(var o in orders)
+                {
+                    byPawn[o.defender]=o;
+                    o.jobId=-1;
+                    pendingNativeChecks.Add(o.defender);
+                }
             }
         }
 
@@ -95,11 +103,15 @@ namespace UNPeacekeepers
                 // Do not thrash jobs if several opponents shoot in the same interval.
                 // Keep a valid current threat for a group member, except the directly attacked pawn.
                 if(order.attacker!=attacker&&Active(order,now)&&p!=victim)continue;
-                if(order.attacker!=attacker||!Active(order,now))newEngagement=true;
+                if(order.attacker!=attacker||!Active(order,now))
+                {
+                    newEngagement=true;
+                    pendingNativeChecks.Add(p);
+                }
                 order.attacker=attacker;
                 order.expires=now+UNRules.DefenseEngagementTicks;
             }
-            // On the next game tick, not inside damage or projectile code.
+            // Request one native reevaluation on a new threat, never issue a combat job.
             if(newEngagement)nextCheck=0;
         }
 
@@ -107,16 +119,70 @@ namespace UNPeacekeepers
             =>defender!=null&&byPawn.TryGetValue(defender,out var order)&&order.attacker==attacker&&
                 Active(order,Find.TickManager.TicksGame);
 
-        // Exact directed pair, no faction-wide relation edits. Existing vanilla
-        // hostility is never suppressed. Other factions and neutral bystanders
-        // are not added as targets by this patch.
+        // Only a neutral local encounter needs this adapter. Native raid/aid
+        // lords and targeted capture retain exclusive control of their duties.
+        static bool MilitaryOperation(Pawn p)
+        {
+            var lord=p.GetLord()?.LordJob;
+            return lord is LordJob_UNCapture||lord is LordJob_AssaultColony||
+                lord is LordJob_AssistColony||lord is LordJob_AssaultThings||
+                lord is LordJob_Siege||lord is LordJob_StageThenAttack;
+        }
+
+        internal Thing NativeDefenseTarget(Pawn p)
+        {
+            if(!Ready(p)||!p.RaceProps.Humanlike||MilitaryOperation(p)||
+                p.carryTracker?.CarriedThing is Pawn||p.CurJob?.def==JobDefOf.Kidnap||
+                !byPawn.TryGetValue(p,out var order)||!Active(order,Find.TickManager.TicksGame))
+                return null;
+            var target=order.attacker;
+            return target.Faction!=null&&p.Faction.HostileTo(target.Faction)?null:target;
+        }
+
+        // Expose the specific neutral attacker to native hostility tests; retain
+        // the independent LocalHostility accounting for AP12/AP14 exactly.
         [HarmonyPatch(typeof(GenHostility),nameof(GenHostility.HostileTo),new[]{typeof(Thing),typeof(Thing)})]
         static class DefensiveHostility
         {
             static void Postfix(Thing a,Thing b,ref bool __result)
             {
-                if(!__result&&a is Pawn p&&UNContact.IsUN(p.Faction)&&Current.ProgramState==ProgramState.Playing)
-                    __result=Instance?.LocalHostility(p,b)==true;
+                if(!__result&&b!=null&&a is Pawn p&&UNContact.IsUN(p.Faction)&&Current.ProgramState==ProgramState.Playing)
+                    __result=Instance?.NativeDefenseTarget(p)==b;
+            }
+        }
+
+        // Vanilla's potential-target cache is faction-based. Append only the
+        // concrete local attacker to a COPY of the searcher's result. Do not
+        // edit global caches, faction relations, target scores or paths.
+        [HarmonyPatch(typeof(AttackTargetsCache),nameof(AttackTargetsCache.GetPotentialTargetsFor),
+            new[]{typeof(IAttackTargetSearcher)})]
+        static class LocalAttackTarget
+        {
+            [HarmonyPriority(Priority.Last)]
+            static void Postfix(IAttackTargetSearcher __0,ref List<IAttackTarget> __result)
+            {
+                if(Current.ProgramState!=ProgramState.Playing||!(__0?.Thing is Pawn p)||
+                    !UNContact.IsUN(p.Faction)||!(Instance?.NativeDefenseTarget(p) is IAttackTarget target))return;
+                if(__result?.Contains(target)==true)return;
+                __result=__result==null?new List<IAttackTarget>():new List<IAttackTarget>(__result);
+                __result.Add(target);
+            }
+        }
+
+        // AP13 deliberately prohibited the area launcher for neutral defence.
+        // Preserve that constraint, but delegate melee verb selection to vanilla.
+        [HarmonyPatch(typeof(Pawn),nameof(Pawn.TryGetAttackVerb),
+            new[]{typeof(Thing),typeof(bool),typeof(bool)})]
+        static class LocalDefenseVerb
+        {
+            [HarmonyPriority(Priority.Last)]
+            static void Postfix(Pawn __instance,Thing __0,ref Verb __result)
+            {
+                if(!(__result is Verb_UNLiberation)||!UNContact.IsUN(__instance.Faction)||
+                    Current.ProgramState!=ProgramState.Playing)return;
+                var target=Instance?.NativeDefenseTarget(__instance);
+                if(target!=null&&(__0==null||__0==target))
+                    __result=__instance.meleeVerbs?.TryGetMeleeVerb(target);
             }
         }
 
@@ -126,99 +192,45 @@ namespace UNPeacekeepers
             int now=Find.TickManager.TicksGame;
             if(now<nextCheck)return;
             nextCheck=now+UNRules.DefenseCheckTicks;
+            // Maintenance only: remove expired facts, no job construction,
+            // no repeated StartJob/EndCurrentJob and no direct enemyTarget writes.
             for(int i=orders.Count-1;i>=0;i--)
             {
                 var order=orders[i];
+                var p=order?.defender;
+                if(Active(order,now)&&!(p.carryTracker?.CarriedThing is Pawn)&&p.CurJob?.def!=JobDefOf.Kidnap)continue;
+                orders.RemoveAt(i);
+                if(p!=null)
+                {
+                    byPawn.Remove(p);
+                    pendingNativeChecks.Remove(p);
+                }
+            }
+            if(pendingNativeChecks.Count==0)return;
+            var pending=pendingNativeChecks.ToList();
+            pendingNativeChecks.Clear();
+            foreach(var p in pending)
+            {
+                if(NativeDefenseTarget(p)==null)continue;
                 try
                 {
-                    if(!Active(order,now)||order.defender.carryTracker?.CarriedThing is Pawn||
-                        order.defender.CurJob?.def==JobDefOf.Kidnap)
-                    {
-                        RemoveAt(i,order);
-                        continue;
-                    }
-                    Respond(order);
+                    // Ask the normal think tree once. The job giver and all
+                    // installed AI patches decide if and how to respond.
+                    p.jobs.CheckForJobOverride(0f,false);
                 }
                 catch(Exception ex)
                 {
-                    Log.WarningOnce("[UN Peacekeepers] Defensive job could not be issued: "+ex,83197062);
-                    // An incompatible job driver must not suppress all other native AI.
-                    try{RemoveAt(i,order);}catch(Exception cleanup)
-                    {Log.WarningOnce("[UN Peacekeepers] Defensive job cleanup failed: "+cleanup,83197063);}
+                    Log.WarningOnce("[UN Peacekeepers AP31] Native defence reevaluation unavailable: "+ex,83197062);
                 }
             }
         }
+    }
 
-        void RemoveAt(int i,UNDefenseOrder order)
-        {
-            orders.RemoveAt(i);
-            var p=order?.defender;
-            if(p==null)return;
-            byPawn.Remove(p);
-            // Never interrupt an unrelated native job (e.g. medical aid, departure, capture).
-            if(p.Spawned&&!p.Dead&&p.jobs!=null&&order.jobId>=0&&p.CurJob?.loadID==order.jobId)
-                p.jobs.EndCurrentJob(JobCondition.InterruptForced);
-        }
-
-        static bool NativeCombat(Job job)=>job!=null&&(job.def==JobDefOf.AttackMelee||job.def==JobDefOf.AttackStatic||
-            job.def==JobDefOf.Wait_Combat);
-
-        void Respond(UNDefenseOrder order)
-        {
-            var p=order.defender;var target=order.attacker;
-            var current=p.CurJob;
-            if(current!=null&&current.loadID==order.jobId)
-            {
-                // A previous defensive target may have changed on a fresh direct attack.
-                if(current.def==JobDefOf.Goto||current.targetA.Thing==target)return;
-            }
-            else if(NativeCombat(current))
-            {
-                // Regular intervention and reinforcement AI already fighting a valid
-                // enemy remains authoritative; never replace a working combat order.
-                var enemy=current.targetA.Thing??p.mindState?.enemyTarget;
-                if(enemy!=null&&!enemy.Destroyed&&enemy.Spawned&&enemy.Map==p.Map&&
-                    (!(enemy is Pawn ep)||!ep.Dead&&!ep.Downed&&!ep.IsPrisoner)&&
-                    (enemy.Faction!=null&&p.Faction.HostileTo(enemy.Faction)||
-                     enemy==target&&current.def!=JobDefOf.Wait_Combat))return;
-                // Wait_Combat may be a passive native guard duty while faction-neutral.
-                // Do not mistake its enemyTarget for an actual firing or melee order.
-            }
-            var verb=p.TryGetAttackVerb(target,false);
-            if(verb==null)return;
-            Job job=null;
-            // Do not use the area launcher for the new local defence override. The
-            // existing native intervention launcher rules and weapon data stay intact.
-            if(!verb.verbProps.IsMeleeAttack&&!(verb is Verb_UNLiberation))
-            {
-                if(verb.CanHitTarget(target))
-                {
-                    job=JobMaker.MakeJob(JobDefOf.AttackStatic,target);
-                    job.endIfCantShootTargetFromCurPos=true;
-                    job.maxNumStaticAttacks=3;
-                }
-                else
-                {
-                    var request=new CastPositionRequest{caster=p,target=target,verb=verb,
-                        maxRangeFromTarget=verb.verbProps.range,maxRangeFromCaster=45f,wantCoverFromTarget=true};
-                    if(CastPositionFinder.TryFindCastPosition(request,out IntVec3 dest)&&dest!=p.Position)
-                        job=JobMaker.MakeJob(JobDefOf.Goto,dest);
-                }
-            }
-            else if(p.CanReach(target,PathEndMode.Touch,Danger.Deadly))
-            {
-                job=JobMaker.MakeJob(JobDefOf.AttackMelee,target);
-                job.maxNumMeleeAttacks=2;
-                job.canBashDoors=false;job.canBashFences=false;
-            }
-            if(job==null)return;
-            job.expiryInterval=360;
-            job.checkOverrideOnExpire=false;
-            order.jobId=-1;
-            p.jobs.StartJob(job,JobCondition.InterruptForced);
-            // Capture the ID of the actual installed job, including allocators that
-            // assign it during StartJob. Never claim a different replacement job.
-            if(ReferenceEquals(p.CurJob,job))order.jobId=p.CurJob.loadID;
-        }
+    // Use the documented native Humanlike_PostMentalState insertion hook.
+    // This node supplies a boolean only; the XML child is vanilla combat AI.
+    public sealed class ThinkNode_ConditionalUNLocalDefense : ThinkNode_Conditional
+    {
+        protected override bool Satisfied(Pawn pawn)
+            =>UNContact.IsUN(pawn?.Faction)&&UNDefense.Instance?.NativeDefenseTarget(pawn)!=null;
     }
 }
