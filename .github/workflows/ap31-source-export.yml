@@ -1,0 +1,33 @@
+name: AP31 private handover source export
+on:
+  push:
+    branches: [handover/ap31-source-export]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export exact approved source and reachable history
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=e8483330e8e481c4d2633beb31ee248cf4a0d8b6
+          mkdir -p export
+          git archive --format=zip --prefix=UN-Peacekeepers-AP31-Source/ "$commit" > export/AP31_GitHub_Quellcode.zip
+          git ls-tree -r --full-tree "$commit" > export/AP31_GitTree.txt
+          git show --no-patch --format=fuller "$commit" > export/AP31_COMMIT.txt
+          git rev-parse "$commit^{tree}" >> export/AP31_COMMIT.txt
+          git branch ap31-handover-baseline "$commit"
+          git bundle create export/AP31_GitHub_History.bundle refs/heads/ap31-handover-baseline
+          git bundle verify export/AP31_GitHub_History.bundle
+          (cd export && sha256sum AP31_* > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UN-Peacekeepers-AP31-Source-Export
+          path: export/*
+          if-no-files-found: error
