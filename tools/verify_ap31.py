@@ -6,7 +6,7 @@ mod=root/'UNPeacekeepers'
 base='ca274c5f4cb40376b225a27166bbf1ff6f5eeaa4'
 def old(p):return subprocess.check_output(['git','show',base+':'+p],cwd=root)
 def new(p):return (root/p).read_bytes()
-allowed={'UNPeacekeepers/Source/UNDefense.cs','UNPeacekeepers/Defs/ThinkTreeDefs/UN_LocalDefense.xml','UNPeacekeepers/About/About.xml','UNPeacekeepers/Documentation/AP31_ACCEPTANCE.md','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md','UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','tests/ApiContracts/Program.cs','tools/package.py','tools/verify_ap31.py','.github/workflows/ap31.yml'}
+allowed={'UNPeacekeepers/Source/UNDefense.cs','UNPeacekeepers/Defs/ThinkTreeDefs/UN_LocalDefense.xml','UNPeacekeepers/About/About.xml','UNPeacekeepers/Documentation/AP31_ACCEPTANCE.md','UNPeacekeepers/Documentation/DESIGN_DECISIONS.md','UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md','tests/ApiContracts/Program.cs','tools/package.py','tools/verify_content.py','tools/verify_ap31.py','.github/workflows/ap31.yml'}
 changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=root,text=True).splitlines())
 assert changed<=allowed,changed-allowed
 p='UNPeacekeepers/Source/UNDefense.cs'

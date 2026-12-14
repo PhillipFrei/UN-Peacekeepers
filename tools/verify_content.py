@@ -224,10 +224,12 @@ defense=src('UNDefense')
 assert 'unLocalDefenseOrders' in defense and 'Scribe_References.Look(ref attacker' in defense
 assert 'lord?.ownedPawns' in defense and 'UNRules.DefenseActive' in defense
 assert 'order.attacker==attacker' in defense and 'typeof(GenHostility)' in defense
-assert 'p.jobs.StartJob(job,JobCondition.InterruptForced)' in defense and 'CastPositionFinder.TryFindCastPosition' in defense
-assert 'JobDefOf.AttackStatic' in defense and 'JobDefOf.AttackMelee' in defense
-assert 'order.jobId>=0&&p.CurJob?.loadID==order.jobId' in defense and 'byPawn.Remove(p)' in defense
-assert 'JobDefOf.Kidnap' in defense and 'verb is Verb_UNLiberation' in defense
+# AP31 supersedes only AP13's custom tactical jobs; retain all accounting and scope checks.
+assert 'p.jobs.StartJob(' not in defense and 'CastPositionFinder.TryFindCastPosition' not in defense
+assert 'JobMaker.MakeJob' not in defense and 'p.jobs.CheckForJobOverride(0f,false)' in defense
+assert 'o.jobId=-1' in defense and 'byPawn.Remove(p)' in defense
+assert 'JobDefOf.Kidnap' in defense and '__result is Verb_UNLiberation' in defense
+assert 'UNPeacekeepers.ThinkNode_ConditionalUNLocalDefense' in (mod/'Defs/ThinkTreeDefs/UN_LocalDefense.xml').read_text()
 assert 'TryAffectGoodwillWith' not in defense and 'SetRelation' not in defense and 'LordMaker' not in defense
 assert 'UNDefense.Observe(threatened,launcher)' in crime and 'UNDefense.ObserveDamage(s.victim,s.source,s.faction,s.map' in crime
 assert 'UNDefense.Instance?.Engaged(pawn)==true' in convention
@@ -235,13 +237,14 @@ print('AP13 local defensive scope, native jobs, expiry, persistent references an
 
 assert 's.defensePosition,s.defenseLord,s.prisoner' in crime and 'if(newEngagement)nextCheck=0' in defense
 
-# AP14: preserve orphaned defensive records until their actual owned jobs are cleaned.
+# AP14 saved record compatibility: AP31 no longer owns or cancels native jobs.
 assert 'orders.RemoveAll(o=>o?.defender==null);' in defense
-assert 'ReferenceEquals(p.CurJob,job)' in defense and 'current.def!=JobDefOf.Wait_Combat' in defense
+assert 'Scribe_Values.Look(ref jobId,"jobId",-1)' in defense and 'o.jobId=-1' in defense
+assert 'EndCurrentJob(' not in defense and 'pendingNativeChecks.Clear()' in defense
 assert 'Defense(victim)||priorLocalDefense' in crime
 assert crime.index('bool priorLocalDefense=intendedTarget')<crime.index('UNDefense.Observe(threatened,launcher)')
 assert 'priorLocalDefense:priorLocalDefense' in crime
-print('AP14 cross-package local defence accounting and persisted job ownership checked statically.')
+print('AP14 cross-package local defence accounting and AP31-compatible saved record keys checked statically.')
 
 # AP15: both SitePartDef and WorldObjectDef specify the custom mission marker.
 marker='Textures/UN/MissionMarker.png'
