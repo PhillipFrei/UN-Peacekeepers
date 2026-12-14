@@ -47,9 +47,12 @@ Check(Method("RimWorld.FloatMenuOptionProvider","GetSingleOptionFor","Verse.Floa
 Method("RimWorld.FloatMenuContext","get_FirstSelectedPawn","Verse.Pawn");
 var menuInit=Method("RimWorld.FloatMenuMakerMap","Init","System.Void");
 Method("Verse.RaceProperties","get_IsMechanoid","System.Boolean");
-Method("RimWorld.PawnGroupKindWorker_Normal","GeneratePawns","System.Void","RimWorld.PawnGroupMakerParms","RimWorld.PawnGroupMaker","System.Collections.Generic.List<Verse.Pawn>","System.Boolean");
-Method("RimWorld.PawnsArrivalModeWorker","Arrive","System.Void","System.Collections.Generic.List<Verse.Pawn>","RimWorld.IncidentParms");
-Method("RimWorld.PawnsArrivalModeWorker_EdgeWalkIn","Arrive","System.Void","System.Collections.Generic.List<Verse.Pawn>","RimWorld.IncidentParms");
+var workerCandidates=Type("RimWorld.PawnGroupKindWorker_Normal").Methods.Where(m=>m.Name=="GeneratePawns").ToList();
+var directWorker=workerCandidates.SingleOrDefault(m=>m.ReturnType.FullName=="System.Void"&&m.Parameters.Select(p=>p.ParameterType.FullName).SequenceEqual(new[]{"RimWorld.PawnGroupMakerParms","RimWorld.PawnGroupMaker","System.Collections.Generic.List`1<Verse.Pawn>","System.Boolean"}));
+Console.WriteLine("AP30 optional direct worker signature present="+(directWorker!=null)+"; candidates: "+string.Join("; ",workerCandidates.Select(m=>m.FullName)));
+Method("RimWorld.PawnGroupMaker","GeneratePawns","System.Collections.Generic.IEnumerable`1<Verse.Pawn>","RimWorld.PawnGroupMakerParms","System.Boolean");
+Method("RimWorld.PawnsArrivalModeWorker","Arrive","System.Void","System.Collections.Generic.List`1<Verse.Pawn>","RimWorld.IncidentParms");
+Method("RimWorld.PawnsArrivalModeWorker_EdgeWalkIn","Arrive","System.Void","System.Collections.Generic.List`1<Verse.Pawn>","RimWorld.IncidentParms");
 // Reference assemblies have stub bodies. Only run implementation checks on real code.
 bool realBody=capacity.HasBody && capacity.Body.Instructions.Any(i => i.OpCode == OpCodes.Ldc_R4 && (float)i.Operand == 35f);
 if (realBody)

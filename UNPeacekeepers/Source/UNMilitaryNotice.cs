@@ -73,9 +73,22 @@ namespace UNPeacekeepers
         }
         // The normal worker fills this native List directly. This also covers
         // callers that bypass both public iterator wrappers. Scope only Combat.
-        [HarmonyPatch(typeof(PawnGroupKindWorker_Normal),"GeneratePawns",new[]{typeof(PawnGroupMakerParms),typeof(PawnGroupMaker),typeof(List<Pawn>),typeof(bool)})]
+        [HarmonyPatch]
         static class AssignWorkerGroup
         {
+            // 1.6 reference metadata differs from the verified local 1.7 body.
+            // Treat the extra direct worker hook as optional; native group
+            // wrappers and pre-arrival guard remain mandatory on both versions.
+            static MethodInfo WorkerMethod()=>AccessTools.DeclaredMethod(typeof(PawnGroupKindWorker_Normal),"GeneratePawns",
+                new[]{typeof(PawnGroupMakerParms),typeof(PawnGroupMaker),typeof(List<Pawn>),typeof(bool)});
+            static bool Prepare()
+            {
+                var method=WorkerMethod();
+                if(method!=null&&method.ReturnType==typeof(void))return true;
+                Log.Message("[UN Peacekeepers AP30] Optional direct worker signature not present; using group wrappers and arrival guard.");
+                return false;
+            }
+            static MethodBase TargetMethod()=>WorkerMethod();
             [HarmonyPriority(Priority.Last)]
             static void Postfix(PawnGroupMakerParms __0,List<Pawn> __2)
             {
