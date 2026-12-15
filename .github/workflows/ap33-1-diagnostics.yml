@@ -1,0 +1,52 @@
+name: AP33.1 standalone SRAI diagnostics
+on:
+  push:
+    branches: [feature/ap33-1-srai-diagnostics]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Verify unchanged UN mod
+        run: |
+          git diff --exit-code e8483330e8e481c4d2633beb31ee248cf4a0d8b6 -- UNPeacekeepers
+          python3 tools/verify_content.py
+      - name: Compile 1.6 and 1.7 diagnostics
+        run: |
+          dotnet build compat/SRAICompatibilityFix/Source/SRAICompatibilityFix.csproj -c Release -p:RimWorldVersion=1.6
+          dotnet build compat/SRAICompatibilityFix/Source/SRAICompatibilityFix.csproj -c Release -p:RimWorldVersion=1.7
+      - name: Package only standalone mod files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile, hashlib, xml.etree.ElementTree as ET
+          root=Path('compat/SRAICompatibilityFix')
+          names=['About/About.xml','LoadFolders.xml','README.md','1.6/Assemblies/SRAICompatibilityFix.dll','1.7/Assemblies/SRAICompatibilityFix.dll']
+          for name in names:
+              p=root/name
+              assert p.is_file() and p.stat().st_size>0, name
+              if name.endswith('.xml'): ET.parse(p)
+              if name.endswith('.dll'): assert p.read_bytes()[:2]==b'MZ'
+          out=Path('SRAI_Compatibility_Fix_AP33.1_Diagnose.zip')
+          with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+              for n in names: z.write(root/n,'SRAICompatibilityFix/'+n)
+          with zipfile.ZipFile(out) as z: assert z.testzip() is None and len(z.namelist())==5
+          out.with_suffix('.zip.sha256').write_text(hashlib.sha256(out.read_bytes()).hexdigest()+'  '+out.name+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRAI-AP33-1-Diagnostics
+          path: |
+            SRAI_Compatibility_Fix_AP33.1_Diagnose.zip
+            SRAI_Compatibility_Fix_AP33.1_Diagnose.zip.sha256
+          if-no-files-found: error
