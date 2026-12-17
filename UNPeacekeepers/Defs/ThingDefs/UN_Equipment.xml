@@ -29,5 +29,5 @@
     <verbs><li><verbClass>Verb_Shoot</verbClass><hasStandardCommand>true</hasStandardCommand><defaultProjectile>UN_ChargeBullet</defaultProjectile><warmupTime>1</warmupTime><range>27.9</range><burstShotCount>3</burstShotCount><ticksBetweenBurstShots>12</ticksBetweenBurstShots><soundCast>UN_Peacekeeper_Fire</soundCast><muzzleFlashScale>9</muzzleFlashScale></li></verbs>
     <tools><li><label>stock</label><capacities><li>Blunt</li></capacities><power>9</power><cooldownTime>2</cooldownTime></li></tools>
   </ThingDef>
-  <ThingDef ParentName="BaseBullet"><defName>UN_ChargeBullet</defName><label>UN charge pulse</label><graphicData><texPath>Things/Projectile/Charge_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData><projectile><damageDef>Bullet</damageDef><damageAmountBase>40</damageAmountBase><armorPenetrationBase>3.0</armorPenetrationBase><speed>70</speed></projectile></ThingDef>
+  <ThingDef ParentName="BaseBullet"><defName>UN_ChargeBullet</defName><label>UN charge pulse</label><graphicData><texPath>Things/Projectile/Charge_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData><projectile><damageDef>Bullet</damageDef><damageAmountBase>40</damageAmountBase><armorPenetrationBase>1.5</armorPenetrationBase><speed>70</speed></projectile></ThingDef>
 </Defs>
