@@ -1,0 +1,43 @@
+name: AP33.1 weapon balance XML validation
+on:
+  push:
+    branches: [feature/ap33-1-weapon-balance]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify only approved weapon balance changes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import xml.etree.ElementTree as ET
+          base = 'e5685f0d46d88c6e6a5f50e969e87027040c72e9'
+          expected = {
+              'UNPeacekeepers/Defs/ThingDefs/UN_Equipment.xml': ('UN_ChargeBullet', '3.0', '1.5', '40'),
+              'UNPeacekeepers/Defs/ThingDefs/UN_AbsoluteLiberation.xml': ('UN_LiberationRocket', '0.1', '0.05', '50'),
+          }
+          changed = set(subprocess.check_output(['git', 'diff', '--name-only', base, 'HEAD'], text=True).splitlines())
+          assert changed == set(expected) | {'UNPeacekeepers/Documentation/DEVELOPMENT_RULES.md', '.github/workflows/ap33-1-balance.yml'}, changed
+          for p, (name, old, new, damage) in expected.items():
+              prev = subprocess.check_output(['git', 'show', base+':'+p])
+              current = Path(p).read_bytes()
+              oldtag = f'<armorPenetrationBase>{old}</armorPenetrationBase>'.encode()
+              newtag = f'<armorPenetrationBase>{new}</armorPenetrationBase>'.encode()
+              assert prev.count(oldtag) == 1
+              assert prev.replace(oldtag,newtag) == current, p
+              defs = [d for d in ET.fromstring(current).findall('ThingDef') if d.findtext('defName') == name]
+              assert len(defs) == 1
+              assert defs[0].findtext('projectile/armorPenetrationBase') == new
+              assert defs[0].findtext('projectile/damageAmountBase') == damage
+              print(f'{name}: {old} -> {new}; damage {damage} unchanged')
+          for p in Path('UNPeacekeepers').rglob('*.xml'):
+              ET.parse(p)
+          print('XML and change scope validated')
+          PY
