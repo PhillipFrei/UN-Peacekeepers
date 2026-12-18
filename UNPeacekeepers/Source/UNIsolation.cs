@@ -75,10 +75,10 @@ namespace UNPeacekeepers
             static void Prefix(Faction __instance,Pawn __0,DamageInfo __1,out bool __state)
             {
                 __state=weaponHit;
-                weaponHit=UNContact.IsUN(__instance) && __0?.RaceProps?.Humanlike==true &&
+                weaponHit=UNContact.IsUN(__instance) && __0!=null && (UNEquipmentPolicy.MilitaryKind(__0.kindDef?.defName) || __0.RaceProps.IsMechanoid) &&
                     __1.Instigator?.Faction?.IsPlayer==true && !__1.Def.isExplosive &&
                     ((__1.Def.isRanged && __1.Weapon?.IsRangedWeapon==true) ||
-                     (!__1.Def.isRanged && (__1.Weapon?.IsMeleeWeapon==true || __1.WeaponBodyPartGroup!=null)));
+                     (!__1.Def.isRanged && (__1.Weapon?.IsMeleeWeapon==true || __1.WeaponBodyPartGroup!=null || (__1.Instigator is Pawn fighter && fighter.CurJob?.def==JobDefOf.AttackMelee && fighter.CurJob.targetA.Thing==__0))));
             }
             static void Finalizer(bool __state){weaponHit=__state;}
         }
