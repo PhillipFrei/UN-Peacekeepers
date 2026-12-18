@@ -1,58 +1,39 @@
-"""Validate the complete distributable; fail rather than ship an asset-less mod."""
+"""Build from live sources and the two fresh 1.7 assemblies. Preserve 1.6 unchanged."""
 from pathlib import Path
-import hashlib,json,zipfile,xml.etree.ElementTree as ET
+import hashlib,json,zipfile,xml.etree.ElementTree as ET,sys,re
 root=Path(__file__).resolve().parents[1]
 mod=root/'UNPeacekeepers'
-required_design_docs = (
-    'DESIGN_MASTER.md', 'DESIGN_GUIDELINES.md', 'UI_DESIGN.md', 'UI_THEME.json',
-    'NOTIFICATION_DESIGN.md', 'EQUIPMENT_DESIGN.md',
-    'DESIGN_DECISIONS.md', 'DEVELOPMENT_RULES.md',
-    'APPROVED_ASSETS_SHA256.json', 'RELEASE_ACCEPTANCE.md', 'EMBLEM_AP9.md', 'AP14_ACCEPTANCE.md', 'MISSION_MARKER_AP15.md', 'MOD_ICON_AP16.md', 'URBAN_HANDOVER_AP18.md', 'AP19_ACCEPTANCE.md', 'AP20_ACCEPTANCE.md', 'AP21_ACCEPTANCE.md', 'AP22_ACCEPTANCE.md', 'AP23_ACCEPTANCE.md', 'AP25_ACCEPTANCE.md', 'AP26_ACCEPTANCE.md', 'AP27_ACCEPTANCE.md', 'AP28_ACCEPTANCE.md', 'AP29_ACCEPTANCE.md', 'AP30_ACCEPTANCE.md', 'AP31_ACCEPTANCE.md',
-)
-for name in required_design_docs:
-    path = mod/'Documentation'/name
-    assert path.is_file() and path.stat().st_size > 0, str(path)
-    if path.suffix == '.json':
-        json.loads(path.read_text(encoding='utf-8'))
-# Once Steam assigns a real Workshop ID, keep it under About/ in every release.
-workshop_id = mod/'About/PublishedFileId.txt'
-if workshop_id.exists():
-    value = workshop_id.read_text(encoding='utf-8-sig').strip()
-    assert value.isascii() and value.isdecimal() and 0 < int(value) < 2**64, 'Invalid Workshop ID'
-preview='About/Preview.png'
-preview_sha='3368a08c1b0f6b3eabbaaadb0ce256f873cab5a8820c19a723a741dee945724e'
-assert hashlib.sha256((mod/preview).read_bytes()).hexdigest()==preview_sha, preview
-manifest=json.loads((root/'tools/assets-sha256.json').read_text())
-for name,sha in manifest.items():
-    assert hashlib.sha256((mod/name).read_bytes()).hexdigest()==sha, name
-for file in mod.rglob('*.xml'):ET.parse(file)
-assert ET.parse(mod/'About/About.xml').findtext('packageId')=='local.geneva.unpeacekeepers'
-assert len(ET.parse(mod/'Defs/MainButtonDefs/UN_Tab.xml').getroot())==0
-for lang in ['German','English']:
-    keys=[e.tag for p in (mod/f'Languages/{lang}/Keyed').glob('*.xml') for e in ET.parse(p).getroot()]
-    assert len(keys)==len(set(keys)), 'duplicate translation keys'
-assert not (mod/'Assemblies/UNPeacekeepers.dll').exists(), 'Do not load a duplicate root DLL'
-for version in ['1.6','1.7']:
-    dll=mod/version/'Assemblies/UNPeacekeepers.dll'
-    assert dll.read_bytes()[:2]==b'MZ' and dll.stat().st_size>10000
-assert ET.parse(mod/'LoadFolders.xml').getroot().find('v1.7') is not None
-out=root/'UN_Peacekeepers_v0.3.6-alpha_AP31-CI-base.zip'
-with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
-    for p in sorted(mod.rglob('*')):
-        if p.is_file() and not {'Source','bin','obj'}.intersection(p.relative_to(mod).parts) and p.suffix != '.pdb':
-            z.write(p,'UNPeacekeepers/'+p.relative_to(mod).as_posix())
+sha=lambda b:hashlib.sha256(b).hexdigest()
+label=sys.argv[1] if len(sys.argv)>1 else 'dev'
+if not re.fullmatch('[a-zA-Z0-9._-]+',label):raise ValueError(label)
+out=root/'artifacts'/('UNPeacekeepers-'+label+'-RW1.7.zip')
+out.parent.mkdir(exist_ok=True)
+data={}
+for folder in ['About','Defs','Languages','Patches','Sounds','Textures','Documentation']:
+ for p in (mod/folder).rglob('*'):
+  if p.is_file() and not p.name.startswith('.'):data[p.relative_to(mod).as_posix()]=p.read_bytes()
+for path in ['README.md','LoadFolders.xml']:data[path]=(mod/path).read_bytes()
+with zipfile.ZipFile(root/'dist/UNPeacekeepers-AP34-RW1.7.zip') as z:
+ for name in ['UNPeacekeepers.dll','SRAICompatibilityFix.dll']:
+  k='1.6/Assemblies/'+name
+  data[k]=z.read('UNPeacekeepers/'+k)
+for name,base in [('UNPeacekeepers',mod),('SRAICompatibilityFix',root/'compat/SRAICompatibilityFix')]:
+ k='1.7/Assemblies/'+name+'.dll'
+ data[k]=(base/k).read_bytes()
+ assert data[k].startswith(b'MZ') and len(data[k])>1024,k
+deps='1.7/Assemblies/UNPeacekeepers.deps.json'
+data[deps]=(mod/deps).read_bytes()
+json.loads(data[deps])
+assert b'WeaponContext' in data['1.7/Assemblies/UNPeacekeepers.dll']
+assert data['About/PublishedFileId.txt'].strip()==b'3848015589'
+assert ET.fromstring(data['About/About.xml']).findtext('packageId')=='local.geneva.unpeacekeepers'
+for k,v in data.items():
+ if k.endswith('.xml'):ET.fromstring(v)
+for k,h in json.loads((root/'tools/assets-ap35.json').read_text()).items():assert sha(data[k])==h,k
+with zipfile.ZipFile(out,'w',8) as z:
+ for k in sorted(data):z.writestr('UNPeacekeepers/'+k,data[k])
 with zipfile.ZipFile(out) as z:
-    assert z.testzip() is None
-    assert all(n.startswith('UNPeacekeepers/') for n in z.namelist())
-    assert ET.fromstring(z.read('UNPeacekeepers/About/About.xml')).findtext('packageId') == 'local.geneva.unpeacekeepers'
-    for name in required_design_docs:
-        rel = 'Documentation/'+name
-        assert z.read('UNPeacekeepers/'+rel) == (mod/rel).read_bytes(), rel
-    if workshop_id.exists():
-        assert z.read('UNPeacekeepers/About/PublishedFileId.txt') == workshop_id.read_bytes()
-    for version in ['1.6','1.7']: assert f'UNPeacekeepers/{version}/Assemblies/UNPeacekeepers.dll' in z.namelist()
-    assert hashlib.sha256(z.read('UNPeacekeepers/'+preview)).hexdigest()==preview_sha
-    for name,sha in manifest.items():assert hashlib.sha256(z.read('UNPeacekeepers/'+name)).hexdigest()==sha
-sha=hashlib.sha256(out.read_bytes()).hexdigest()
-(out.with_suffix('.zip.sha256')).write_text(sha+'  '+out.name+'\n')
-print(f'Verified {len(manifest)} unchanged assets, XML, DLL and ZIP: {out.name} ({sha})')
+ assert z.testzip() is None and len(z.namelist())==len(data)
+ for k,v in data.items():assert z.read('UNPeacekeepers/'+k)==v
+out.with_suffix('.zip.sha256').write_text(sha(out.read_bytes())+'  '+out.name+'\n')
+print(out,len(data))

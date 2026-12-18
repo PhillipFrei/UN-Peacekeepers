@@ -91,3 +91,10 @@ Alle AP13-Speicherschlüssel einschließlich jobId bleiben lesbar. AP31 beanspru
 ## AP33.1 – Balancekorrektur (17.12.2026)
 
 Genehmigt: Die Basis-Rüstungsdurchdringung beider eigenen Fernkampfprojektile wird halbiert: UN_ChargeBullet 3.0 → 1.5 (300 % → 150 %), UN_LiberationRocket 0.1 → 0.05 (10 % → 5 %). Schaden, Reichweite, Salven, Nahkampf, Rüstung, KI, DLLs, AP33.1-Diagnose und geschützte Assets bleiben unverändert. Keine Änderung fremder Waffen. Basis: ausgeliefertes AP31/AP33.1-Diagnose-Installationspaket. Statische XML- und Paketprüfung; Ingame-Abnahme offen.
+
+## AP34 / AP35 – aktuelle Regeln
+Spielerangriffe über native Ereignisse. AP31 gilt für lokale Spielerabwehr nicht mehr. Die nachfolgenden Regeln haben Vorrang.
+# Verbindliche Fortführung
+UNPeacekeepers, local.geneva.unpeacekeepers und Workshop-ID 3848015589 erhalten. Keine Umbenennung von DefNames, Klassen oder Scribe-Schlüsseln ohne Migration. Originalgrafiken aus AP34 verwenden. Keine Ersatzgrafiken. Balance, Gameplay und Übersetzungen nur gezielt nach Auftrag ändern. Historische AP12–14-Strafregeln sind für Spielerangriffe durch AP34 abgelöst.
+
+Lokale Nutzerordner nur lesen. In separater Arbeitskopie entwickeln. GitHub für Quellstand und Build nutzen. Spielbibliotheken, Logs, private Referenzen und Saves nie veröffentlichen. Keine Workshop-Veröffentlichung ohne Auftrag. Pro Lieferung eine vollständige Installations-ZIP mit gleichbleibendem Mod-Ordner und SHA-256 bereitstellen. Quellcode und Übergabe separat halten. Bei jeder Übergabe verfügbare Dateien tatsächlich prüfen und fehlende Referenzen benennen.
