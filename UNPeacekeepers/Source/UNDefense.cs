@@ -42,7 +42,7 @@ namespace UNPeacekeepers
                 orders=orders??new List<UNDefenseOrder>();
                 // Retain AP13 save keys. Old owned jobs expire natively, at most
                 // their existing expiryInterval; never claim or cancel a new job.
-                orders.RemoveAll(o=>o?.defender==null);
+                orders.RemoveAll(o=>o?.defender==null || o.attacker?.Faction?.IsPlayer==true);
                 byPawn.Clear();
                 pendingNativeChecks.Clear();
                 foreach(var o in orders)
@@ -79,7 +79,7 @@ namespace UNPeacekeepers
         internal static void ObserveDamage(Pawn victim,Thing attacker,Faction faction,Map map,IntVec3 position,Lord lord,bool prisoner)
         {
             if(Current.ProgramState!=ProgramState.Playing||victim==null||!UNContact.IsUN(faction)||
-                prisoner||!Threat(attacker)||map==null||map!=attacker.Map)return;
+                prisoner||attacker?.Faction?.IsPlayer==true||!Threat(attacker)||map==null||map!=attacker.Map)return;
             try{Instance?.Register(victim,attacker,position,lord);}
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Defensive engagement unavailable: "+ex,83197061);}
         }

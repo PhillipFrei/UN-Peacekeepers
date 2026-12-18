@@ -127,41 +127,6 @@ namespace UNPeacekeepers
         // Track the last attack order per source and target across saves. One ongoing
         // order remains one offence regardless of burst count or time spent fighting.
         // For a launcher without a job, group directly aimed shots by a short quiet gap.
-        internal void DirectUNAttack(Thing source,Pawn victim,bool forced,int order,bool priorHostile,bool priorAlly,Map map,Faction priorFaction=null,bool priorLocalDefense=false)
-        {
-            var un=priorFaction??victim?.Faction;
-            if(Current.ProgramState!=ProgramState.Playing||!UNCrimePolicy.UNAttackQualifies(
-                source?.Faction==Faction.OfPlayer,UNContact.IsUN(un),true,forced,priorHostile,Defense(victim)||priorLocalDefense)||
-                un.defeated||un.deactivated||map==null)return;
-            int now=Find.TickManager.TicksGame;
-            string key=source.ThingID+":"+victim.ThingID;
-            if(!unAttacks.TryGetValue(key,out var record)||record==null)
-                unAttacks[key]=record=new UNAttackRecord();
-            bool fresh=UNCrimePolicy.NewUNAttack(record.order,order,record.lastTick,now);
-            // Jobless late damage/launches cannot erase the explicit order identity.
-            if(order>=0)record.order=order;
-            record.lastTick=now;
-            if(!fresh)return;
-            // Keep the existing allied / peaceful settlement +75 tier.
-            int points=UNCrimePolicy.UNAttackPoints(priorAlly,map.Parent is Settlement&&map.Parent.Faction==un);
-            string reason="UNCrime_UNAttack".Translate(victim.LabelShortCap);
-            ObserveExistingPenalty(points,reason);
-            int before=un.PlayerGoodwill;
-            int? after=null;
-            try
-            {
-                UNContact.ApplyPrisonGoodwill(un,-points,reason);
-                after=un.PlayerGoodwill;
-            }
-            catch(Exception ex){Log.Warning("[UN Peacekeepers] UN attack goodwill observation incomplete: "+ex);}
-            string body="UNN_DirectAttackBody".Translate(source.LabelCap,victim.LabelShortCap,points,
-                after.HasValue?UNNotice.SignedChange(after.Value-before):"UNN_ChangeUnknown".Translate().ToString(),
-                before,after?.ToString()??"UNN_ChangeUnknown".Translate().ToString(),
-                UNCrimeMonitor.Instance?.UnconsumedPoints??0);
-            UNNotice.EventLetter("UNN_DirectAttackTitle",body,LetterDefOf.ThreatBig,
-                UNNotice.Targets(new[]{UNNoticeTarget.ForThing(victim),UNNoticeTarget.ForThing(source)}
-                    .Where(t=>t!=null).Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)));
-        }
         internal static bool Deliberate(Pawn attacker,Pawn victim)
         {
             if(attacker?.Faction!=Faction.OfPlayer||attacker.CurJob==null||attacker.InMentalState)return false;
@@ -194,9 +159,7 @@ namespace UNPeacekeepers
                 // This is self-defence only; AP12 diplomatic accounting stays independent.
                 if(UNContact.IsUN(s.faction))UNDefense.ObserveDamage(s.victim,s.source,s.faction,s.map,
                     s.defensePosition,s.defenseLord,s.prisoner);
-                if(UNContact.IsUN(s.faction)&&s.deliberate&&s.meleeOrder)
-                    m.DirectUNAttack(s.source,s.victim,true,s.order,s.hostile,s.ally,s.map,s.faction);
-                else if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
+                if(s.deliberate)m.Aggression(s.victim,s.source,s.faction,s.hostile,s.ally,s.map);
                 if(s.deliberate&&s.prisoner&&!s.victim.Dead)RecordCrime(5,"UNCrime_Abuse".Translate(s.victim.LabelShortCap),"abuse:"+s.victim.ThingID+":"+(Find.TickManager.TicksGame/60000),UNNoticeTarget.ForThing(s.victim));
             }
             static Exception Finalizer(Exception __exception,DamageSnapshot __state){if(__state!=null)damageStack?.Remove(__state);return __exception;}
@@ -257,22 +220,7 @@ namespace UNPeacekeepers
         {
             static void Postfix(Projectile __instance,Thing launcher,LocalTargetInfo intendedTarget)
             {
-                // Snapshot *before* this shot creates a local defensive order. Otherwise
-                // the initiating shot could incorrectly become exempt from AP12.
-                bool priorLocalDefense=intendedTarget.Thing is Pawn priorTarget&&
-                    UNDefense.Instance?.LocalHostility(priorTarget,launcher)==true;
-                // An incoming aimed shot starts defensive readiness even if it misses.
-                if(intendedTarget.Thing is Pawn threatened&&UNContact.IsUN(threatened.Faction)&&!threatened.Dead)
-                    UNDefense.Observe(threatened,launcher);
                 if(launcher?.Faction!=Faction.OfPlayer)return;
-                if(intendedTarget.Thing is Pawn target&&UNContact.IsUN(target.Faction)&&!target.Dead)
-                {
-                    var pawn=launcher as Pawn;
-                    // intendedTarget is the aim, not the projectile's eventual accidental hit.
-                    bool forced=Deliberate(pawn,target);
-                    Instance?.DirectUNAttack(launcher,target,forced,forced?pawn.CurJob.loadID:-1,
-                        target.Faction.HostileTo(Faction.OfPlayer),target.Faction.PlayerRelationKind==FactionRelationKind.Ally,target.Map,priorLocalDefense:priorLocalDefense);
-                }
                 if(__instance.def.projectile?.postExplosionGasType==GasType.ToxGas)RecordCrime(30,"UNCrime_Chemical".Translate(),"chemical:"+__instance.ThingID,UNNoticeTarget.ForThing(launcher));
             }
         }

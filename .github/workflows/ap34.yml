@@ -1,0 +1,21 @@
+name: AP34 native combat
+on:
+  push:
+    branches: [feature/ap34-native-hostility]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AP34-1.7-assembly
+          path: UNPeacekeepers/1.7/Assemblies/UNPeacekeepers.dll
+          if-no-files-found: error

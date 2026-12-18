@@ -78,7 +78,7 @@ namespace UNPeacekeepers
         public static float GoodwillMultiplier(int g) => UNRules.InterventionMultiplier(g);
         // Vanilla becomes hostile at -75. Synchronize only the UN/player relationship
         // to the agreed -50 boundary without changing goodwill or involving NPC diplomacy.
-        private static void SyncInterventionRelation(Faction un)
+        internal static void SyncInterventionRelation(Faction un)
         {
             if(Authorization.Instance?.IsolationReady!=true || Faction.OfPlayerSilentFail==null) return;
             var player=Faction.OfPlayer;
