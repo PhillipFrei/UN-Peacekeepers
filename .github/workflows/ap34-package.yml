@@ -1,0 +1,36 @@
+name: AP34 full package and RimWorld 1.7
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.7
+      - run: dotnet run --project tests/RulesTests.csproj -c Release
+      - name: Check distribution integrity and AP34 contents
+        run: |
+          echo '545319e3a1b792d5d65f2caa3907584e41bdca0afe5533981a1226b3aa2dac82  dist/UNPeacekeepers-AP34-RW1.7.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, xml.etree.ElementTree as ET
+          z = zipfile.ZipFile('dist/UNPeacekeepers-AP34-RW1.7.zip')
+          assert z.testzip() is None
+          assert len(set(z.namelist())) == len(z.namelist()) == 181
+          assert b'WeaponContext' in z.read('UNPeacekeepers/1.7/Assemblies/UNPeacekeepers.dll')
+          assert z.read('UNPeacekeepers/Textures/UNCommander/Armor.png') != z.read('UNPeacekeepers/Textures/UN/Armor.png')
+          for path in z.namelist():
+              if path.endswith('.xml'): ET.fromstring(z.read(path))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AP34-full-package
+          path: dist/UNPeacekeepers-AP34-RW1.7.zip
