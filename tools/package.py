@@ -25,6 +25,8 @@ deps='1.7/Assemblies/UNPeacekeepers.deps.json'
 data[deps]=(mod/deps).read_bytes()
 json.loads(data[deps])
 assert b'WeaponContext' in data['1.7/Assemblies/UNPeacekeepers.dll']
+assert b'PrisonerRecruitment' not in data['1.7/Assemblies/UNPeacekeepers.dll']
+assert b'UNGuestRecruitment' in data['1.7/Assemblies/UNPeacekeepers.dll']
 assert data['About/PublishedFileId.txt'].strip()==b'3848015589'
 assert ET.fromstring(data['About/About.xml']).findtext('packageId')=='local.geneva.unpeacekeepers'
 for k,v in data.items():

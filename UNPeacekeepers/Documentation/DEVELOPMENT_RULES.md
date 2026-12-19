@@ -98,3 +98,6 @@ Spielerangriffe über native Ereignisse. AP31 gilt für lokale Spielerabwehr nic
 UNPeacekeepers, local.geneva.unpeacekeepers und Workshop-ID 3848015589 erhalten. Keine Umbenennung von DefNames, Klassen oder Scribe-Schlüsseln ohne Migration. Originalgrafiken aus AP34 verwenden. Keine Ersatzgrafiken. Balance, Gameplay und Übersetzungen nur gezielt nach Auftrag ändern. Historische AP12–14-Strafregeln sind für Spielerangriffe durch AP34 abgelöst.
 
 Lokale Nutzerordner nur lesen. In separater Arbeitskopie entwickeln. GitHub für Quellstand und Build nutzen. Spielbibliotheken, Logs, private Referenzen und Saves nie veröffentlichen. Keine Workshop-Veröffentlichung ohne Auftrag. Pro Lieferung eine vollständige Installations-ZIP mit gleichbleibendem Mod-Ordner und SHA-256 bereitstellen. Quellcode und Übergabe separat halten. Bei jeder Übergabe verfügbare Dateien tatsächlich prüfen und fehlende Referenzen benennen.
+
+## AP36 – Gefangenenrekrutierung
+Normale Rekrutierung eigener Gefangener ist in 1.7 kein Verstoß. Der AP34-Rekrutierungs-Hook mit fünf Strafpunkten entfällt. Unveränderte Versklavung, übrige Vergehen, Schutz vorübergehender UN-Missionsgäste, Save-Daten und Kampf-KI. 1.6 bleibt auf dem historischen Stand. Keine rückwirkende Gunstkorrektur.

@@ -4,3 +4,4 @@
 - UNMissionManager, UNMissionSites und UNQuestDisplay verwalten Lieferung, medizinische Hilfe, Evakuierung, Gefangenenrettung, Schutz, Intervention und lebende Festnahme. Prüfen, ob Missionsziele tatsächlich abgeschlossen und Belohnungen nur einmal ausgezahlt werden.
 - PrisonMonitor, UNCrimeMonitor, UNLeadership und UNUltimatum trennen Haftbedingungen, Vergehen, Verantwortlichkeit und Auslieferung. UNPeacefulArrest betrifft ausbrechende Gefangene.
 - UNCommanders, UNPawnEquipment, UNCommanderShield und UNLiberation steuern Ausrüstung und Spezialrollen. UNDefense enthält weiter die lokale Reaktion auf Drittparteien. Gegen Spieler zählen die von RimWorld gemeldeten Handlungen.
+- AP36: Normale Gefangenenrekrutierung ist erlaubt. Versklavung und übrige Vergehen bleiben bestehen. Die Sperre der Rekrutierung vorübergehender UN-Missionsgäste bleibt.

@@ -14,3 +14,5 @@ Alle Laufzeittests sind offen. Zuerst nur Pflichtmods, dann jeweils eine Integra
 | Darstellung | Rüstung und Helm beider Rollen aus drei Richtungen, Schild, Ausrüstung, UN-Zentrale DE/EN. |
 
 Offene Risiken: manuelle Soldatenarten fallen nicht automatisch unter MilitaryKind. Die Prüfung umfasst alle UN-Mechanoiden. Explosionen sind vom Zuschlag ausgenommen. Ein verirrtes Projektil ohne IntendedTarget hat keine garantierte Kreuzfeuerausnahme. Journal, Rohpunkte und sichtbare Gunst können abweichen. Keine dieser Beobachtungen ohne Freigabe umbalancieren.
+
+AP36-Zusatztest: Gefangenen erfolgreich normal rekrutieren. UN-Gunst, Strafpunkte und Journal müssen durch die Rekrutierung selbst unverändert bleiben. Zusätzlich Versklavung (15 Punkte), Misshandlung und Rekrutierungsschutz eines UN-Missionsgastes separat prüfen. Alte Strafpunkte unverändert.

@@ -198,13 +198,6 @@ namespace UNPeacekeepers
             {if(__state&&pawn.health.hediffSet.PartIsMissing(part))RecordCrime(part.depth==BodyPartDepth.Inside?20:15,(part.depth==BodyPartDepth.Inside?"UNCrime_Organ":"UNCrime_Mutilation").Translate(pawn.LabelShortCap),"harvest:"+pawn.ThingID+":"+part.Index+":"+Find.TickManager.TicksGame,UNNoticeTarget.ForThing(pawn));}
         }
 
-        [HarmonyPatch(typeof(RecruitUtility),nameof(RecruitUtility.Recruit))]
-        static class PrisonerRecruitment
-        {
-            static void Prefix(Pawn pawn,Faction faction,out bool __state){__state=pawn.IsPrisonerOfColony && faction==Faction.OfPlayer;}
-            static void Postfix(Pawn pawn,Faction faction,bool __state)
-            {if(__state&&pawn.Faction==Faction.OfPlayer&&!pawn.IsPrisoner)RecordCrime(5,"UNCrime_Recruit".Translate(pawn.LabelShortCap),"recruit:"+pawn.ThingID,UNNoticeTarget.ForThing(pawn));}
-        }
         [HarmonyPatch(typeof(CompReleaseGas),nameof(CompReleaseGas.StartRelease))]
         static class GasWeapon
         {
