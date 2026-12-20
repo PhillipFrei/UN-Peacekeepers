@@ -173,7 +173,11 @@ namespace UNPeacekeepers
         public static UNMissionManager Instance=>Current.Game?.GetComponent<UNMissionManager>();
         public static bool OfferOpen(Quest q)=>q!=null&&q.State==QuestState.NotYetAccepted&&
             !UNMissionPolicy.OfferExpired(q.acceptanceExpireTick,Find.TickManager.TicksGame);
-        public IEnumerable<Quest> Offers=>slots.Select(s=>s.offer).Concat(supplementOffers).Where(OfferOpen).Distinct();
+        // Debug offers are separate from rotating normal slots and persisted in the native quest manager.
+        const int DebugSlot=-2;
+        IEnumerable<Quest> DebugOffers=>Find.QuestManager.QuestsListForReading.Where(q=>
+            OfferOpen(q)&&q.GetFirstPartOfType<UNMissionReward>()?.slot==DebugSlot);
+        public IEnumerable<Quest> Offers=>slots.Select(s=>s.offer).Concat(supplementOffers).Concat(DebugOffers).Where(OfferOpen).Distinct();
         public UNSilverParcel ParcelFor(int id)=>id<0?null:parcels.FirstOrDefault(p=>p.questId==id&&p.amount>0);
         public IEnumerable<string> PendingPaymentLines=>parcels.Where(p=>p.amount>0).Select(p=>
             (p.questId>=0?"UNPAY_QuestId".Translate(p.questId,p.reason??"—").ToString():"UNPAY_OldParcel".Translate(p.reason??"—").ToString())+"\n"+p.Status+(p.coreMask==0?"":"\n"+"UNR_CoreAward".Translate(UNMissionReward.CoreNames(p.coreMask))));
@@ -299,12 +303,36 @@ namespace UNPeacekeepers
             {
                 UNMissionObjective objective;string reason;
                 if(!UNMissionSites.TryPrepare(kind,tier,home,supported,UNMod.MissionDifficulty,out objective,out reason))continue;
-                var q=Quest.MakeRaw();q.root=DefDatabase<QuestScriptDef>.GetNamed("UN_Mission_Contract");
-                q.name="UNM_Title".Translate(("UNM_Kind"+kind).Translate(),("UNM_Tier"+tier).Translate());
-                q.description=objective.OfferDescription;
-                objective.inSignalEnable=q.InitiateSignal;q.AddPart(objective);objective.AddCustodyPart(q);
-                q.AddPart(new UNMissionReward{tier=tier,slot=slot,supported=supported,home=home,difficulty=UNMod.MissionDifficulty,silver=UNMissionPolicy.ScaledSilver(tier,UNMod.MissionDifficulty)});
-                Find.QuestManager.Add(q);return q;
+                return RegisterOffer(slot,tier,home,supported,objective);
+            }
+            return null;
+        }
+        Quest RegisterOffer(int slot,int tier,Map home,Faction supported,UNMissionObjective objective)
+        {
+            var q=Quest.MakeRaw();q.root=DefDatabase<QuestScriptDef>.GetNamed("UN_Mission_Contract");
+            q.name="UNM_Title".Translate(("UNM_Kind"+objective.kind).Translate(),("UNM_Tier"+tier).Translate());
+            if(slot==DebugSlot)q.name="UNDBG_OfferName".Translate(q.name);
+            q.description=objective.OfferDescription;
+            objective.inSignalEnable=q.InitiateSignal;q.AddPart(objective);objective.AddCustodyPart(q);
+            q.AddPart(new UNMissionReward{tier=tier,slot=slot,supported=supported,home=home,difficulty=UNMod.MissionDifficulty,silver=UNMissionPolicy.ScaledSilver(tier,UNMod.MissionDifficulty)});
+            Find.QuestManager.Add(q);return q;
+        }
+        internal Quest DebugCreateOffer(int kind,out string reason)
+        {
+            reason="UN_C_Unavailable".Translate();
+            if(!UNDebugActions.Ready)return null;
+            int tier=UNDebugPolicy.TierForKind(kind);
+            if(tier<0||!UNMissionSites.Supports(kind)){reason="UNDBG_RequiresRoyalty".Translate();return null;}
+            if(DebugOffers.Any(q=>q.GetFirstPartOfType<UNMissionObjective>()?.kind==kind))
+            {reason="UNDBG_DuplicateOffer".Translate();return null;}
+            var home=Find.CurrentMap?.IsPlayerHome==true?Find.CurrentMap:UNContact.RaidTarget();
+            if(home==null){reason="UN_C_NoMap".Translate();return null;}
+            var factions=Find.FactionManager.AllFactionsListForReading.Where(f=>ValidSupported(f)&&!f.HostileTo(Faction.OfPlayer)).InRandomOrder().ToList();
+            if(factions.Count==0){reason="UNM_RecipientGone".Translate();return null;}
+            foreach(var supported in factions)
+            {
+                if(!UNMissionSites.TryPrepare(kind,tier,home,supported,UNMod.MissionDifficulty,out var objective,out reason))continue;
+                return RegisterOffer(DebugSlot,tier,home,supported,objective);
             }
             return null;
         }

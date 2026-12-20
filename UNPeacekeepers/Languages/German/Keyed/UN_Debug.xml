@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LanguageData>
+  <UNDBG_Unavailable>Entwicklermodus: Die UN-Fraktion ist nicht verfügbar oder noch nicht initialisiert.</UNDBG_Unavailable>
+  <UNDBG_GoodwillLog>Entwicklermodus: Gunständerung</UNDBG_GoodwillLog>
+  <UNDBG_GoodwillResult>UN-Gunst: {0} → {1}</UNDBG_GoodwillResult>
+  <UNDBG_OfferName>[Dev] {0}</UNDBG_OfferName>
+  <UNDBG_MissionOption>{0} (erforderliche Gunst: {1})</UNDBG_MissionOption>
+  <UNDBG_RequiresRoyalty>Royalty erforderlich</UNDBG_RequiresRoyalty>
+  <UNDBG_DuplicateOffer>Ein Entwicklerangebot dieses Typs ist bereits offen.</UNDBG_DuplicateOffer>
+  <UNDBG_MissionCreated>Entwicklermodus: Angebot erstellt — {0}. Annahme über die UN-Funkanlage mit den normalen Voraussetzungen.</UNDBG_MissionCreated>
+  <UNDBG_InterventionThreshold>Senke die UN-Gunst vor dem Auslösen einer Intervention auf −50 oder weniger.</UNDBG_InterventionThreshold>
+  <UNDBG_CaptureActive>Eine UN-Festnahmeoperation läuft. Beende sie vor dem Auslösen einer Intervention.</UNDBG_CaptureActive>
+  <UNDBG_RaidFailed>Die native Raid-Funktion konnte die UN-Intervention nicht starten.</UNDBG_RaidFailed>
+  <UNDBG_RaidLog>Entwicklermodus: Intervention ausgelöst.</UNDBG_RaidLog>
+  <UNDBG_UltimatumActive>Ein Ultimatum oder eine Festnahmeoperation läuft bereits.</UNDBG_UltimatumActive>
+  <UNDBG_UltimatumLog>Entwicklermodus: {0} Test-Strafpunkte für ein Ultimatum hinzugefügt (ohne Gunstabzug).</UNDBG_UltimatumLog>
+  <UNDBG_PermitLog>Entwicklermodus: dauerhafte UN-Herstellungsfreigabe erteilt.</UNDBG_PermitLog>
+  <UNDBG_PermitAlready>Die UN-Herstellungsfreigabe wurde bereits erteilt.</UNDBG_PermitAlready>
+</LanguageData>

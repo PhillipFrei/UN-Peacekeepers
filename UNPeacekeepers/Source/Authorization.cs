@@ -129,11 +129,7 @@ namespace UNPeacekeepers
             int elapsed = now - startTick;
             if (elapsed >= RequiredTicks)
             {
-                var permit = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("UN_ManufacturingAuthorization");
-                if (permit == null) return;
-                granted = true;
-                Find.ResearchManager.FinishProject(permit, false, null, false);
-                UNNotice.EventLetter("UNN_ProbationGrantedTitle","UNN_ProbationGrantedBody".Translate().ToString(),LetterDefOf.PositiveEvent);
+                GrantManufacturing();
                 return;
             }
             int day = elapsed / 60000;
@@ -143,6 +139,23 @@ namespace UNPeacekeepers
                 reportedDay = day;
                 if(milestone&&UNMod.ProgressNotices)Messages.Message("UNN_ProbationMilestone".Translate(day,UNQuestDisplay.Time(RequiredTicks-elapsed)),MessageTypeDefOf.NeutralEvent,false);
             }
+        }
+        bool GrantManufacturing(bool debug=false)
+        {
+            var permit=DefDatabase<ResearchProjectDef>.GetNamedSilentFail("UN_ManufacturingAuthorization");
+            if(permit==null)return false;
+            granted=true;
+            Find.ResearchManager.FinishProject(permit,false,null,false);
+            UNNotice.EventLetter("UNN_ProbationGrantedTitle",(debug?"UNDBG_PermitLog":"UNN_ProbationGrantedBody").Translate().ToString(),LetterDefOf.PositiveEvent);
+            return true;
+        }
+        internal bool DebugGrantManufacturing()
+        {
+            if(!UNDebugActions.Ready)return false;
+            if(granted)return true;
+            if(!GrantManufacturing(true))return false;
+            UNContact.Instance?.LogEvent("UNDBG_PermitLog".Translate());
+            return true;
         }
         public static bool IsRestricted(RecipeDef recipe)
         {

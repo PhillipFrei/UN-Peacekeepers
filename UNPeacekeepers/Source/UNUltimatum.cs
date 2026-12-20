@@ -137,7 +137,11 @@ namespace UNPeacekeepers
                 }
                 return;
             }
-            if(HasActive||UNCrimeMonitor.Instance==null||UNCrimeMonitor.Instance.UnconsumedPoints<100||selectedLeader==null||selectedLeader.Dead)return;
+            TryIssueUltimatum(un,now);
+        }
+        bool TryIssueUltimatum(Faction un,int now)
+        {
+            if(HasActive||UNCrimeMonitor.Instance==null||UNCrimeMonitor.Instance.UnconsumedPoints<100||selectedLeader==null||selectedLeader.Dead)return false;
             var quest=Quest.MakeRaw();quest.root=DefDatabase<QuestScriptDef>.GetNamed("UN_AccountabilityUltimatum");
             quest.name="UNCrime_UltimatumTitle".Translate();quest.description="UNCrime_UltimatumTerms".Translate();
             var part=new QuestPart_UNUltimatum{inSignalEnable=quest.InitiateSignal,deadline=now+180000,target=selectedLeader};
@@ -150,7 +154,21 @@ namespace UNPeacekeepers
                 UNQuestDisplay.Time(UNMissionPolicy.TicksUntil(part.deadline,Find.TickManager.TicksGame))).ToString();
             UNNotice.Send(quest.name,ultimatumBody,LetterDefOf.ThreatBig,
                 part.target!=null&&CameraJumper.CanJump(part.target)?new LookTargets(part.target):LookTargets.Invalid,quest);
-
+            return true;
+        }
+        internal bool DebugUltimatum(Faction un,out string reason)
+        {
+            reason="UN_C_Unavailable".Translate();
+            if(!UNDebugActions.Ready||un!=Authorization.GetUN()||UNCrimeMonitor.Instance==null)return false;
+            if(HasActive){reason="UNDBG_UltimatumActive".Translate();return false;}
+            RefreshLeader();
+            if(selectedLeader==null||selectedLeader.Dead){reason="UNCrime_NoLeader".Translate();return false;}
+            // Add only the raw test points required to trigger the real accountability quest.
+            // No diplomatic penalty is added by the debug action itself.
+            int points=UNDebugPolicy.UltimatumTestPoints(UNCrimeMonitor.Instance.UnconsumedPoints);
+            if(points>0)UNCrimeMonitor.ObserveExistingPenalty(points,"UNDBG_UltimatumLog".Translate(points));
+            UNContact.Instance?.LogEvent("UNDBG_UltimatumLog".Translate(points));
+            return TryIssueUltimatum(un,Find.TickManager.TicksGame);
         }
         internal void Fail(QuestPart_UNUltimatum part,UNMissionFailure reason)
         {

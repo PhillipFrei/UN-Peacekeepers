@@ -5,3 +5,4 @@
 - PrisonMonitor, UNCrimeMonitor, UNLeadership und UNUltimatum trennen Haftbedingungen, Vergehen, Verantwortlichkeit und Auslieferung. UNPeacefulArrest betrifft ausbrechende Gefangene.
 - UNCommanders, UNPawnEquipment, UNCommanderShield und UNLiberation steuern Ausrüstung und Spezialrollen. UNDefense enthält weiter die lokale Reaktion auf Drittparteien. Gegen Spieler zählen die von RimWorld gemeldeten Handlungen.
 - AP36: Normale Gefangenenrekrutierung ist erlaubt. Versklavung und übrige Vergehen bleiben bestehen. Die Sperre der Rekrutierung vorübergehender UN-Missionsgäste bleibt.
+- AP37: Entwickleraktionen unter Debug Actions → UN Peacekeepers; siehe Mod-Dokumentation AP37_DEBUG_ACTIONS.md.

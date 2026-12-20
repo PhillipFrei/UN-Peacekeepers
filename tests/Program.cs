@@ -5,6 +5,16 @@ class Program
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Main()
     {
+        for(int g=-100;g<=100;g++)
+        {
+            Check(g+UNDebugPolicy.GoodwillDelta(g,10)==Math.Min(100,g+10),"AP37 goodwill up "+g);
+            Check(g+UNDebugPolicy.GoodwillDelta(g,-10)==Math.Max(-100,g-10),"AP37 goodwill down "+g);
+        }
+        for(int kind=-1;kind<=7;kind++)
+            Check(UNDebugPolicy.TierForKind(kind)==(kind<0||kind>6?-1:kind==6?2:kind>=3?1:0),"AP37 mission tier "+kind);
+        foreach(int points in new[]{0,5,50,99,100,101,500})
+            Check(points+UNDebugPolicy.UltimatumTestPoints(points)==Math.Max(100,points),"AP37 ultimatum points "+points);
+        Console.WriteLine("AP37 debug goodwill boundaries, mission tiers and ultimatum point top-up passed.");
         foreach (var name in new[] {"UN_PeacekeeperArmor","UN_PeacekeeperHelmet","UN_ChargeRifle","UN_AbsoluteLiberation","UN_CommanderArmor","UN_CommanderHelmet"})
             Check(UNEquipmentPolicy.Exclusive(name), "Exclusive equipment: " + name);
         foreach (var name in new[] {null,"","UN_ChargeBullet","UN_LiberationRocket","UN_StationaryShield","Apparel_PowerArmor","Gun_ChargeRifle"})

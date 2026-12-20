@@ -154,6 +154,11 @@ namespace UNPeacekeepers
             if(!un.HostileTo(Faction.OfPlayer))return;
             var map=RaidTarget();
             if(map==null)return;
+            TryIntervention(un,map,g,now);
+        }
+        // Both scheduled and developer-triggered attacks use the native raid pipeline.
+        bool TryIntervention(Faction un,Map map,int g,int now)
+        {
             float points=RaidPoints(map,g);
             var parms=new IncidentParms{target=map,faction=un,points=points,forced=true,raidStrategy=RaidStrategyDefOf.ImmediateAttack,raidArrivalMode=PawnsArrivalModeDefOf.EdgeWalkIn};
             try
@@ -164,10 +169,29 @@ namespace UNPeacekeepers
                 {
                     lastRaid=now;nextRaid=now+Interval(g);
                     Add("UN_C_RaidLog".Translate(g,points.ToString("0")).ToString());
+                    return true;
                 }
-                else {nextCheck=now+2500;}
+                nextCheck=now+2500;
             }
             catch(Exception ex){nextCheck=now+2500;Log.WarningOnce("[UN Peacekeepers] Raid failed: "+ex,82294123);}
+            return false;
+        }
+        internal bool DebugIntervention(Faction un,out string reason)
+        {
+            reason="UN_C_Unavailable".Translate();
+            if(!UNDebugActions.Ready||un!=Authorization.GetUN())return false;
+            int g=un.PlayerGoodwill,now=Find.TickManager.TicksGame;
+            if(!UNRules.InterventionActive(g)){reason="UNDBG_InterventionThreshold".Translate();return false;}
+            if(UNUltimatum.Instance?.CaptureOperationActive==true){reason="UNDBG_CaptureActive".Translate();return false;}
+            SyncInterventionRelation(un);
+            if(!un.HostileTo(Faction.OfPlayer)){reason="UN_C_NotHostile".Translate();return false;}
+            var map=RaidTarget();
+            if(map==null){reason="UN_C_NoMap".Translate();return false;}
+            if(!TryIntervention(un,map,g,now)){reason="UNDBG_RaidFailed".Translate();return false;}
+            // The common raid method has already set the next scheduled attack.
+            if(escalationStart<0)escalationStart=now;
+            Add("UNDBG_RaidLog".Translate().ToString());
+            reason=null;return true;
         }
         public string AidBlock(Faction un,Map map)
         {

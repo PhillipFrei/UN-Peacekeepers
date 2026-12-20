@@ -83,12 +83,14 @@ namespace UNPeacekeepers
             return true;
         }
 
-        [DebugAction("UN Peacekeepers", "Spawn rifleman / Schütze", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        static void Rifleman() => ChooseFaction(false, false);
-        [DebugAction("UN Peacekeepers", "Spawn heavy soldier / Schwerwaffensoldat", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        static void Heavy() => ChooseFaction(true, false);
-        [DebugAction("UN Peacekeepers", "Spawn commander / Kommandant", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        static void Commander() => ChooseFaction(false, false, true);
+        [DebugAction("UN Peacekeepers", "Spawn soldier / Soldat erzeugen", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        static void Soldier()
+        {
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> {
+                new FloatMenuOption("UN20_Rifleman".Translate(), () => ChooseFaction(false, false)),
+                new FloatMenuOption("UN20_Heavy".Translate(), () => ChooseFaction(true, false)),
+                new FloatMenuOption("UN28_Commander".Translate(), () => ChooseFaction(false, false, true)) }));
+        }
         [DebugAction("UN Peacekeepers", "Spawn squad / Trupp", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         static void Squad() => ChooseFaction(false, true);
         [DebugAction("UN Peacekeepers", "Equip existing pawn / Pawn ausrüsten", allowedGameStates = AllowedGameStates.PlayingOnMap)]

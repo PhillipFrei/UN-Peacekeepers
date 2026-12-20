@@ -19,3 +19,6 @@ AP36 als Testphase vorschlagen. Zuerst TESTPLAN.md durchgehen und echte Laufzeit
 
 ## AP36
 Gefangenenrekrutierung ist in 1.7 erlaubt. Der bisherige UN-Crime-Hook wurde vollständig entfernt. Der AP35-Stand bleibt historische Basis; der aktuelle AP36-Build wird über feature/ap36-prisoner-recruitment erzeugt. Bestehende Strafdatensätze und 1.6 bleiben unverändert. Laufzeitprüfung gemäß TESTPLAN.md.
+
+## AP37
+Aktueller Entwicklungsbranch: feature/ap37-debug-actions. AP36 bleibt Grundlage. Neuer Dev-Mode-Umfang siehe UNPeacekeepers/Documentation/AP37_DEBUG_ACTIONS.md.

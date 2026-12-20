@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LanguageData>
+  <UNDBG_Unavailable>Dev mode: the UN faction is not available or has not initialized yet.</UNDBG_Unavailable>
+  <UNDBG_GoodwillLog>Dev mode: goodwill adjustment</UNDBG_GoodwillLog>
+  <UNDBG_GoodwillResult>UN goodwill: {0} → {1}</UNDBG_GoodwillResult>
+  <UNDBG_OfferName>[Dev] {0}</UNDBG_OfferName>
+  <UNDBG_MissionOption>{0} (required goodwill: {1})</UNDBG_MissionOption>
+  <UNDBG_RequiresRoyalty>Royalty required</UNDBG_RequiresRoyalty>
+  <UNDBG_DuplicateOffer>A developer-generated offer of this type is already open.</UNDBG_DuplicateOffer>
+  <UNDBG_MissionCreated>Dev mode: offer created — {0}. Accept via the UN comms console using the normal requirements.</UNDBG_MissionCreated>
+  <UNDBG_InterventionThreshold>Set UN goodwill to −50 or lower before triggering an intervention.</UNDBG_InterventionThreshold>
+  <UNDBG_CaptureActive>A UN arrest operation is active. Finish it before triggering an intervention.</UNDBG_CaptureActive>
+  <UNDBG_RaidFailed>The native raid worker could not start the UN intervention.</UNDBG_RaidFailed>
+  <UNDBG_RaidLog>Dev mode: intervention triggered.</UNDBG_RaidLog>
+  <UNDBG_UltimatumActive>An ultimatum or arrest operation is already active.</UNDBG_UltimatumActive>
+  <UNDBG_UltimatumLog>Dev mode: added {0} test crime points for an ultimatum (no goodwill deduction).</UNDBG_UltimatumLog>
+  <UNDBG_PermitLog>Dev mode: permanent UN manufacturing authorization granted.</UNDBG_PermitLog>
+  <UNDBG_PermitAlready>UN manufacturing authorization is already granted.</UNDBG_PermitAlready>
+</LanguageData>

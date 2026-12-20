@@ -101,3 +101,6 @@ Lokale Nutzerordner nur lesen. In separater Arbeitskopie entwickeln. GitHub für
 
 ## AP36 – Gefangenenrekrutierung
 Normale Rekrutierung eigener Gefangener ist in 1.7 kein Verstoß. Der AP34-Rekrutierungs-Hook mit fünf Strafpunkten entfällt. Unveränderte Versklavung, übrige Vergehen, Schutz vorübergehender UN-Missionsgäste, Save-Daten und Kampf-KI. 1.6 bleibt auf dem historischen Stand. Keine rückwirkende Gunstkorrektur.
+
+## AP37 – Entwickleraktionen
+Genehmigt: neun native Debug Actions, drei zusammengefasste Soldatentypen sowie Trupp und vorhandene Ausrüstung. Gunst ±10 über bestehende UN-Diplomatie, begrenzt auf −100 bis +100, keine Strafpunkte. Testmissionen als zusätzliche regulär annehmbare Angebote ohne neue Save-Felder. Intervention über normale Raid-Logik ab −50. Ultimatum über regulären Ablauf, erforderliche Testpunkte bis 100 ohne Gunstabzug. Herstellungsfreigabe dauerhaft über bestehende Flagge und Forschung. Alle Änderungen nur durch bewusst gewählte Debug-Aktionen; keine Änderung normaler Missionen, Balance, Grafiken, AP36 oder 1.6. Siehe AP37_DEBUG_ACTIONS.md.
