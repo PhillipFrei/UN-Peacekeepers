@@ -1,5 +1,5 @@
-# UN Peacekeepers • AP37
-RimWorld 1.7 · 0.3.6 Alpha · Entwickleraktionen
+# UN Peacekeepers • AP38
+RimWorld 1.7 · 0.3.6 Alpha · UN-Sounds
 
 [Geprüftes AP34-Installationspaket](dist/UNPeacekeepers-AP34-RW1.7.zip) · [Entwicklung](docs/AP35/UEBERGABE.md) · [Tests](docs/AP35/TESTPLAN.md)
 
@@ -10,3 +10,6 @@ Das ZIP in dist dient als unveränderliche AP34-Referenz und liefert ausschließ
 AP36 entfernt ausschließlich den UN-Rekrutierungsverstoß (5 Punkte) bei regulären Koloniegefangenen. Der native Rekrutierungsablauf, Versklavung, UN-Missionsgäste und alte Strafdatensätze bleiben unverändert. 1.6 bleibt auf dem historischen Stand.
 
 AP37: [Neun Entwickleraktionen](UNPeacekeepers/Documentation/AP37_DEBUG_ACTIONS.md), aufbauend auf AP36. Normale Spielabläufe und 1.6 bleiben erhalten.
+
+
+AP38: Acht freigegebene UN-Sounds mit 1.7-spezifischen SoundDefs, umfassender Ereigniszuordnung und unverändert erhaltenem historischem Waffensound. [Audio-Testplan und Quellen](UNPeacekeepers/Documentation/AP38_SOUNDS.md).

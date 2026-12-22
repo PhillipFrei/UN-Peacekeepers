@@ -1,0 +1,12 @@
+{
+  "1.7/Defs/SoundDefs/UNPeacekeepers_Sounds.xml": "e1334a8e38a5a3faf9a9f0ffebe6d77b480124158d194ccdd15956627d672ab9",
+  "1.7/Patches/UN_Peacekeeper_NewSound.xml": "3213752cde8c8095fc512361d9780c53f0fc2fe5139fff213afc67f7fbded0db",
+  "1.7/Sounds/UNPeacekeepers/ArrivalFriendly.ogg": "1d5a4cd6982b7d63464da97f01850429b405d00c5415a1aea6e43dccbebf7b0a",
+  "1.7/Sounds/UNPeacekeepers/Attack.ogg": "50fb8bfe7fa483ce2681a6b2412376f200fd4ad1ca21a7c7db5fb464d8bc5d32",
+  "1.7/Sounds/UNPeacekeepers/MissionAccepted.ogg": "4f6d6ae3b15e60658084ffeedf9b0b896c5f6086f5f93178f281282b6e549172",
+  "1.7/Sounds/UNPeacekeepers/MissionSuccess.ogg": "1d4699188ffeda3e052f6c725e632016b26a14a2a8109642e63071c4400275e5",
+  "1.7/Sounds/UNPeacekeepers/RadioOpen.ogg": "14e7da9c1338d5eefa6189c83d1e53122fd752a5d5e3c60bf3bd2bdacb4e7a75",
+  "1.7/Sounds/UNPeacekeepers/RatingLose.ogg": "74ed07d7cf082f92885e4501adffa840f06031be84bad6db843d695fbfe8ed6f",
+  "1.7/Sounds/UNPeacekeepers/Threat.ogg": "21acc674f469f43056e977b1e15b6f19f5d06562314d6245eda8287086bced6e",
+  "1.7/Sounds/UNPeacekeepers/WeaponShot.ogg": "3158de1931ba9ab33d973164ce7e0262acd9602cf486e14e8fd675b66d42b7d0"
+}

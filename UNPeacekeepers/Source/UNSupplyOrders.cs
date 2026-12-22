@@ -49,8 +49,15 @@ namespace UNPeacekeepers
             quest.root=DefDatabase<QuestScriptDef>.GetNamed(advanced?"UN_Advanced_Supplies":"UN_Supplies");
             Populate(quest,advanced);
             Find.QuestManager.Add(quest);
-            quest.Accept(pawn);
-            if(quest.State==QuestState.Ongoing)Messages.Message("UNM_Accepted".Translate(quest.name),MessageTypeDefOf.PositiveEvent,false);
+            using(UNSoundEvents.BeginAcceptance())
+            {
+                quest.Accept(pawn);
+                if(quest.State==QuestState.Ongoing)
+                {
+                    Messages.Message("UNM_Accepted".Translate(quest.name),MessageTypeDefOf.PositiveEvent,false);
+                    UNSoundEvents.Play(UNSoundEvents.MissionAccepted);
+                }
+            }
         }
         internal static void Populate(Quest quest,bool advanced)
         {
@@ -143,7 +150,7 @@ namespace UNPeacekeepers
                 }
             }
             // An old Rewarded flag is not permission to pay again.
-            quest.End(QuestEndOutcome.Success);
+            quest.End(QuestEndOutcome.Success,playSound:!UNSoundEvents.Has(UNSoundEvents.MissionSuccess));
             if(quest.State==QuestState.EndedSuccess)
                 UNNotice.QuestLetter(quest,"UNN_MissionSuccessTitle","UNN_LegacySupplySuccess".Translate(quest.name,progress.Delivered,Required,Supply.LabelCap,UNSettlementReport.Change(recordedBefore,recordedAfter)).ToString(),LetterDefOf.PositiveEvent);
         }
@@ -170,3 +177,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

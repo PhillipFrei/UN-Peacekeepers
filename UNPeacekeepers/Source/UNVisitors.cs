@@ -127,7 +127,10 @@ namespace UNPeacekeepers
             // Recheck delayed player permission callbacks before the actual guest spawn.
             var spawn=AccessTools.DeclaredMethod(hospitality,"SpawnGroup",new[]{typeof(IncidentParms),typeof(Map)});
             if(spawn!=null&&spawn.ReturnType==typeof(bool))
+            {
                 Patch(harmony,spawn,prefix:nameof(HospitalityExecutionPrefix));
+                UNSoundEvents.InstallHospitalitySpawn(harmony,spawn);
+            }
             var generic=AccessTools.TypeByName("Hospitality.Utilities.GenericUtility");
             if(generic!=null)
                 Patch(harmony,AccessTools.DeclaredMethod(generic,"FillIncidentQueue",new[]{typeof(Map)}),
@@ -143,3 +146,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

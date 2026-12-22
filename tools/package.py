@@ -12,6 +12,11 @@ data={}
 for folder in ['About','Defs','Languages','Patches','Sounds','Textures','Documentation']:
  for p in (mod/folder).rglob('*'):
   if p.is_file() and not p.name.startswith('.'):data[p.relative_to(mod).as_posix()]=p.read_bytes()
+# AP38 adds version-specific defs, patches and OGGs. The shared and historic
+# 1.6 sound assets stay in their original paths.
+for folder in ['Defs','Patches','Sounds']:
+ for p in (mod/'1.7'/folder).rglob('*'):
+  if p.is_file() and not p.name.startswith('.'):data[p.relative_to(mod).as_posix()]=p.read_bytes()
 for path in ['README.md','LoadFolders.xml']:data[path]=(mod/path).read_bytes()
 with zipfile.ZipFile(root/'dist/UNPeacekeepers-AP34-RW1.7.zip') as z:
  for name in ['UNPeacekeepers.dll','SRAICompatibilityFix.dll']:
@@ -32,11 +37,14 @@ assert b'DebugCreateOffer' in data['1.7/Assemblies/UNPeacekeepers.dll']
 assert b'DebugIntervention' in data['1.7/Assemblies/UNPeacekeepers.dll']
 assert b'DebugUltimatum' in data['1.7/Assemblies/UNPeacekeepers.dll']
 assert b'DebugGrantManufacturing' in data['1.7/Assemblies/UNPeacekeepers.dll']
+assert b'UNSoundEvents' in data['1.7/Assemblies/UNPeacekeepers.dll']
+assert b'UNSoundEvents' not in data['1.6/Assemblies/UNPeacekeepers.dll']
 assert data['About/PublishedFileId.txt'].strip()==b'3848015589'
 assert ET.fromstring(data['About/About.xml']).findtext('packageId')=='local.geneva.unpeacekeepers'
 for k,v in data.items():
  if k.endswith('.xml'):ET.fromstring(v)
 for k,h in json.loads((root/'tools/assets-ap35.json').read_text()).items():assert sha(data[k])==h,k
+for k,h in json.loads((root/'tools/assets-ap38-sounds.json').read_text()).items():assert sha(data[k])==h,k
 with zipfile.ZipFile(out,'w',8) as z:
  for k in sorted(data):z.writestr('UNPeacekeepers/'+k,data[k])
 with zipfile.ZipFile(out) as z:
@@ -44,3 +52,4 @@ with zipfile.ZipFile(out) as z:
  for k,v in data.items():assert z.read('UNPeacekeepers/'+k)==v
 out.with_suffix('.zip.sha256').write_text(sha(out.read_bytes())+'  '+out.name+'\n')
 print(out,len(data))
+

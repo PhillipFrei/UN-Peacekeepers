@@ -21,6 +21,7 @@ namespace UNPeacekeepers
         [ThreadStatic] static Dispatch current;
         internal static bool Execute(IncidentDef def,IncidentParms parms,bool hostile,string context)
         {
+            using var sound=UNSoundEvents.BeginArrival(parms,hostile);
             var previous=current;
             var dispatch=new Dispatch{faction=parms.faction,hostile=hostile};
             current=dispatch;
@@ -38,6 +39,7 @@ namespace UNPeacekeepers
                 }
                 catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Native military letter styling failed: "+ex,83197019);}
             }
+            sound?.Complete(success);
             return success;
         }
         // All native UN group makers, including callers from other mods. Materialize
@@ -161,3 +163,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

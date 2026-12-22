@@ -57,7 +57,12 @@ namespace UNPeacekeepers
         }
         public void LogChange(int before,int after,string reason)
         {
+            // The critical boundary is inclusive (<= -50), as in existing UNRules.
+            // Suppress a duplicate nested observation and never replay on load.
+            bool crossed=!UNRules.InterventionActive(before)&&UNRules.InterventionActive(after)&&
+                knownGoodwill!=after;
             knownGoodwill=after;
+            if(crossed)UNSoundEvents.Play(UNSoundEvents.Threat);
             if(before==after && prisonContext==null)return;
             Add("UN_C_Entry".Translate((after-before).ToString("+0;-0;0"),before,after,reason).ToString());
             var unlocks=new List<string>();
@@ -146,7 +151,8 @@ namespace UNPeacekeepers
             {
                 escalationStart=now;
                 nextRaid=now+Day;
-                UNNotice.EventLetter("UN_C_WarningTitle","UNN_InterventionStart".Translate(g,UNQuestDisplay.Time(Day)).ToString(),LetterDefOf.ThreatBig);
+                UNNotice.EventLetter("UN_C_WarningTitle","UNN_InterventionStart".Translate(g,UNQuestDisplay.Time(Day)).ToString(),LetterDefOf.ThreatBig,
+                    suppressNative:UNSoundEvents.Has(UNSoundEvents.Threat));
             }
             if(lastRaid>=0)nextRaid=lastRaid+Interval(g);
             if(now<nextRaid)return;
@@ -258,7 +264,7 @@ namespace UNPeacekeepers
                 if(!IsUN(f)||__result==null||comp==null)return;
                 // Retain the native communication dialog and the original greeting.
                 // This is reached through the actual radio negotiation, not the offline dashboard.
-                UNNativeDialog.Style(__result);
+                UNNativeDialog.StyleRadio(__result);
                 string greeting=__result.text;
                 __result.text=UNQuestDisplay.Section("UNUI_RadioTitle",
                     "UNUI_RadioStatus".Translate(pawn?.LabelShortCap.ToString()??"—",
@@ -266,7 +272,7 @@ namespace UNPeacekeepers
                     "\n\n"+greeting+"\n\n"+UNQuestDisplay.Section("UNUI_RadioServices","UNUI_RadioServicesHint".Translate());
                 // Replace vanilla gift/trader/quest options for this faction only.
                 __result.options.Clear();
-                __result.options.Add(new DiaOption("UN_Central_Title".Translate()){resolveTree=true,action=()=>UNCentralWindow.Open()});
+                __result.options.Add(new DiaOption("UN_Central_Title".Translate()){resolveTree=true,action=()=>UNCentralWindow.OpenFromRadio()});
                 __result.options.Add(UNRadio.OfferOption(pawn,f,__result));
                 var aid=new DiaOption("UN_C_Aid".Translate()){resolveTree=true,action=()=>comp.RequestAid(f,pawn?.Map)};
                 string block=comp.AidBlock(f,pawn?.Map);
@@ -340,3 +346,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

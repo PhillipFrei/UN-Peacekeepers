@@ -1,7 +1,7 @@
 name: Build and verify 1.7 distribution
 on:
   push:
-    branches: [main, maintenance/ap35-handover, feature/ap36-prisoner-recruitment, feature/ap37-debug-actions]
+    branches: [main, maintenance/ap35-handover, feature/ap36-prisoner-recruitment, feature/ap37-debug-actions, feature/ap38-un-sounds]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +17,10 @@ jobs:
             10.0.x
       - run: dotnet run --project tests/RulesTests.csproj -c Release
       - run: python3 tools/check_combat.py
+      - run: python3 tools/check_sounds.py
       - run: dotnet build UNPeacekeepers/Source/UNPeacekeepers.csproj -c Release -p:RimWorldVersion=1.7
       - run: dotnet build compat/SRAICompatibilityFix/Source/SRAICompatibilityFix.csproj -c Release -p:RimWorldVersion=1.7
-      - run: python3 tools/package.py "AP37-${GITHUB_SHA:0:12}"
+      - run: python3 tools/package.py "AP38-${GITHUB_SHA:0:12}"
       - uses: actions/upload-artifact@v4
         with:
           name: UNPeacekeepers-RW17
@@ -28,5 +29,6 @@ jobs:
       - run: git archive --format=zip -o handover-source.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
-          name: AP37-source
+          name: AP38-source
           path: handover-source.zip
+

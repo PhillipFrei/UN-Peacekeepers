@@ -79,6 +79,7 @@ namespace UNPeacekeepers
                 Log.Error("[UN Peacekeepers] Convention delegation could not arrive: "+ex);
                 return;
             }
+            UNSoundEvents.Play(UNSoundEvents.Arrival);
             EnsureLetter();
         }
         void EnsureLetter()
@@ -93,7 +94,7 @@ namespace UNPeacekeepers
                 var target=DelegationTarget;
                 if(letter==null)letter=(UNConventionLetter)LetterMaker.MakeLetter("UNGC_Title".Translate(),UNConventionLetter.Brief(),def,
                     lookTargets:target==null?LookTargets.Invalid:new LookTargets(target));
-                Find.LetterStack.ReceiveLetter(letter);
+                Find.LetterStack.ReceiveLetter(letter,playSound:!UNSoundEvents.Has(UNSoundEvents.Arrival));
             }
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Geneva decision letter will retry: "+ex,83217094);}
         }
@@ -179,3 +180,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Only 1.7. Leave the existing 1.6 sound, SoundDef and WAV intact. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="UN_ChargeRifle"]/verbs/li[soundCast="UN_Peacekeeper_Fire"]/soundCast</xpath>
+    <value><soundCast>UNP_Sound_WeaponShot</soundCast></value>
+  </Operation>
+</Patch>

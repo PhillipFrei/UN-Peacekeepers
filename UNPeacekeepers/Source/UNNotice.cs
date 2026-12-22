@@ -191,7 +191,7 @@ namespace UNPeacekeepers
             string body="UNN_CrimeBody".Translate(detail,SignedChange(deltaTotal),rawTotal,un.PlayerGoodwill,
                 UNCrimeMonitor.Instance?.UnconsumedPoints??0,crimeEntries.Count+pending.Count).ToString();
             SendReport("UNN_CrimeTitle".Translate(),body,LetterDefOf.NegativeEvent,
-                Targets(pendingTargets.Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)),true);
+                Targets(pendingTargets.Select(t=>t.Resolve()).Where(t=>t.HasValue).Select(t=>t.Value)),true,sound:UNSoundEvents.Get(UNSoundEvents.RatingLose));
             pendingTargets.Clear();pending.Clear();crimeEntries.Clear();due=-1;rawTotal=0;deltaTotal=0;
         }
         // Individual reports already contain meaningful section headings. No generic banner.
@@ -235,11 +235,12 @@ namespace UNPeacekeepers
             return Targets(targets.Concat(questTargets??Enumerable.Empty<GlobalTargetInfo>()));
         }
 
-        private static void SendReport(string title,string body,LetterDef def,LookTargets targets,bool critical,Quest quest=null)
+        private static void SendReport(string title,string body,LetterDef def,LookTargets targets,bool critical,Quest quest=null,SoundDef sound=null,bool suppressNative=false)
         {
             var letter=LetterMaker.MakeLetter(title,Body(body,def,critical),def,lookTargets:QuestTargets(quest,targets),quest:quest);
             ReceivingLetters.GetOrCreateValue(letter);
-            Find.LetterStack.ReceiveLetter(letter);
+            Find.LetterStack.ReceiveLetter(letter,playSound:sound==null&&!suppressNative);
+            UNSoundEvents.Play(sound);
             Instance?.Remember(letter,critical);
             if(letter is StandardLetter)ArchiveOnce(letter);
         }
@@ -248,7 +249,9 @@ namespace UNPeacekeepers
         {
             try
             {
-                Send(title.Translate(),body,def,QuestTargets(quest),quest);
+                SoundDef sound=title=="UNN_MissionSuccessTitle"&&quest?.State==QuestState.EndedSuccess?
+                    UNSoundEvents.Get(UNSoundEvents.MissionSuccess):null;
+                SendReport(title.Translate(),body,def,QuestTargets(quest),false,quest,sound);
             }
             catch(Exception ex){Log.Error("[UN Peacekeepers] Quest notification failed for "+quest?.id+": "+ex);}
         }
@@ -256,9 +259,9 @@ namespace UNPeacekeepers
             delta<0?UNTheme.Critical:delta>0?UNTheme.Success:UNTheme.Foreground);
         public static string ObservedChange(int? before,int? after)
             =>before.HasValue&&after.HasValue?(after.Value-before.Value).ToString("+0;-0;0"):"UNN_ChangeUnknown".Translate().ToString();
-        public static void EventLetter(string title,string body,LetterDef def,LookTargets targets=null,Quest quest=null)
+        public static void EventLetter(string title,string body,LetterDef def,LookTargets targets=null,Quest quest=null,string sound=null,bool suppressNative=false)
         {
-            try{Send(title.Translate(),body,def,targets??LookTargets.Invalid,quest);}
+            try{SendReport(title.Translate(),body,def,targets??LookTargets.Invalid,false,quest,UNSoundEvents.Get(sound),suppressNative);}
             catch(Exception ex){Log.Error("[UN Peacekeepers] Notification failed for "+title+": "+ex);}
         }
         public static void GoodwillLetter(string title,string body,int before,int after,LetterDef def)
@@ -268,3 +271,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

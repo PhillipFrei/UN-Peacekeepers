@@ -11,10 +11,11 @@ using Verse;
 namespace UNPeacekeepers
 {
     // Replace only the content of positively identified UN native dialogs. Keep the Window,
-    // DiaNode, DiaOption activation, letter stack, archive, pause and sounds native.
+    // DiaNode, DiaOption activation, letter stack, archive and pause native. AP38 replaces only the UN radio opening sound.
     internal static class UNNativeDialog
     {
         private static readonly ConditionalWeakTable<DiaNode,object> Nodes=new ConditionalWeakTable<DiaNode,object>();
+        private static readonly ConditionalWeakTable<DiaNode,object> RadioRoots=new ConditionalWeakTable<DiaNode,object>();
         private static readonly ConditionalWeakTable<Dialog_NodeTree,object> Windows=new ConditionalWeakTable<Dialog_NodeTree,object>();
         private static readonly ConditionalWeakTable<Dialog_NodeTree,ChoiceLetter> LetterWindows=new ConditionalWeakTable<Dialog_NodeTree,ChoiceLetter>();
         private static ChoiceLetter openingLetter;
@@ -23,6 +24,12 @@ namespace UNPeacekeepers
         {
             Nodes.GetOrCreateValue(node);
             return node;
+        }
+
+        internal static void StyleRadio(DiaNode node)
+        {
+            Style(node);
+            RadioRoots.GetOrCreateValue(node);
         }
 
         [HarmonyPatch(typeof(ChoiceLetter),nameof(ChoiceLetter.OpenLetter))]
@@ -66,6 +73,10 @@ namespace UNPeacekeepers
             private static void Postfix(Dialog_NodeTree __instance,DiaNode nodeRoot)
             {
                 if(Nodes.TryGetValue(nodeRoot,out _))Windows.GetOrCreateValue(__instance);
+                // Replace only this UN radio window's opening cue. Native Window
+                // lifecycle plays it once, never during repaint or node navigation.
+                if(RadioRoots.TryGetValue(nodeRoot,out _)&&UNSoundEvents.Get(UNSoundEvents.Radio) is SoundDef radio)
+                    __instance.soundAppear=radio;
                 if(openingLetter==null||nodeRoot.text.RawText!=openingLetter.Text.RawText)return;
                 // The exact native letter dialog, not another window opened by a mod.
                 Windows.GetOrCreateValue(__instance);
@@ -230,3 +241,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

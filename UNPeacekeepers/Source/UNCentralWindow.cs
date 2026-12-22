@@ -55,9 +55,15 @@ namespace UNPeacekeepers
             closeOnCancel=true;
             focusWhenOpened=false;
         }
-        public static void Open()
+        public static void Open()=>OpenCore(false);
+        internal static void OpenFromRadio()=>OpenCore(true);
+        static void OpenCore(bool alreadyInRadio)
         {
-            if(Find.WindowStack.WindowOfType<UNCentralWindow>()==null)Find.WindowStack.Add(new UNCentralWindow());
+            if(Find.WindowStack.WindowOfType<UNCentralWindow>()!=null)return;
+            var window=new UNCentralWindow();
+            if(UNSoundEvents.Get(UNSoundEvents.Radio) is SoundDef radio)
+                window.soundAppear=alreadyInRadio?null:radio;
+            Find.WindowStack.Add(window);
         }
         private void RefreshPrisonSnapshot(float now)
         {
@@ -404,3 +410,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

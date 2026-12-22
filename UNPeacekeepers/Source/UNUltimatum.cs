@@ -222,7 +222,7 @@ namespace UNPeacekeepers
             UNContact.ApplyPrisonGoodwill(un,0,"UNCrime_ArrestDeployed".Translate(target.LabelShortCap));
             captureReportPending=true;
             UNNotice.EventLetter("UNCrime_ArrestTitle","UNN_ArrestBody".Translate(target.LabelShortCap,pawns.Count,map.Parent.LabelCap).ToString(),
-                LetterDefOf.ThreatBig,UNNotice.People(new[]{target}.Concat(pawns)),captureQuest);
+                LetterDefOf.ThreatBig,UNNotice.People(new[]{target}.Concat(pawns)),captureQuest,sound:UNSoundEvents.Attack);
             return true;
         }
         void ObserveCaptureReport(Faction un)
@@ -394,3 +394,4 @@ namespace UNPeacekeepers
         }
     }
 }
+

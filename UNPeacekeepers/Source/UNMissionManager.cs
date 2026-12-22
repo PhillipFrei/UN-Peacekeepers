@@ -376,6 +376,7 @@ namespace UNPeacekeepers
             }
             UNContact.Instance?.LogEvent("UNM_Accepted".Translate(q.name));
             Messages.Message("UNM_Accepted".Translate(q.name),MessageTypeDefOf.PositiveEvent,false);
+            if(q.State==QuestState.Ongoing)UNSoundEvents.Play(UNSoundEvents.MissionAccepted);
         }
         public void Complete(int questId,bool success)
         {
@@ -781,8 +782,9 @@ namespace UNPeacekeepers
         [HarmonyPatch(typeof(Quest),nameof(Quest.Accept))]
         static class AcceptGate
         {
-            static bool Prefix(Quest __instance,Pawn __0)
+            static bool Prefix(Quest __instance,Pawn __0,out UNSoundEvents.AcceptScope __state)
             {
+                __state=null;
                 if(!IsManaged(__instance))return true;
                 if(!UNRadio.Authorizes(__instance,__0))
                 {
@@ -790,10 +792,11 @@ namespace UNPeacekeepers
                     return false;
                 }
                 var block=Instance==null?"UN_C_Unavailable".Translate().ToString():Instance.AcceptBlock(__instance,__0);
-                if(block==null)return true;
+                if(block==null){__state=UNSoundEvents.BeginAcceptance();return true;}
                 Messages.Message(block,MessageTypeDefOf.RejectInput,false);return false;
             }
             static void Postfix(Quest __instance){if(IsManaged(__instance))Instance?.Accepted(__instance);}
+            static void Finalizer(UNSoundEvents.AcceptScope __state)=>__state?.Dispose();
         }
         [HarmonyPatch(typeof(Quest),nameof(Quest.End))]
         static class EndGuard
@@ -803,7 +806,7 @@ namespace UNPeacekeepers
                 public UNMissionReward reward;
                 public UNMissionObjective objective;
             }
-            static bool Prefix(Quest __instance,QuestEndOutcome __0,out EndContext __state)
+            static bool Prefix(Quest __instance,QuestEndOutcome __0,ref bool __2,out EndContext __state)
             {
                 __state=null;
                 if(!IsManaged(__instance))return true;
@@ -817,6 +820,7 @@ namespace UNPeacekeepers
                 if(__instance.State!=QuestState.Ongoing)return true;
                 var objective=__instance.GetFirstPartOfType<UNMissionObjective>();
                 if(__0==QuestEndOutcome.Success&&objective?.CanRewardSuccess!=true)return false;
+                if(__0==QuestEndOutcome.Success&&UNSoundEvents.Has(UNSoundEvents.MissionSuccess))__2=false;
                 __state=new EndContext{reward=__instance.GetFirstPartOfType<UNMissionReward>(),objective=objective};
                 return true;
             }
@@ -926,3 +930,4 @@ namespace UNPeacekeepers
         }
     }
 }
+
