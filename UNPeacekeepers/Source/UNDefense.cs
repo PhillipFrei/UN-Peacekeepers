@@ -154,9 +154,10 @@ namespace UNPeacekeepers
 
         internal Thing NativeDefenseTarget(Pawn p)
         {
-            if(!Ready(p)||!p.RaceProps.Humanlike||MilitaryOperation(p)||
+            if(!Ready(p)||MilitaryOperation(p)||
                 p.carryTracker?.CarriedThing is Pawn||p.CurJob?.def==JobDefOf.Kidnap||
-                !byPawn.TryGetValue(p,out var order)||!Active(order,Find.TickManager.TicksGame))
+                !byPawn.TryGetValue(p,out var order)||!Active(order,Find.TickManager.TicksGame)||
+                !(p.RaceProps.Humanlike || (order.baseAlarm && p.RaceProps.IsMechanoid)))
                 return null;
             var target=order.attacker;
             return !order.baseAlarm&&target.Faction!=null&&p.Faction.HostileTo(target.Faction)?null:target;

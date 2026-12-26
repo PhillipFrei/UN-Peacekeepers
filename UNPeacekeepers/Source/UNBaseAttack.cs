@@ -7,7 +7,7 @@ namespace UNPeacekeepers
 {
     internal static class UNBaseAttack
     {
-        // AP39c: register local defence. Never change faction relations here.
+        // AP39d: register local defence. Never change faction relations here.
         internal static void Observe(Thing attacker, Thing target)
         {
             if(Current.ProgramState!=ProgramState.Playing || target?.Spawned!=true ||
@@ -18,7 +18,7 @@ namespace UNPeacekeepers
             if(target is Pawn victim && (victim.Dead || victim.IsPrisoner))return;
             UNDefense.Instance?.AlarmBase(attacker,target);
             if(Prefs.DevMode)
-                Log.Message("[UN Peacekeepers AP39c] Base attack "+attacker.ThingID+" -> "+target.ThingID);
+                Log.Message("[UN Peacekeepers AP39d] Base attack "+attacker.ThingID+" -> "+target.ThingID);
         }
 
         [HarmonyPatch(typeof(Projectile),nameof(Projectile.Launch),new[]{typeof(Thing),

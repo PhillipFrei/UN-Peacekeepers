@@ -1,0 +1,16 @@
+<Patch>
+  <Operation Class="PatchOperationInsert">
+    <xpath>Defs/ThinkTreeDef[defName="Mechanoid"]/thinkRoot/subNodes/li[treeDef="LordDuty"]</xpath>
+    <order>Prepend</order>
+    <value>
+      <li Class="UNPeacekeepers.ThinkNode_ConditionalUNLocalDefense">
+        <subNodes>
+          <li Class="JobGiver_AIFightEnemies">
+            <targetAcquireRadius>65</targetAcquireRadius>
+            <targetKeepRadius>72</targetKeepRadius>
+          </li>
+        </subNodes>
+      </li>
+    </value>
+  </Operation>
+</Patch>
