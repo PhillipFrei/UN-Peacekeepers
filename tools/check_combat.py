@@ -38,3 +38,14 @@ for lang in ['English','German']:
  keys={e.tag for e in ET.parse(Path('UNPeacekeepers/Languages')/lang/'Keyed/UN_Debug.xml').getroot()}
  assert keys==used,(lang,keys-used,used-keys)
 print('AP37 debug action count, shared execution paths and translations OK')
+
+
+# AP39e: preserve save keys, directed hostility and diplomacy boundaries.
+defense=code('UNDefense')
+for token in ['"unLocalDefenseOrders"', '"unBaseAlarm",false', 'o.attacker==null',
+              'orders.Where(o=>Active(o,tick))','.GroupBy(o=>o.defender)',
+              'home.Faction==order.defender.Faction','order.baseAlarm && p.RaceProps.IsMechanoid']:
+    assert token in defense, token
+for token in ['TryAffectGoodwillWith','RecordCrime(','ObserveExistingPenalty(','SetRelationDirect(']:
+    assert token not in defense+code('UNBaseAttack'),token
+print('AP39e save and diplomacy static checks OK')

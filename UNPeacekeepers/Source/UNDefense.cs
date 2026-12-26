@@ -32,6 +32,7 @@ namespace UNPeacekeepers
         List<UNDefenseOrder> orders=new List<UNDefenseOrder>();
         readonly Dictionary<Pawn,UNDefenseOrder> byPawn=new Dictionary<Pawn,UNDefenseOrder>();
         int nextCheck;
+        bool validateLoadedOrders;
         readonly HashSet<Pawn> pendingNativeChecks=new HashSet<Pawn>();
         public UNDefense(Game game){}
         public static UNDefense Instance=>Current.Game?.GetComponent<UNDefense>();
@@ -44,7 +45,9 @@ namespace UNPeacekeepers
                 orders=orders??new List<UNDefenseOrder>();
                 // Retain AP13 save keys. Old owned jobs expire natively, at most
                 // their existing expiryInterval; never claim or cancel a new job.
-                orders.RemoveAll(o=>o?.defender==null || (!o.baseAlarm && o.attacker?.Faction?.IsPlayer==true));
+                validateLoadedOrders=true;
+                nextCheck=0;
+                orders.RemoveAll(o=>o?.defender==null || o.attacker==null || (!o.baseAlarm && o.attacker?.Faction?.IsPlayer==true));
                 byPawn.Clear();
                 pendingNativeChecks.Clear();
                 foreach(var o in orders)
@@ -212,7 +215,25 @@ namespace UNPeacekeepers
 
         public override void GameComponentTick()
         {
-            if(Current.ProgramState!=ProgramState.Playing||orders.Count==0)return;
+            if(Current.ProgramState!=ProgramState.Playing)return;
+            // Wait for map and pawn initialization before checking restored references.
+            if(validateLoadedOrders)
+            {
+                int tick=Find.TickManager.TicksGame;
+                orders=orders.Where(o=>Active(o,tick))
+                    .GroupBy(o=>o.defender)
+                    .Select(g=>g.OrderByDescending(o=>o.baseAlarm).ThenByDescending(o=>o.expires).First())
+                    .ToList();
+                byPawn.Clear();
+                pendingNativeChecks.Clear();
+                foreach(var o in orders)
+                {
+                    byPawn[o.defender]=o;
+                    pendingNativeChecks.Add(o.defender);
+                }
+                validateLoadedOrders=false;
+            }
+            if(orders.Count==0)return;
             int now=Find.TickManager.TicksGame;
             if(now<nextCheck)return;
             nextCheck=now+UNRules.DefenseCheckTicks;
