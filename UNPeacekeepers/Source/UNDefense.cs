@@ -15,11 +15,13 @@ namespace UNPeacekeepers
     {
         public Pawn defender;
         public Thing attacker;
+        public bool baseAlarm;
         public int expires,jobId=-1;
         public void ExposeData()
         {
             Scribe_References.Look(ref defender,"defender");
             Scribe_References.Look(ref attacker,"attacker");
+            Scribe_Values.Look(ref baseAlarm,"unBaseAlarm",false);
             Scribe_Values.Look(ref expires,"expires");
             Scribe_Values.Look(ref jobId,"jobId",-1);
         }
@@ -42,7 +44,7 @@ namespace UNPeacekeepers
                 orders=orders??new List<UNDefenseOrder>();
                 // Retain AP13 save keys. Old owned jobs expire natively, at most
                 // their existing expiryInterval; never claim or cancel a new job.
-                orders.RemoveAll(o=>o?.defender==null || o.attacker?.Faction?.IsPlayer==true);
+                orders.RemoveAll(o=>o?.defender==null || (!o.baseAlarm && o.attacker?.Faction?.IsPlayer==true));
                 byPawn.Clear();
                 pendingNativeChecks.Clear();
                 foreach(var o in orders)
@@ -59,7 +61,7 @@ namespace UNPeacekeepers
         static bool Threat(Thing source)=>source!=null&&source.Spawned&&!source.Destroyed&&
             !UNContact.IsUN(source.Faction)&&
             (source is Pawn p?!p.Dead&&!p.Downed&&!p.IsPrisoner:source is Building_Turret);
-        static bool Active(UNDefenseOrder order,int now)=>order!=null&&UNRules.DefenseActive(now,order.expires,
+        static bool Active(UNDefenseOrder order,int now)=>order!=null&&(!order.baseAlarm || (order.defender?.Map?.Parent is RimWorld.Planet.Settlement home && home.Faction==order.defender.Faction))&&UNRules.DefenseActive(now,order.expires,
             Ready(order.defender),Threat(order.attacker),order.defender?.Map!=null&&order.defender.Map==order.attacker?.Map);
 
         internal bool Engaged(Pawn p)
@@ -84,15 +86,33 @@ namespace UNPeacekeepers
             catch(Exception ex){Log.WarningOnce("[UN Peacekeepers] Defensive engagement unavailable: "+ex,83197061);}
         }
 
-        void Register(Pawn victim,Thing attacker,IntVec3 position,Lord lord)
+        internal void AlarmBase(Thing attacker,Thing target)
+        {
+            if(!Threat(attacker))return;
+            var victim=target as Pawn;
+            var lord=victim?.GetLord();
+            var guards=new List<Pawn>();
+            foreach(var p in target.Map.mapPawns.AllPawnsSpawned)
+            {
+                if(p.Faction!=target.Faction || !Ready(p) || MilitaryOperation(p))continue;
+                var group=p.GetLord();
+                if(group?.LordJob is LordJob_DefendBase || p==victim ||
+                   (lord!=null && group==lord) ||
+                   ((group==null || group.LordJob is LordJob_DefendPoint) &&
+                    p.Position.InHorDistOf(target.Position,65f)))guards.Add(p);
+            }
+            Register(victim,attacker,target.Position,lord,guards);
+        }
+
+        void Register(Pawn victim,Thing attacker,IntVec3 position,Lord lord,List<Pawn> guards=null)
         {
             int now=Find.TickManager.TicksGame;
-            var members=lord?.ownedPawns?.ToList()??new List<Pawn>();
+            var members=guards??lord?.ownedPawns?.ToList()??new List<Pawn>();
             bool newEngagement=false;
-            if(!members.Contains(victim))members.Add(victim);
+            if(guards==null&&!members.Contains(victim))members.Add(victim);
             foreach(var p in members)
             {
-                if(!Ready(p)||p.Map!=attacker.Map||!p.Position.InHorDistOf(position,65f))continue;
+                if(!Ready(p)||p.Map!=attacker.Map||(guards==null&&!p.Position.InHorDistOf(position,65f)))continue;
                 // Do not interrupt a native abduction already carrying its target.
                 if(p.carryTracker?.CarriedThing is Pawn||p.CurJob?.def==JobDefOf.Kidnap)continue;
                 if(!byPawn.TryGetValue(p,out var order))
@@ -102,12 +122,15 @@ namespace UNPeacekeepers
                 }
                 // Do not thrash jobs if several opponents shoot in the same interval.
                 // Keep a valid current threat for a group member, except the directly attacked pawn.
-                if(order.attacker!=attacker&&Active(order,now)&&p!=victim)continue;
+                if(order.attacker!=attacker&&Active(order,now)&&
+                   (guards==null && order.baseAlarm || p!=victim && (guards==null || order.baseAlarm)))continue;
+                bool alarm=guards!=null || (order.baseAlarm && order.attacker==attacker && Active(order,now));
                 if(order.attacker!=attacker||!Active(order,now))
                 {
                     newEngagement=true;
                     pendingNativeChecks.Add(p);
                 }
+                order.baseAlarm=alarm;
                 order.attacker=attacker;
                 order.expires=now+UNRules.DefenseEngagementTicks;
             }
@@ -136,7 +159,7 @@ namespace UNPeacekeepers
                 !byPawn.TryGetValue(p,out var order)||!Active(order,Find.TickManager.TicksGame))
                 return null;
             var target=order.attacker;
-            return target.Faction!=null&&p.Faction.HostileTo(target.Faction)?null:target;
+            return !order.baseAlarm&&target.Faction!=null&&p.Faction.HostileTo(target.Faction)?null:target;
         }
 
         // Expose the specific neutral attacker to native hostility tests; retain
@@ -234,3 +257,4 @@ namespace UNPeacekeepers
             =>UNContact.IsUN(pawn?.Faction)&&UNDefense.Instance?.NativeDefenseTarget(pawn)!=null;
     }
 }
+
