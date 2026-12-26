@@ -1,0 +1,2 @@
+AP39b – Test im Entwicklermodus
+Auf einer UN-Siedlung gezielt Soldat, Mech und UN-Gebäude beschießen. Auch bei Fehlschuss muss je Projektil eine AP39b-Meldung mit Schütze und Ziel erscheinen. Nahkampfangriff auch bei Ausweichen prüfen. Bei Bodenziel, UN-Schützen und außerhalb der Siedlung keine Meldung erwarten. Keine zusätzliche Gunständerung. Alarmierung folgt mit AP39c.
